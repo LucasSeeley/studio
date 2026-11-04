@@ -41,35 +41,61 @@ def request(scene, key):
     sys.exit("TTS failed: rate limited")
 
 
-def split_turns(pcm, n):
-    """Cut the conversation into n turns at the n-1 longest pauses.
-    shortcut: assumes pauses between speakers are longer than pauses inside a line; check timings.json if a bob lands on the wrong character."""
-    hop = RATE // 100
-    rms = np.sqrt((pcm[: len(pcm) // hop * hop].astype(np.float32).reshape(-1, hop) ** 2).mean(1))
-    quiet = rms < max(300, 0.06 * np.percentile(rms, 95))
-    edges = np.flatnonzero(np.diff(np.r_[0, quiet.astype(int), 0]))
-    gaps = [(b - a, a, b) for a, b in zip(edges[::2], edges[1::2])]
-    loud = np.flatnonzero(~quiet)
-    first, last = loud[0], loud[-1] + 1
-    inner = [g for g in gaps if g[1] > first and g[2] < last]
-    assert len(inner) >= n - 1, f"only {len(inner)} pauses for {n} turns"
-    cuts = sorted(inner, reverse=True)[: n - 1]
-    bounds = [first] + [c for _, a, b in sorted(cuts, key=lambda g: g[1]) for c in (a, b)] + [last]
-    return [(bounds[i] * hop, bounds[i + 1] * hop) for i in range(0, len(bounds), 2)]
+def norm(text):
+    text = re.sub(r"<[^>]*>", " ", text.lower()).replace("’", "'")
+    return [re.sub(r"in'$", "ing", w).strip("'") for w in re.findall(r"[a-z0-9']+", text)]  # doin' == doing
+
+
+def split_turns(pcm, turns, words):
+    """Cut the conversation into turns using Whisper word timestamps matched to the script.
+    words: [(word, start_s, end_s)] from speech recognition."""
+    import difflib
+    script = [(w, i) for i, t in enumerate(turns) for w in norm(t["text"])]
+    heard = [norm(w)[0] if norm(w) else "" for w, _, _ in words]
+    sm = difflib.SequenceMatcher(None, [w for w, _ in script], heard, autojunk=False)
+    first, last = {}, {}
+    for blk in sm.get_matching_blocks():
+        for k in range(blk.size):
+            turn = script[blk.a + k][1]
+            _, s0, s1 = words[blk.b + k]
+            first.setdefault(turn, s0)
+            last[turn] = s1
+    assert len(first) == len(turns), f"could not place turns {sorted(set(range(len(turns))) - set(first))}"
+    bounds = [first[i] for i in range(len(turns))]
+    for i in range(1, len(turns)):  # cut halfway through the pause between two turns
+        bounds[i] = (last[i - 1] + first[i]) / 2
+    ends = bounds[1:] + [last[len(turns) - 1] + 0.15]
+    starts = [max(0, first[0] - 0.05)] + bounds[1:]
+    return [(int(s * RATE), int(e * RATE)) for s, e in zip(starts, ends)]
+
+
+def transcribe(path):
+    from faster_whisper import WhisperModel
+    segs, _ = WhisperModel("base.en", compute_type="int8").transcribe(path, word_timestamps=True, language="en")
+    return [(w.word, w.start, w.end) for s in segs for w in s.words]
 
 
 def main():
     scene = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "../series/hostile-terms/ep-test/scene.json"))
-    pcm = request(scene, os.environ["GEMINI_API_KEY"])
-    pieces = split_turns(pcm, len(scene["turns"]))
+    os.makedirs("out", exist_ok=True)
+    if os.path.exists("out/raw.wav"):  # re-split an earlier take without spending a TTS request
+        with wave.open("out/raw.wav") as w:
+            pcm = np.frombuffer(w.readframes(w.getnframes()), np.int16)
+    else:
+        pcm = request(scene, os.environ["GEMINI_API_KEY"])
+        with wave.open("out/raw.wav", "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(RATE)
+            w.writeframes(pcm.tobytes())
+    pieces = split_turns(pcm, scene["turns"], transcribe("out/raw.wav"))
     out, timings = [], []
     for t, (a, b) in zip(scene["turns"], pieces):
         out.append(np.zeros(int(t["gap"] * RATE), np.int16))
         start = sum(map(len, out)) / RATE
-        out.append(pcm[max(0, a - 600): b + 1200])
+        out.append(pcm[a:b])
         timings.append({"speaker": t["speaker"].lower(), "start": round(start, 3), "end": round(sum(map(len, out)) / RATE, 3)})
     out.append(np.zeros(int(scene["tail"] * RATE), np.int16))
-    os.makedirs("out", exist_ok=True)
     with wave.open("out/dialogue.wav", "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)

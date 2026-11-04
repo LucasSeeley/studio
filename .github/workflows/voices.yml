@@ -1,5 +1,11 @@
 name: voices
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      reuse:
+        description: Re-split the last take instead of generating new audio (saves a TTS request)
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -7,17 +13,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Reuse last take
+        if: inputs.reuse
+        run: |
+          mkdir -p render2d/out
+          git fetch -q origin voices
+          git show FETCH_HEAD:render2d/out/raw.wav > render2d/out/raw.wav 2>/dev/null || git show FETCH_HEAD:render2d/out/dialogue.wav > render2d/out/raw.wav
       - name: Generate dialogue
         working-directory: render2d
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: pip install -q numpy && python3 voices.py
+        run: pip install -q numpy faster-whisper && python3 voices.py
       - name: Publish to voices branch
         run: |
           git config user.name "studio-bot"
           git config user.email "studio-bot@users.noreply.github.com"
           git checkout --orphan voices
           git rm -rq --cached .
-          git add -f render2d/out/dialogue.wav render2d/out/timings.json
+          git add -f render2d/out/dialogue.wav render2d/out/timings.json render2d/out/raw.wav
           git commit -qm "voices $GITHUB_RUN_ID"
           git push -f origin voices
