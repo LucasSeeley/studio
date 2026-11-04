@@ -1,0 +1,20 @@
+{
+  "title": "Henderson",
+  "voices": {"Ryze": "Algenib", "Pip": "Puck"},
+  "style": {
+    "Ryze": "gravelly old Southern drill sergeant, lazy drawl, weary and deadpan, not yelling",
+    "Pip": "sweet, innocent and a little dopey, happily oblivious"
+  },
+  "turns": [
+    {"speaker": "Ryze", "gap": 0.6, "text": "Pip. Where the hell's Henderson? He was on watch.", "style": "irritated"},
+    {"speaker": "Pip", "gap": 0.4, "text": "Found him, Sarge! He's behind the big rock.", "style": "cheerful"},
+    {"speaker": "Ryze", "gap": 0.35, "text": "Doin' what?", "style": "suspicious"},
+    {"speaker": "Pip", "gap": 0.5, "text": "<short pause> ...Decomposing, mostly.", "style": "thinking hard, matter-of-fact"},
+    {"speaker": "Ryze", "gap": 1.1, "text": "<sigh> Son of a bitch owed me forty bucks.", "style": "bitter, flat"},
+    {"speaker": "Pip", "gap": 0.4, "text": "I checked his pockets. He had eleven.", "style": "helpful"},
+    {"speaker": "Ryze", "gap": 0.5, "text": "So he died a liar AND a cheapskate.", "style": "disgusted"},
+    {"speaker": "Pip", "gap": 0.6, "text": "Should we... say a few words?", "style": "softly, sincere"},
+    {"speaker": "Ryze", "gap": 0.8, "text": "Yeah. <short pause> Pip, go get his boots.", "style": "solemn, then casual"}
+  ],
+  "tail": 2.5
+}

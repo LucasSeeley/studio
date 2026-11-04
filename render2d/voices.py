@@ -3,20 +3,8 @@ import base64, io, json, os, struct, sys, urllib.error, urllib.request, wave
 
 KEY = os.environ["GEMINI_API_KEY"]
 MODELS = ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"]  # newest first; preview has the documented free tier
-VOICES = {"Ryze": "Algenib", "Pip": "Puck"}
-STYLE = {
-    "Ryze": "gravelly old Southern drill sergeant, slow lazy drawl, weary and deadpan, not yelling",
-    "Pip": "sweet, innocent and a little dopey, happily oblivious, slightly slow",
-}
-# shortcut: scene turns are hard-coded for the test scene, move to a scene file when Studio has more than one.
-TURNS = [
-    ("Ryze", "Pip. <short pause> The war's been over six DAMN years. <sigh> Nobody's comin' for us.", ""),
-    ("Pip", "That's okay, sir! I wrote my mom.", "cheerful"),
-    ("Ryze", "...And?", "flat and suspicious"),
-    ("Pip", "She wrote back! <short pause> \"Who the HELL is this?\"", "proud and excited, then reading the letter out loud"),
-]
-GAPS = [0.7, 0.45, 1.0, 0.45]  # silence before each turn (comedic timing lives here)
-TAIL = 3.4
+SCENE = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "../series/hostile-terms/ep-test/scene.json"))
+VOICES, STYLE = SCENE["voices"], SCENE["style"]
 RATE = 24000
 
 
@@ -64,13 +52,14 @@ def pcm(data):
 def main():
     os.makedirs("out", exist_ok=True)
     out, timings = [], []
-    for (sp, text, extra), gap in zip(TURNS, GAPS):
-        out += [0] * int(gap * RATE)
-        clip = tts(sp, text, extra)
+    for turn in SCENE["turns"]:
+        sp = turn["speaker"]
+        out += [0] * int(turn["gap"] * RATE)
+        clip = tts(sp, turn["text"], turn.get("style", ""))
         start = len(out) / RATE
         out += clip
         timings.append({"speaker": sp.lower(), "start": round(start, 3), "end": round(len(out) / RATE, 3)})
-    out += [0] * int(TAIL * RATE)
+    out += [0] * int(SCENE["tail"] * RATE)
     with wave.open("out/dialogue.wav", "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
