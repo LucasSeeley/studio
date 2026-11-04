@@ -108,6 +108,34 @@ if VOICED:
     _hop = 24000 // 120
     _rms = np.sqrt(np.convolve((_pcm[: len(_pcm) // _hop * _hop].reshape(-1, _hop) ** 2).mean(1), np.ones(6) / 6, "same"))
     _rms /= np.percentile(_rms[_rms > 0], 95) or 1
+    # Finer warp: match each scripted phrase to a spoken segment (sighs/breaths <0.45s ignored).
+    _speech = _rms > 0.03
+    _knots = []
+    _groups = []
+    for sp, t0, t1, _ in LINES:  # consecutive lines by one speaker = one voiced turn
+        if _groups and _groups[-1][0] == sp:
+            _groups[-1][1].append((t0, t1))
+        else:
+            _groups.append((sp, [(t0, t1)]))
+    assert [g[0] for g in _groups] == [tr["speaker"] for tr in _tm["turns"]]
+    for tr, (_, phrases) in zip(_tm["turns"], _groups):
+        a, b = int(tr["start"] * 120), int(tr["end"] * 120)
+        edges = np.flatnonzero(np.diff(np.r_[0, _speech[a:b].astype(int), 0]))
+        segs = [((s + a) / 120, (e + a) / 120) for s, e in zip(edges[::2], edges[1::2])]
+        merged = []
+        for s, e in segs:  # bridge tiny dropouts inside words
+            if merged and s - merged[-1][1] < 0.35:
+                merged[-1] = (merged[-1][0], e)
+            else:
+                merged.append((s, e))
+        merged = [g for g in merged if g[1] - g[0] >= 0.45]
+        if len(merged) == len(phrases):
+            _knots += [(d, r) for (d0, d1), (r0, r1) in zip(phrases, merged) for d, r in ((d0, r0), (d1, r1))]
+        else:
+            _knots += [(phrases[0][0], tr["start"]), (phrases[-1][1], tr["end"])]
+    _knots = [(0, 0)] + _knots + [(_d[-1], DUR)]
+    _d, _r = [k[0] for k in _knots], [k[1] for k in _knots]
+    assert all(x < y for x, y in zip(_d, _d[1:])) and all(x < y for x, y in zip(_r, _r[1:])), "warp not monotonic"
 
 
 def warp(t):
