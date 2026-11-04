@@ -2,7 +2,7 @@
 helmets that bob on the voice, hard cuts between shots.
 python episode.py          -> episode.mp4
 python episode.py 5 12.5   -> stills at those seconds (/tmp/claude-0/ep_<t>.png)"""
-import json, math, os, subprocess, sys, wave
+import json, math, os, re, subprocess, sys, wave
 import cairo
 import numpy as np
 from PIL import Image, ImageFilter
@@ -15,7 +15,7 @@ TM = json.load(open("out/timings.json"))
 DUR = TM["dur"]
 TURNS = [(t["speaker"], t["start"], t["end"]) for t in TM["turns"]]
 SCENE = json.load(open(os.path.join(EP, "scene.json")))
-CAPS = [(sp, s, e, " ".join(t["text"].replace("<short pause>", "").replace("<sigh>", "").split()))
+CAPS = [(sp, s, e, " ".join(re.sub(r"<[^>]*>", " ", t["text"]).split()))
         for t, (sp, s, e) in zip(SCENE["turns"], TURNS)]
 
 
@@ -101,30 +101,32 @@ _bg = Image.open(os.path.join(ART, "bg.png")).convert("RGBA")
 BG = {r: surf(_bg.filter(ImageFilter.GaussianBlur(r)) if r else _bg) for r in (0, 2, 4)}
 
 # ---------------- acting (pose per beat) ----------------
-RYZE = [(0.0, R_CROSS), (tt(0, 0.62), R_HIPS), (tt(4) - 0.05, R_SLUMP), (tt(4, 0.38), R_FIST), (tt(4, 1) + 0.15, R_HIPS),
-        (tt(6) + 0.2, R_GRAB), (tt(6) + 0.75, R_CROSS), (tt(8) + 0.1, R_HIPS), (tt(8, 0.35), R_POINT)]
-PIP = [(0.0, P_IDLE), (tt(1, 0.42), P_THUMB), (tt(1, 1) + 0.2, P_IDLE), (tt(3), P_CHIN), (tt(3, 0.7), P_SHRUG),
-       (tt(3, 1) + 0.3, P_IDLE), (tt(5, 0.5), P_OFFER), (tt(6) + 0.45, P_IDLE), (tt(7) - 0.1, P_BOW), (tt(8) + 0.5, P_IDLE)]
+RYZE = [(0.0, R_CROSS), (tt(1) - 0.05, R_GRAB), (tt(2), R_HIPS), (tt(3), R_CROSS), (tt(5), R_HIPS), (tt(7), R_POINT),
+        (tt(8), R_HIPS), (tt(9), R_SLUMP), (tt(10), R_CROSS), (tt(11, 0.55), R_FIST)]
+PIP = [(0.0, P_THUMB), (tt(2), P_OFFER), (tt(3), P_IDLE), (tt(4), P_THUMB), (tt(6), P_SHRUG), (tt(7), P_IDLE),
+       (tt(8), P_CHIN), (tt(9), P_IDLE), (tt(10), P_OFFER), (tt(11), P_IDLE)]
+UNDIES = [(tt(2) + 0.1, tt(3)), (tt(10) + 0.1, tt(11) + 0.6)]
+CUTAWAY = (tt(6, 0.42), tt(7))  # stink cloud over the Bolt bunker
+END = tt(11, 1) + 0.5  # hard cut to black right on the button
 GROUND, K = 800.0, 0.95
 RYZE_X = 470.0
-PIP_X = [(0.0, 835.0), (tt(8, 1) + 0.5, 835.0), (DUR, 1520.0)]
-PIP_TURN = tt(8, 1) + 0.2
-BILLS_PIP = (tt(5, 0.5) + 0.1, tt(6) + 0.2)
-BILLS_FLY = (tt(6) + 0.2, tt(6) + 0.38)
-BILLS_RYZE = (tt(6) + 0.38, tt(6) + 0.75)
+PIP_X = [(0.0, 1420.0), (1.5, 835.0)]  # runs in during his first line
 
 # (start, end, cx, cy, zoom0, zoom1, bg blur)
 SHOTS = [
     (0.0, tt(1), 672, 500, 1.0, 1.04, 0),
-    (tt(1), tt(2), 835, 560, 1.95, 2.0, 2),
-    (tt(2), tt(3), 470, 560, 2.0, 2.05, 2),
-    (tt(3), tt(4), 835, 560, 2.0, 2.08, 2),
-    (tt(4), tt(4, 0.38) - 0.05, 672, 470, 1.0, 1.0, 0),
-    (tt(4, 0.38) - 0.05, tt(5), 470, 560, 2.0, 2.06, 2),
-    (tt(5), tt(6) + 1.2, 652, 575, 1.45, 1.5, 0),
-    (tt(6) + 1.2, tt(7), 470, 560, 2.0, 2.05, 2),
-    (tt(7), tt(8), 835, 560, 2.0, 2.06, 2),
-    (tt(8), DUR, 672, 500, 1.06, 1.0, 0),
+    (tt(1), tt(2), 470, 545, 2.3, 2.45, 2),
+    (tt(2), tt(3), 760, 575, 1.6, 1.66, 0),
+    (tt(3), tt(4), 470, 560, 2.0, 2.05, 2),
+    (tt(4), tt(5), 835, 560, 2.0, 2.05, 2),
+    (tt(5), tt(6), 470, 560, 2.0, 2.25, 2),
+    (tt(6), CUTAWAY[0], 835, 560, 2.0, 2.05, 2),
+    (CUTAWAY[0], CUTAWAY[1], 1078, 190, 2.9, 3.1, 0),
+    (tt(7), tt(8), 652, 560, 1.45, 1.5, 0),
+    (tt(8), tt(9), 835, 560, 2.15, 2.2, 2),
+    (tt(9), tt(10), 470, 545, 1.9, 2.6, 2),
+    (tt(10), tt(11), 835, 575, 1.75, 1.8, 0),
+    (tt(11), DUR, 672, 500, 1.04, 1.0, 0),
 ]
 
 
@@ -186,25 +188,59 @@ def hand_world(who, pose_i, x, facing):
     return (x + facing * (p["hand"][0] - p["foot"][0]) * K, GROUND + (p["hand"][1] - p["foot"][1]) * K)
 
 
-def bills(ctx, pos, s=1.0):
+def ink(ctx, fill, lw=4):
+    ctx.set_source_rgb(*fill)
+    ctx.fill_preserve()
+    ctx.set_source_rgb(0.08, 0.06, 0.06)
+    ctx.set_line_width(lw)
+    ctx.stroke()
+
+
+def undies(ctx, pos, t):
+    """Fitz's 'white' briefs dangling from Pip's hand, with stink lines."""
     ctx.save()
-    ctx.translate(*pos)
-    ctx.scale(s, s)
-    for j, (dx, dy, r) in enumerate(((0, -6, -0.25), (8, -14, 0.2))):
-        ctx.save()
-        ctx.translate(dx, dy)
-        ctx.rotate(r)
-        ctx.move_to(-22, -11)
-        for x, y in ((-4, -14), (12, -9), (24, -12), (20, 2), (25, 11), (6, 8), (-10, 12), (-24, 9), (-19, -1)):
-            ctx.line_to(x, y)
-        ctx.close_path()
-        ctx.set_source_rgb(*((0.47, 0.72, 0.38) if j else (0.4, 0.62, 0.33)))
-        ctx.fill_preserve()
-        ctx.set_source_rgb(0.08, 0.06, 0.06)
-        ctx.set_line_width(3)
+    ctx.translate(pos[0], pos[1] + 6)
+    ctx.rotate(0.12 * math.sin(t * 3.1))
+    ctx.move_to(-34, 0)
+    ctx.line_to(34, 0)
+    ctx.line_to(30, 22)
+    ctx.curve_to(18, 26, 10, 36, 6, 50)
+    ctx.line_to(-6, 50)
+    ctx.curve_to(-10, 36, -18, 26, -30, 22)
+    ctx.close_path()
+    ink(ctx, (0.93, 0.89, 0.72))
+    ctx.rectangle(-34, 0, 68, 8)
+    ink(ctx, (0.85, 0.8, 0.62), 3)
+    for cx, cy, r in ((-12, 28, 7), (14, 18, 5), (2, 40, 4)):
+        ctx.arc(cx, cy, r, 0, 2 * math.pi)
+        ctx.set_source_rgba(0.55, 0.42, 0.18, 0.8)
+        ctx.fill()
+    ctx.set_line_width(4)
+    ctx.set_source_rgb(0.45, 0.72, 0.25)
+    for j, x in enumerate((-18, 2, 22)):
+        ph = t * 4 + j * 2
+        ctx.move_to(x, -14)
+        for k in range(1, 6):
+            ctx.line_to(x + 7 * math.sin(ph + k), -14 - 9 * k)
         ctx.stroke()
-        ctx.restore()
     ctx.restore()
+
+
+def stink_cloud(ctx, t, u):
+    """Green gas puffing up out of the Bolt bunker for the cutaway."""
+    for j in range(14):
+        age = (t * 0.9 + j / 14) % 1.0  # each puff rises, grows and fades on a loop
+        if age > u:
+            continue
+        x = 1078 + 16 * math.sin(j * 2.1 + t) + 14 * age * math.sin(j)
+        y = 214 - 70 * age
+        r = 5 + 13 * age
+        ctx.arc(x, y, r, 0, 2 * math.pi)
+        ctx.set_source_rgba(0.52, 0.78, 0.28, 0.9 * (1 - age * 0.6))
+        ctx.fill_preserve()
+        ctx.set_source_rgba(0.1, 0.12, 0.06, 0.8 * (1 - age * 0.6))
+        ctx.set_line_width(1.2)
+        ctx.stroke()
 
 
 def flies(ctx, t):
@@ -245,25 +281,20 @@ def frame(ctx, t, nods):
     ctx.set_source_surface(BG[blur], 0, 0)
     ctx.get_source().set_extend(cairo.EXTEND_PAD)
     ctx.paint()
-    flies(ctx, t)
+    if not CUTAWAY[0] <= t < CUTAWAY[1]:
+        flies(ctx, t)
     rp = step(t, RYZE)
     draw_char(ctx, "ryze", rp, RYZE_X, 1, t, nods["ryze"])
     px = key(t, PIP_X)
-    walking = t > PIP_TURN + 0.15
-    hop = abs(math.sin((t - PIP_TURN) * 7.5)) * 14 if walking else 0.0
-    pip_face = -1 if t < PIP_TURN else 1
-    draw_char(ctx, "pip", step(t, PIP), px, pip_face, t, nods["pip"], hop=hop)
-    if BILLS_PIP[0] <= t < BILLS_PIP[1]:
-        bills(ctx, hand_world("pip", P_OFFER, px, -1))
-    elif BILLS_FLY[0] <= t < BILLS_FLY[1]:
-        u = smoother((t - BILLS_FLY[0]) / (BILLS_FLY[1] - BILLS_FLY[0]))
-        a, b = hand_world("pip", P_OFFER, px, -1), hand_world("ryze", R_GRAB, RYZE_X, 1)
-        bills(ctx, (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - 40 * math.sin(u * math.pi)))
-    elif BILLS_RYZE[0] <= t < BILLS_RYZE[1]:
-        bills(ctx, hand_world("ryze", R_GRAB, RYZE_X, 1))
+    hop = abs(math.sin(t * 9.0)) * 16 if t < PIP_X[-1][0] else 0.0
+    draw_char(ctx, "pip", step(t, PIP), px, -1, t, nods["pip"], hop=hop)
+    if any(a <= t < b for a, b in UNDIES):
+        undies(ctx, hand_world("pip", P_OFFER, px, -1), t)
+    if CUTAWAY[0] <= t < CUTAWAY[1]:
+        stink_cloud(ctx, t, 0.15 + 0.85 * smoother((t - CUTAWAY[0]) / 0.5))
     ctx.restore()
     caption(ctx, t)
-    fade = max(min(1.0, max(0.0, (t - (DUR - 0.8)) / 0.7)), max(0.0, 1 - t / 0.35))
+    fade = 1.0 if t >= END else max(0.0, 1 - t / 0.35)
     if fade > 0:
         ctx.set_source_rgba(0, 0, 0, fade)
         ctx.paint()
