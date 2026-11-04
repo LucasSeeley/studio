@@ -1,0 +1,23 @@
+name: voices
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate dialogue
+        working-directory: render2d
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 voices.py
+      - name: Publish to voices branch
+        run: |
+          git config user.name "studio-bot"
+          git config user.email "studio-bot@users.noreply.github.com"
+          git checkout --orphan voices
+          git rm -rq --cached .
+          git add -f render2d/out/dialogue.wav render2d/out/timings.json
+          git commit -qm "voices $GITHUB_RUN_ID"
+          git push -f origin voices
