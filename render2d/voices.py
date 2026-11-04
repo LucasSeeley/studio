@@ -69,9 +69,12 @@ def split_turns(pcm, turns, words):
     return [(int(s * RATE), int(e * RATE)) for s, e in zip(starts, ends)]
 
 
-def transcribe(path):
+def transcribe(pcm):
     from faster_whisper import WhisperModel
-    segs, _ = WhisperModel("base.en", compute_type="int8").transcribe(path, word_timestamps=True, language="en")
+    # whisper wants 16 kHz float audio; passing an array skips its PyAV file decoder
+    x = pcm.astype(np.float32) / 32768
+    audio = np.interp(np.arange(0, len(x), RATE / 16000), np.arange(len(x)), x).astype(np.float32)
+    segs, _ = WhisperModel("base.en", compute_type="int8").transcribe(audio, word_timestamps=True, language="en")
     return [(w.word, w.start, w.end) for s in segs for w in s.words]
 
 
@@ -88,7 +91,7 @@ def main():
             w.setsampwidth(2)
             w.setframerate(RATE)
             w.writeframes(pcm.tobytes())
-    pieces = split_turns(pcm, scene["turns"], transcribe("out/raw.wav"))
+    pieces = split_turns(pcm, scene["turns"], transcribe(pcm))
     out, timings = [], []
     for t, (a, b) in zip(scene["turns"], pieces):
         out.append(np.zeros(int(t["gap"] * RATE), np.int16))
