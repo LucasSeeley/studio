@@ -26,7 +26,8 @@ def tts(speaker, text, extra):
         "input": [{"type": "user_input", "content": [{"type": "text", "text": text, "annotations": [
             {"type": "speech_metadata", "speaker": speaker, "style": style}]}]}],
         "response_format": {"type": "audio"},
-        "generation_config": {"speech_config": {"speakers": [{"speaker": speaker, "voice": VOICES[speaker]}]}},
+        # the API requires both speakers declared even when one turn is voiced at a time
+        "generation_config": {"speech_config": {"speakers": [{"speaker": s, "voice": v} for s, v in VOICES.items()]}},
     }
     last = None
     for model in MODELS:
