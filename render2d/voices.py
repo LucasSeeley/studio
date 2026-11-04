@@ -15,7 +15,7 @@ def request(scene, key):
     body = {"model": MODEL, "input": [{"type": "user_input", "content": content}], "response_format": {"type": "audio"},
             "generation_config": {"speech_config": {"speakers": [
                 {"speaker": s, "voice": v} for s, v in scene["voices"].items()]}}}
-    for _ in range(5):
+    for _ in range(8):
         req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/interactions",
                                      data=json.dumps(body).encode(),
                                      headers={"x-goog-api-key": key, "Content-Type": "application/json"})
@@ -26,6 +26,9 @@ def request(scene, key):
             m = re.search(r"retry in (\d+)s\b", msg)  # per-minute limit: wait; daily limit ("5h17m..."): give up
             if e.code == 429 and m:
                 time.sleep(int(m.group(1)) + 2)
+                continue
+            if e.code in (500, 503):  # "high demand" is temporary
+                time.sleep(30)
                 continue
             sys.exit("TTS failed: " + msg)
         audio = [c for s in resp.get("steps", []) if s.get("type") == "model_output"
