@@ -1,8 +1,8 @@
 """Voice a scene with Gemini TTS (free tier). Needs GEMINI_API_KEY (GitHub secret). Writes out/dialogue.wav + out/timings.json."""
-import base64, io, json, os, struct, sys, urllib.error, urllib.request, wave
+import base64, io, json, os, re, struct, sys, time, urllib.error, urllib.request, wave
 
 KEY = os.environ["GEMINI_API_KEY"]
-MODELS = ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"]  # newest first; preview has the documented free tier
+MODEL = "gemini-3.8-flash-tts"  # free tier: 3 requests/min, so 429s are waited out
 SCENE = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "../series/hostile-terms/ep-test/scene.json"))
 VOICES, STYLE = SCENE["voices"], SCENE["style"]
 RATE = 24000
@@ -18,22 +18,25 @@ def tts(speaker, text, extra):
         "generation_config": {"speech_config": {"speakers": [{"speaker": s, "voice": v} for s, v in VOICES.items()]}},
     }
     last = None
-    for model in MODELS:
+    for attempt in range(8):
         req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/interactions",
-                                     data=json.dumps({"model": model, **body}).encode(),
+                                     data=json.dumps({"model": MODEL, **body}).encode(),
                                      headers={"x-goog-api-key": KEY, "Content-Type": "application/json"})
         try:
             resp = json.load(urllib.request.urlopen(req, timeout=120))
         except urllib.error.HTTPError as e:
-            last = f"{model}: {e.code} {e.read().decode()[:400]}"
+            last = f"{e.code} {e.read().decode()[:400]}"
             print(last, file=sys.stderr)
-            continue
+            if e.code in (429, 500, 503):
+                m = re.search(r"retry in (\d+)", last)
+                time.sleep(int(m.group(1)) + 2 if m else 25)
+                continue
+            break
         audio = [c for s in resp.get("steps", []) if s.get("type") == "model_output"
                  for c in s.get("content", []) if c.get("type") == "audio"]
         if audio:
-            print("voiced with", model)
             return pcm(base64.b64decode(audio[-1]["data"]))
-        last = f"{model}: no audio in response {json.dumps(resp)[:400]}"
+        last = f"no audio in response {json.dumps(resp)[:400]}"
         print(last, file=sys.stderr)
     sys.exit("TTS failed: " + str(last))
 
