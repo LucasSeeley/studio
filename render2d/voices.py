@@ -91,20 +91,19 @@ def main():
             w.setsampwidth(2)
             w.setframerate(RATE)
             w.writeframes(pcm.tobytes())
+    # Keep the take continuous (re-cutting it clipped words); turns only mark who is talking when.
     pieces = split_turns(pcm, scene["turns"], transcribe(pcm))
-    out, timings = [], []
-    for t, (a, b) in zip(scene["turns"], pieces):
-        out.append(np.zeros(int(t["gap"] * RATE), np.int16))
-        start = sum(map(len, out)) / RATE
-        out.append(pcm[a:b])
-        timings.append({"speaker": t["speaker"].lower(), "start": round(start, 3), "end": round(sum(map(len, out)) / RATE, 3)})
-    out.append(np.zeros(int(scene["tail"] * RATE), np.int16))
+    lead = np.zeros(int(scene["turns"][0]["gap"] * RATE), np.int16)
+    out = np.concatenate([lead, pcm, np.zeros(int(scene["tail"] * RATE), np.int16)])
+    off = len(lead) / RATE
+    timings = [{"speaker": t["speaker"].lower(), "start": round(off + a / RATE, 3), "end": round(off + b / RATE, 3)}
+               for t, (a, b) in zip(scene["turns"], pieces)]
     with wave.open("out/dialogue.wav", "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(RATE)
-        w.writeframes(np.concatenate(out).tobytes())
-    json.dump({"turns": timings, "dur": round(sum(map(len, out)) / RATE, 3)}, open("out/timings.json", "w"), indent=1)
+        w.writeframes(out.tobytes())
+    json.dump({"turns": timings, "dur": round(len(out) / RATE, 3)}, open("out/timings.json", "w"), indent=1)
     print(json.dumps(timings))
 
 
