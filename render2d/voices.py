@@ -13,7 +13,7 @@ def request(scene, key):
         "style": scene["style"][t["speaker"]] + (", " + t["style"] if t.get("style") else "")}]}
         for t in scene["turns"]]
     body = {"model": MODEL, "input": [{"type": "user_input", "content": content}], "response_format": {"type": "audio"},
-            "generation_config": {"speech_config": {"mode": "conversational", "speakers": [
+            "generation_config": {"speech_config": {"speakers": [
                 {"speaker": s, "voice": v} for s, v in scene["voices"].items()]}}}
     for _ in range(5):
         req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/interactions",
