@@ -1,23 +1,86 @@
 {
-  "title": "Peace Deal",
-  "voices": {"Ryze": "Algenib", "Pip": "Puck"},
-  "style": {
-    "Ryze": "gravelly old Southern drill sergeant, lazy drawl, deadpan, not yelling unless the line says so",
-    "Pip": "sweet, innocent and very dim, happily oblivious, bursting with pride"
+ "title": "Peace Deal",
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Achird"
+ },
+ "style": {
+  "Ryze": "gravelly old Southern drill sergeant, lazy drawl, deadpan, not yelling unless the line says so",
+  "Pip": "adult man with a dopey, earnest, slightly slow voice; keep a steady low-to-mid male pitch on every line, never go high or squeaky, even when excited"
+ },
+ "turns": [
+  {
+   "speaker": "Pip",
+   "gap": 0.5,
+   "text": "Sarge! I made peace with Bolt!",
+   "style": "pleased, running up"
   },
-  "turns": [
-    {"speaker": "Pip", "gap": 0.5, "text": "Sarge! I made peace with Bolt!", "style": "thrilled, running up"},
-    {"speaker": "Ryze", "gap": 0.3, "text": "You did WHAT?", "style": "shouting, appalled"},
-    {"speaker": "Pip", "gap": 0.3, "text": "I walked over with a white flag. Well, Fitz's underwear. It was the whitest thing we had.", "style": "proud, explaining"},
-    {"speaker": "Ryze", "gap": 0.4, "text": "Son, that underwear hasn't been white since before the war.", "style": "flat, disgusted"},
-    {"speaker": "Pip", "gap": 0.3, "text": "They surrendered right away!", "style": "excited"},
-    {"speaker": "Ryze", "gap": 0.6, "text": "...They surrendered?", "style": "slow, suspicious"},
-    {"speaker": "Pip", "gap": 0.3, "text": "Yeah! The smell got in their bunker and they all came out crying!", "style": "delighted"},
-    {"speaker": "Ryze", "gap": 0.5, "text": "Pip. That's a chemical weapon. You committed a goddamn war crime.", "style": "slow and grave"},
-    {"speaker": "Pip", "gap": 0.6, "text": "Is that... good?", "style": "small, hopeful"},
-    {"speaker": "Ryze", "gap": 1.4, "text": "<long pause> Son... that's the proudest I've ever been.", "style": "choked up, emotional"},
-    {"speaker": "Pip", "gap": 0.6, "text": "Fitz wants them back.", "style": "matter-of-fact"},
-    {"speaker": "Ryze", "gap": 0.4, "text": "Tell Fitz the Geneva Convention says HELL no.", "style": "gruff, final"}
-  ],
-  "tail": 2.0
+  {
+   "speaker": "Ryze",
+   "gap": 0.3,
+   "text": "You did WHAT?",
+   "style": "shouting, appalled"
+  },
+  {
+   "speaker": "Pip",
+   "gap": 0.3,
+   "text": "I walked over with a white flag. Well, Fitz's underwear. It was the whitest thing we had.",
+   "style": "proud, explaining"
+  },
+  {
+   "speaker": "Ryze",
+   "gap": 0.4,
+   "text": "Son, that underwear hasn't been white since before the war.",
+   "style": "flat, disgusted"
+  },
+  {
+   "speaker": "Pip",
+   "gap": 0.3,
+   "text": "They surrendered right away!",
+   "style": "happy"
+  },
+  {
+   "speaker": "Ryze",
+   "gap": 0.6,
+   "text": "...They surrendered?",
+   "style": "slow, suspicious"
+  },
+  {
+   "speaker": "Pip",
+   "gap": 0.3,
+   "text": "Yeah! The smell got in their bunker and they all came out crying!",
+   "style": "pleased"
+  },
+  {
+   "speaker": "Ryze",
+   "gap": 0.5,
+   "text": "Pip. That's a chemical weapon. You committed a goddamn war crime.",
+   "style": "slow and grave"
+  },
+  {
+   "speaker": "Pip",
+   "gap": 0.6,
+   "text": "Is that... good?",
+   "style": "small, hopeful"
+  },
+  {
+   "speaker": "Ryze",
+   "gap": 1.4,
+   "text": "<long pause> Son... that's the proudest I've ever been.",
+   "style": "choked up, emotional"
+  },
+  {
+   "speaker": "Pip",
+   "gap": 0.6,
+   "text": "Fitz wants them back.",
+   "style": "matter-of-fact"
+  },
+  {
+   "speaker": "Ryze",
+   "gap": 0.4,
+   "text": "Tell Fitz the Geneva Convention says HELL no.",
+   "style": "gruff, final"
+  }
+ ],
+ "tail": 2.0
 }
