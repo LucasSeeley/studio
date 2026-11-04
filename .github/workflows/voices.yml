@@ -6,6 +6,10 @@ on:
         description: Re-split the last take instead of generating new audio (saves a TTS request)
         type: boolean
         default: false
+      redo:
+        description: With reuse, re-voice only these characters (comma-separated, e.g. pip)
+        type: string
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -19,6 +23,7 @@ jobs:
           mkdir -p render2d/out
           git fetch -q origin voices
           for f in $(git ls-tree --name-only FETCH_HEAD render2d/out/ | grep raw_); do git show FETCH_HEAD:$f > $f; done
+          for s in $(echo "${{ inputs.redo }}" | tr ',' ' '); do rm -f "render2d/out/raw_$s.wav"; done
       - name: Generate dialogue
         working-directory: render2d
         env:

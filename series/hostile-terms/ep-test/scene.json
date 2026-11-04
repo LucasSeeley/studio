@@ -2,18 +2,17 @@
  "title": "Peace Deal",
  "voices": {
   "Ryze": "Algenib",
-  "Pip": "Achird"
+  "Pip": "Puck"
  },
  "style": {
   "Ryze": "gravelly old Southern drill sergeant, lazy drawl, deadpan, not yelling unless the line says so",
-  "Pip": "adult man with a dopey, earnest, slightly slow voice; keep a steady low-to-mid male pitch on every line, never go high or squeaky, even when excited"
+  "Pip": "dopey, slow, sweet young man; calm and even, cheerful but never loud or excited; keep exactly the same relaxed medium-low pitch on every single line"
  },
  "turns": [
   {
    "speaker": "Pip",
    "gap": 0.5,
-   "text": "Sarge! I made peace with Bolt!",
-   "style": "pleased, running up"
+   "text": "Sarge. I made peace with Bolt."
   },
   {
    "speaker": "Ryze",
@@ -24,8 +23,7 @@
   {
    "speaker": "Pip",
    "gap": 0.3,
-   "text": "I walked over with a white flag. Well, Fitz's underwear. It was the whitest thing we had.",
-   "style": "proud, explaining"
+   "text": "I walked over with a white flag. Well, Fitz's underwear. It was the whitest thing we had."
   },
   {
    "speaker": "Ryze",
@@ -36,8 +34,7 @@
   {
    "speaker": "Pip",
    "gap": 0.3,
-   "text": "They surrendered right away!",
-   "style": "happy"
+   "text": "They surrendered right away."
   },
   {
    "speaker": "Ryze",
@@ -48,8 +45,7 @@
   {
    "speaker": "Pip",
    "gap": 0.3,
-   "text": "Yeah! The smell got in their bunker and they all came out crying!",
-   "style": "pleased"
+   "text": "Yeah. The smell got in their bunker and they all came out crying."
   },
   {
    "speaker": "Ryze",
@@ -60,8 +56,7 @@
   {
    "speaker": "Pip",
    "gap": 0.6,
-   "text": "Is that... good?",
-   "style": "small, hopeful"
+   "text": "Is that... good?"
   },
   {
    "speaker": "Ryze",
@@ -72,8 +67,7 @@
   {
    "speaker": "Pip",
    "gap": 0.6,
-   "text": "Fitz wants them back.",
-   "style": "matter-of-fact"
+   "text": "Fitz wants them back."
   },
   {
    "speaker": "Ryze",
