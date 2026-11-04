@@ -1,0 +1,65 @@
+{
+ "turns": [
+  {
+   "speaker": "pip",
+   "start": 0.5,
+   "end": 3.45
+  },
+  {
+   "speaker": "ryze",
+   "start": 3.75,
+   "end": 5.176
+  },
+  {
+   "speaker": "pip",
+   "start": 5.476,
+   "end": 11.718
+  },
+  {
+   "speaker": "ryze",
+   "start": 12.118,
+   "end": 16.898
+  },
+  {
+   "speaker": "pip",
+   "start": 17.198,
+   "end": 19.109
+  },
+  {
+   "speaker": "ryze",
+   "start": 19.709,
+   "end": 21.314
+  },
+  {
+   "speaker": "pip",
+   "start": 21.613,
+   "end": 25.908
+  },
+  {
+   "speaker": "ryze",
+   "start": 26.408,
+   "end": 32.876
+  },
+  {
+   "speaker": "pip",
+   "start": 33.476,
+   "end": 35.188
+  },
+  {
+   "speaker": "ryze",
+   "start": 36.588,
+   "end": 40.762
+  },
+  {
+   "speaker": "pip",
+   "start": 41.362,
+   "end": 42.521
+  },
+  {
+   "speaker": "ryze",
+   "start": 42.921,
+   "end": 45.983
+  }
+ ],
+ "dur": 47.983
+}
