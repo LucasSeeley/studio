@@ -1,6 +1,6 @@
 """Voice a whole scene with ONE Gemini TTS request (free tier allows only 10 requests/day).
 Needs GEMINI_API_KEY (GitHub secret). Writes out/dialogue.wav + out/timings.json."""
-import base64, io, json, os, re, sys, time, urllib.error, urllib.request, wave
+import base64, io, json, os, re, subprocess, sys, time, urllib.error, urllib.request, wave
 import numpy as np
 
 MODEL = "gemini-3.8-flash-tts"
@@ -81,6 +81,38 @@ def transcribe(pcm):
     return [(w.word, w.start, w.end) for s in segs for w in s.words]
 
 
+def median_pitch(x):
+    x = x.astype(np.float32)
+    ps = []
+    for i in range(0, len(x) - 960, 480):
+        seg = x[i:i + 960] - x[i:i + 960].mean()
+        if np.abs(seg).max() < 800:
+            continue
+        ac = np.correlate(seg, seg, "full")[959:]
+        k = RATE // 400 + np.argmax(ac[RATE // 400: RATE // 60])
+        if ac[k] > 0.4 * ac[0]:
+            ps.append(RATE / k)
+    return float(np.median(ps)) if ps else 0.0
+
+
+def cap_pitch(out, timings, caps):
+    """The TTS voice drifts high on excited lines; shift any line over its speaker's cap back down (max -5 semitones)."""
+    for t in timings:
+        cap = caps.get(t["speaker"])
+        a, b = int(t["start"] * RATE), int(t["end"] * RATE)
+        f = median_pitch(out[a:b])
+        if not cap or f <= cap:
+            continue
+        ratio = max(0.75, cap / f)
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-",
+                              "-af", f"rubberband=pitch={ratio:.4f}:formant=shifted", "-f", "s16le", "-"],
+                             input=out[a:b].tobytes(), capture_output=True, check=True).stdout
+        y = np.frombuffer(raw, np.int16)[: b - a]
+        out[a:a + len(y)] = y
+        print(f"{t['speaker']} {t['start']}s: {f:.0f} Hz -> {f * ratio:.0f} Hz")
+    return out
+
+
 def main():
     scene = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "../series/hostile-terms/ep-test/scene.json"))
     os.makedirs("out", exist_ok=True)
@@ -101,6 +133,7 @@ def main():
     off = len(lead) / RATE
     timings = [{"speaker": t["speaker"].lower(), "start": round(off + a / RATE, 3), "end": round(off + b / RATE, 3)}
                for t, (a, b) in zip(scene["turns"], pieces)]
+    out = cap_pitch(out.copy(), timings, {k.lower(): v for k, v in scene.get("max_pitch", {}).items()})
     with wave.open("out/dialogue.wav", "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
