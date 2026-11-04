@@ -1,17 +1,20 @@
-"""Voice a whole scene with ONE Gemini TTS request (free tier allows only 10 requests/day).
-Needs GEMINI_API_KEY (GitHub secret). Writes out/dialogue.wav + out/timings.json."""
-import base64, io, json, os, re, subprocess, sys, time, urllib.error, urllib.request, wave
+"""Voice a scene with Gemini TTS: ONE request per character, reading all of that character's lines in a row,
+so each voice stays consistent (free tier: 10 requests/day). Lines are cut out at the pauses between them
+(Whisper word timestamps) and laid out in script order with the scene's gaps.
+Needs GEMINI_API_KEY (GitHub secret). Writes out/dialogue.wav + out/timings.json (+ out/raw_<speaker>.wav)."""
+import base64, io, json, os, re, sys, time, urllib.error, urllib.request, wave
 import numpy as np
 
 MODEL = "gemini-3.8-flash-tts"
 RATE = 24000
 
 
-def request(scene, key):
+def request(scene, speaker, key):
+    lines = [t for t in scene["turns"] if t["speaker"] == speaker]
     content = [{"type": "text", "text": t["text"], "annotations": [{
-        "type": "speech_metadata", "speaker": t["speaker"],
-        "style": scene["style"][t["speaker"]] + (", " + t["style"] if t.get("style") else "")}]}
-        for t in scene["turns"]]
+        "type": "speech_metadata", "speaker": speaker,
+        "style": scene["style"][speaker] + (", " + t["style"] if t.get("style") else "")}]} for t in lines]
+    # the API wants both voices declared even when only one speaks
     body = {"model": MODEL, "input": [{"type": "user_input", "content": content}], "response_format": {"type": "audio"},
             "generation_config": {"speech_config": {"speakers": [
                 {"speaker": s, "voice": v} for s, v in scene["voices"].items()]}}}
@@ -50,7 +53,7 @@ def norm(text):
 
 
 def split_turns(pcm, turns, words):
-    """Cut the conversation into turns using Whisper word timestamps matched to the script.
+    """Cut a read-through into its lines using Whisper word timestamps matched to the script.
     words: [(word, start_s, end_s)] from speech recognition."""
     import difflib
     script = [(w, i) for i, t in enumerate(turns) for w in norm(t["text"])]
@@ -65,11 +68,11 @@ def split_turns(pcm, turns, words):
             last[turn] = s1
     assert len(first) == len(turns), f"could not place turns {sorted(set(range(len(turns))) - set(first))}"
     bounds = [first[i] for i in range(len(turns))]
-    for i in range(1, len(turns)):  # cut halfway through the pause between two turns
+    for i in range(1, len(turns)):  # cut halfway through the pause between two lines
         bounds[i] = (last[i - 1] + first[i]) / 2
-    ends = bounds[1:] + [last[len(turns) - 1] + 0.15]
-    starts = [max(0, first[0] - 0.05)] + bounds[1:]
-    return [(int(s * RATE), int(e * RATE)) for s, e in zip(starts, ends)]
+    ends = bounds[1:] + [last[len(turns) - 1] + 0.25]
+    starts = [max(0, first[0] - 0.15)] + bounds[1:]
+    return [(int(s * RATE), min(len(pcm), int(e * RATE))) for s, e in zip(starts, ends)]
 
 
 def transcribe(pcm):
@@ -81,65 +84,49 @@ def transcribe(pcm):
     return [(w.word, w.start, w.end) for s in segs for w in s.words]
 
 
-def median_pitch(x):
+def trim(x):
+    """Drop silence at both ends of a cut line and fade the edges so cuts never click."""
+    loud = np.flatnonzero(np.abs(x) > 500)
+    if len(loud):
+        x = x[max(0, loud[0] - 1200): loud[-1] + 2400]
     x = x.astype(np.float32)
-    ps = []
-    for i in range(0, len(x) - 960, 480):
-        seg = x[i:i + 960] - x[i:i + 960].mean()
-        if np.abs(seg).max() < 800:
-            continue
-        ac = np.correlate(seg, seg, "full")[959:]
-        k = RATE // 400 + np.argmax(ac[RATE // 400: RATE // 60])
-        if ac[k] > 0.4 * ac[0]:
-            ps.append(RATE / k)
-    return float(np.median(ps)) if ps else 0.0
-
-
-def cap_pitch(out, timings, caps):
-    """The TTS voice drifts high on excited lines; shift any line over its speaker's cap back down (max -5 semitones)."""
-    for t in timings:
-        cap = caps.get(t["speaker"])
-        a, b = int(t["start"] * RATE), int(t["end"] * RATE)
-        f = median_pitch(out[a:b])
-        if not cap or f <= cap:
-            continue
-        ratio = max(0.75, cap / f)
-        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-",
-                              "-af", f"rubberband=pitch={ratio:.4f}:formant=shifted", "-f", "s16le", "-"],
-                             input=out[a:b].tobytes(), capture_output=True, check=True).stdout
-        y = np.frombuffer(raw, np.int16)[: b - a]
-        out[a:a + len(y)] = y
-        print(f"{t['speaker']} {t['start']}s: {f:.0f} Hz -> {f * ratio:.0f} Hz")
-    return out
+    f = min(240, len(x) // 2)
+    x[:f] *= np.linspace(0, 1, f)
+    x[len(x) - f:] *= np.linspace(1, 0, f)
+    return x.astype(np.int16)
 
 
 def main():
     scene = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "../series/hostile-terms/ep-test/scene.json"))
     os.makedirs("out", exist_ok=True)
-    if os.path.exists("out/raw.wav"):  # re-split an earlier take without spending a TTS request
-        with wave.open("out/raw.wav") as w:
-            pcm = np.frombuffer(w.readframes(w.getnframes()), np.int16)
-    else:
-        pcm = request(scene, os.environ["GEMINI_API_KEY"])
-        with wave.open("out/raw.wav", "wb") as w:
-            w.setnchannels(1)
-            w.setsampwidth(2)
-            w.setframerate(RATE)
-            w.writeframes(pcm.tobytes())
-    # Keep the take continuous (re-cutting it clipped words); turns only mark who is talking when.
-    pieces = split_turns(pcm, scene["turns"], transcribe(pcm))
-    lead = np.zeros(int(scene["turns"][0]["gap"] * RATE), np.int16)
-    out = np.concatenate([lead, pcm, np.zeros(int(scene["tail"] * RATE), np.int16)])
-    off = len(lead) / RATE
-    timings = [{"speaker": t["speaker"].lower(), "start": round(off + a / RATE, 3), "end": round(off + b / RATE, 3)}
-               for t, (a, b) in zip(scene["turns"], pieces)]
-    out = cap_pitch(out.copy(), timings, {k.lower(): v for k, v in scene.get("max_pitch", {}).items()})
+    lines = {}
+    for sp in dict.fromkeys(t["speaker"] for t in scene["turns"]):
+        path = f"out/raw_{sp.lower()}.wav"
+        if os.path.exists(path):  # re-cut an earlier take without spending a TTS request
+            with wave.open(path) as w:
+                pcm = np.frombuffer(w.readframes(w.getnframes()), np.int16)
+        else:
+            pcm = request(scene, sp, os.environ["GEMINI_API_KEY"])
+            with wave.open(path, "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(RATE)
+                w.writeframes(pcm.tobytes())
+        mine = [t for t in scene["turns"] if t["speaker"] == sp]
+        lines[sp] = [trim(pcm[a:b]) for a, b in split_turns(pcm, mine, transcribe(pcm))]
+    out, timings = [], []
+    for t in scene["turns"]:
+        out.append(np.zeros(int(t["gap"] * RATE), np.int16))
+        start = sum(map(len, out)) / RATE
+        out.append(lines[t["speaker"]].pop(0))
+        timings.append({"speaker": t["speaker"].lower(), "start": round(start, 3), "end": round(sum(map(len, out)) / RATE, 3)})
+    out.append(np.zeros(int(scene["tail"] * RATE), np.int16))
     with wave.open("out/dialogue.wav", "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(RATE)
-        w.writeframes(out.tobytes())
-    json.dump({"turns": timings, "dur": round(len(out) / RATE, 3)}, open("out/timings.json", "w"), indent=1)
+        w.writeframes(np.concatenate(out).tobytes())
+    json.dump({"turns": timings, "dur": round(sum(map(len, out)) / RATE, 3)}, open("out/timings.json", "w"), indent=1)
     print(json.dumps(timings))
 
 

@@ -82,9 +82,5 @@
    "style": "gruff, final"
   }
  ],
- "tail": 2.0,
- "max_pitch": {
-  "Pip": 150,
-  "Ryze": 135
- }
+ "tail": 2.0
 }
