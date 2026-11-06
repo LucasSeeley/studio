@@ -1,0 +1,25 @@
+# Copies the voice lineup out of storage as a downloadable run artifact (no new voice requests).
+name: samples
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      KV: 93073b98bb594dd4b31deab75f5ac0ff
+    steps:
+      - run: |
+          mkdir samples
+          for k in $(npx -y wrangler@4 kv key list --namespace-id "$KV" --remote --prefix samples/ | jq -r '.[].name'); do
+            npx -y wrangler@4 kv key get "$k" --namespace-id "$KV" --remote > "samples/$(basename "$k")"
+          done
+          ls -la samples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: samples
+          path: samples/
+          retention-days: 3
