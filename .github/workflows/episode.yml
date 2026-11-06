@@ -24,6 +24,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 show/test_show.py
+      - name: Check Cloudflare access first (so a bad token doesn't waste the day's voice quota)
+        run: npx -y wrangler@4 kv key list --namespace-id "$KV" --remote > /dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
       - name: Make the episode
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
