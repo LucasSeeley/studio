@@ -138,14 +138,14 @@ def chunks(turns, limit=CHUNK_WORDS):
     return out + ([cur] if cur else [])
 
 
-def voice(chunk, key):
+def voice(chunk, key, hosts=HOSTS):
     content = [{"type": "text", "text": t["text"], "annotations": [{
         "type": "speech_metadata", "speaker": t["speaker"],
-        "style": "relaxed, natural podcast conversation between friends"}]} for t in chunk]
+        "style": t.get("style") or "relaxed, natural podcast conversation between friends"}]} for t in chunk]
     last = None
     for model in TTS_MODELS:
         body = {"model": model, "input": [{"type": "user_input", "content": content}], "response_format": {"type": "audio"},
-                "generation_config": {"speech_config": {"speakers": [{"speaker": s, "voice": v} for s, v in HOSTS.items()]}}}
+                "generation_config": {"speech_config": {"speakers": [{"speaker": s, "voice": v} for s, v in hosts.items()]}}}
         try:
             resp = gemini("interactions", body, key)
         except RuntimeError as e:

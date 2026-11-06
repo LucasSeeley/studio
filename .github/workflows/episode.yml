@@ -1,8 +1,7 @@
 # Makes the morning show's episode every day (and on demand, with an optional lead story) and publishes it to the Studio app.
 name: episode
 on:
-  schedule:
-    - cron: "37 9 * * *"   # ~4:37am Eastern, ready before morning
+  # schedule paused until the hosts' names and voices are picked; put back: cron "37 9 * * *" (~4:37am Eastern)
   workflow_dispatch:
     inputs:
       focus:
