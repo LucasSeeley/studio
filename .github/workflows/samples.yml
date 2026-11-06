@@ -1,9 +1,9 @@
-# Copies the voice lineup out of storage as a downloadable run artifact (no new voice requests).
+# Copies the voice lineup out of storage onto the samples branch (no new voice requests).
 name: samples
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   samples:
     runs-on: ubuntu-latest
@@ -18,8 +18,8 @@ jobs:
             npx -y wrangler@4 kv key get "$k" --namespace-id "$KV" --remote > "samples/$(basename "$k")"
           done
           ls -la samples
-      - uses: actions/upload-artifact@v4
-        with:
-          name: samples
-          path: samples/
-          retention-days: 3
+      - name: Put them on the samples branch
+        run: |
+          cd samples
+          git init -q -b samples && git add . && git -c user.name=studio-bot -c user.email=studio-bot@users.noreply.github.com commit -qm samples
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" samples
