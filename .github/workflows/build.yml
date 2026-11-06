@@ -1,0 +1,84 @@
+# On pushes that touch the app or the hosting: deploy the Worker, then build the iPhone app unsigned
+# (SideStore signs it on the phone) and publish it with its SideStore source.
+name: build
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "worker/**", ".github/workflows/build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  KV: 93073b98bb594dd4b31deab75f5ac0ff
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node worker/test.mjs
+      - name: Deploy
+        id: deploy
+        run: |
+          set -o pipefail
+          npx -y wrangler@4 deploy --config worker/wrangler.toml 2>&1 | tee deploy.log
+          URL=$(grep -oE 'https://studio\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)
+          test -n "$URL"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "::notice title=sidestore::Add this source in SideStore: $URL/source.json"
+
+  ios:
+    needs: worker
+    # Mac minutes count 10x on a private repo: put [skip ios] in a commit message for hosting-only changes.
+    if: ${{ !contains(github.event.head_commit.message, '[skip ios]') }}
+    runs-on: macos-15
+    env:
+      URL: ${{ needs.worker.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Build the app (unsigned; SideStore signs it on the phone)
+        working-directory: app
+        run: |
+          set -o pipefail
+          V="1.0.${{ github.run_number }}"
+          echo "V=$V" >> "$GITHUB_ENV"
+          xcodegen generate
+          xcodebuild -project Studio.xcodeproj -scheme Studio -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            STUDIO_BASE="$URL" BUILD_NUMBER="${{ github.run_number }}" MARKETING_VERSION="$V" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" build.log || { grep -E "error:" build.log | sort -u | head -20 | sed "s/^/::error::/"; exit 1; }
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Studio.app Payload/
+          zip -qr Studio.ipa Payload
+      - name: Publish for SideStore
+        working-directory: app
+        run: |
+          SIZE=$(stat -f%z Studio.ipa)
+          DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          cat > source.json <<JSON
+          {
+            "name": "Studio",
+            "identifier": "com.lucasseeley.studio.source",
+            "apps": [{
+              "name": "Studio",
+              "bundleIdentifier": "com.lucasseeley.studio",
+              "developerName": "Lucas",
+              "iconURL": "$URL/icon.png",
+              "localizedDescription": "Your shows, made fresh every morning.",
+              "tintColor": "#FF4A1C",
+              "versions": [{ "version": "$V", "buildVersion": "${{ github.run_number }}", "date": "$DATE", "downloadURL": "$URL/Studio.ipa", "size": $SIZE, "minOSVersion": "16.0" }]
+            }]
+          }
+          JSON
+          put() { npx -y wrangler@4 kv key put "$1" --path "$2" --namespace-id "$KV" --remote; }
+          put Studio.ipa Studio.ipa
+          put source.json source.json
+          put icon.png Studio/Assets.xcassets/AppIcon.appiconset/icon.png

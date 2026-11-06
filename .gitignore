@@ -1,0 +1,4 @@
+show/out/
+__pycache__/
+app/Studio.xcodeproj/
+app/build/

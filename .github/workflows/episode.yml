@@ -1,0 +1,42 @@
+# Makes the morning show's episode every day (and on demand, with an optional lead story) and publishes it to the Studio app.
+name: episode
+on:
+  schedule:
+    - cron: "37 9 * * *"   # ~4:37am Eastern, ready before morning
+  workflow_dispatch:
+    inputs:
+      focus:
+        description: Lead story keywords, comma-separated (e.g. GTA VI, GTA 6, Grand Theft Auto)
+        type: string
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: episode
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      KV: 93073b98bb594dd4b31deab75f5ac0ff
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 show/test_show.py
+      - name: Make the episode
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FOCUS: ${{ inputs.focus }}
+        run: |
+          set -o pipefail
+          python3 show/make_episode.py 2>&1 | tee make.log || { tail -5 make.log | sed 's/^/::error title=episode::/'; exit 1; }
+      - name: Publish to the app
+        run: |
+          ID=$(TZ=America/New_York date +%Y-%m-%d)
+          kv() { npx -y wrangler@4 kv key "$@" --namespace-id "$KV" --remote; }
+          kv put "ep/$ID.mp3" --path show/out/episode.mp3
+          kv get episodes.json > current.json 2>/dev/null || true
+          python3 show/feed.py current.json show/out/episode.json "$ID" > episodes.json
+          kv put episodes.json --path episodes.json
+          echo "::notice title=episode::$(cat show/out/episode.json)"
