@@ -37,9 +37,15 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 show/test_show.py
       - name: Check Cloudflare access first (so a bad token doesn't waste the day's voice quota)
-        run: npx -y wrangler@4 kv key list --namespace-id "$KV" --remote > /dev/null
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+        id: pre
+        run: |
+          npx -y wrangler@4 kv key list --namespace-id "$KV" --remote --prefix "ep/$(TZ=America/New_York date +%Y-%m-%d)" > today.json
+          # a late scheduled run must not replace an episode that was already made today
+          if [ "${{ github.event_name }}" = schedule ] && [ "$(jq length today.json)" != 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; echo "::notice title=episode::already made today"; fi
+      - if: ${{ steps.pre.outputs.skip != 'true' }}
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
       - name: Make the episode
+        if: ${{ steps.pre.outputs.skip != 'true' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FOCUS: ${{ inputs.focus }}
@@ -50,7 +56,7 @@ jobs:
           set -o pipefail
           python3 show/make_episode.py 2>&1 | tee make.log || { tail -5 make.log | sed 's/^/::error title=episode::/'; exit 1; }
       - name: Publish to the app
-        if: ${{ !inputs.dry_run }}
+        if: ${{ steps.pre.outputs.skip != 'true' && !inputs.dry_run }}
         run: |
           ID=$(TZ=America/New_York date +%Y-%m-%d)
           kv() { npx -y wrangler@4 kv key "$@" --namespace-id "$KV" --remote; }
