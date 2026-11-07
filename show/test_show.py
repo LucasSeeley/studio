@@ -23,7 +23,9 @@ assert len(add(json.dumps(eps), {"title": "T3", "summary": "", "duration": 1}, "
 import tempfile
 with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
     json.dump({"2026-11-07": {"topic": "ND game", "angle": "fans"}}, f)
-assert planned("2026-11-07", f.name) == ("ND game", "fans")
-assert planned("2026-11-08", f.name) == ("", "")
-assert planned("2026-11-07", "/nonexistent.json") == ("", "")
+assert planned("2026-11-07", f.name) == {"topic": "ND game", "angle": "fans"}
+assert planned("2026-11-08", f.name) == {}
+assert planned("2026-11-07", "/nonexistent.json") == {}
+from make_episode import prune
+assert prune({"a": 1, "links": [1], "b": [{"logo": "x", "c": 2}]}) == {"a": 1, "b": [{"c": 2}]}
 print("ok")

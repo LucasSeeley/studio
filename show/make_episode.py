@@ -5,7 +5,7 @@ Needs GEMINI_API_KEY. Optional FOCUS: comma-separated keywords for the lead stor
 Optional TOPIC (+ ANGLE): a special episode all about one subject, researched with Google Search first.
 Without TOPIC, show/plan.json can set one for today's date (Eastern): {"YYYY-MM-DD": {"topic": ..., "angle": ...}}.
 Writes out/episode.mp3 and out/episode.json ({title, summary, duration})."""
-import base64, email.utils, html, io, json, os, re, subprocess, sys, time, urllib.error, urllib.request, wave
+import base64, email.utils, html, io, json, os, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, wave
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -106,32 +106,68 @@ def gemini(path, body, key, tries=8):
 
 
 def planned(day, path=os.path.join(os.path.dirname(__file__), "plan.json")):
-    """Today's planned special (topic, angle) from plan.json, or ("", "")."""
+    """Today's planned special from plan.json: {topic, angle, espn?, news?}, or {} if none."""
     try:
         entry = json.load(open(path)).get(day) or {}
     except (OSError, ValueError):
         entry = {}
-    return entry.get("topic", "").strip(), entry.get("angle", "").strip()
+    return entry if entry.get("topic", "").strip() else {}
 
 
-def research(topic, key):
-    """A factual brief on the topic, from Google Search via Gemini. Returns (brief, source urls)."""
+NOISE = {"links", "logo", "logos", "uid", "$ref", "href", "images", "image", "headshot", "guid", "color", "alternateColor", "flag"}
+
+
+def prune(x, depth=0):
+    """Drop links, logos and ids from a JSON blob so only the readable facts are left."""
+    if depth > 12:
+        return None
+    if isinstance(x, dict):
+        return {k: prune(v, depth + 1) for k, v in x.items() if k not in NOISE}
+    if isinstance(x, list):
+        return [prune(v, depth + 1) for v in x[:40]]
+    return x
+
+
+def fetch(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+        return r.read()
+
+
+def sources(plan):
+    """Raw material for a special: ESPN's game data (if the plan names an event) and the latest headlines."""
+    out = []
+    if plan.get("espn"):  # e.g. "football/college-football/401858291"
+        sport, event = plan["espn"].rsplit("/", 1)
+        data = json.loads(fetch(f"https://site.api.espn.com/apis/site/v2/sports/{sport}/summary?event={event}"))
+        keep = ["header", "gameInfo", "pickcenter", "odds", "injuries", "leaders", "lastFiveGames", "predictor",
+                "seasonseries", "againstTheSpread", "standings", "news", "article"]
+        out.append(("ESPN game data", json.dumps(prune({k: data[k] for k in keep if k in data}), separators=(",", ":"))[:90000]))
+    if plan.get("news"):
+        q = urllib.parse.quote(plan["news"])
+        items = parse_feed(fetch(f"https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"))[:30]
+        out.append(("Latest headlines", "\n".join(f"- {it['title']} ({it['when'].date() if it['when'] else 'undated'})" for it in items)))
+    return out
+
+
+def research(topic, plan, key):
+    """A factual brief on the topic, written only from the sources gathered. Returns (brief, source names)."""
     today = datetime.now(ZoneInfo("America/New_York")).strftime("%A, %B %-d, %Y")
-    prompt = f"""Today is {today}. Research this thoroughly with Google Search, using the newest sources: {topic}
-Write a detailed factual brief for two podcast hosts covering it in depth: when and where it happens (with time and TV/streaming if it's an event),
-who's involved, current records/standings and form, recent results, key people and their stats, injuries or absences, the big storylines and what's at stake,
-history between the sides, odds or expert predictions if they exist, and any fun facts or trivia.
-Facts only, with specific numbers and names. Say plainly when something isn't known yet. Name the outlet each key fact comes from."""
-    out = gemini(f"models/{TEXT_MODEL}:generateContent", {
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "tools": [{"google_search": {}}],
-    }, key)
-    cand = out["candidates"][0]
-    brief = "".join(p.get("text", "") for p in cand["content"]["parts"]).strip()
-    urls = [c["web"]["uri"] for c in cand.get("groundingMetadata", {}).get("groundingChunks", []) if c.get("web")]
-    if len(brief.split()) < 150 or not urls:
-        raise RuntimeError("research came back too thin or without sources")
-    return brief, urls
+    got = sources(plan)
+    if not got:
+        raise RuntimeError("no research sources set for this special (plan needs espn and/or news)")
+    material = "\n\n".join(f"=== {name} ===\n{text}" for name, text in got)
+    prompt = f"""Today is {today}. Two podcast hosts are doing a whole episode on: {topic}
+From ONLY the source material below, write a detailed factual brief for them: when and where it happens (kickoff time in Eastern, TV/streaming),
+records/rankings and form, recent results, key players and their stats, injuries or absences, the big storylines and what's at stake,
+history between the teams, betting lines and predictions, and any fun facts the material contains.
+Specific numbers and names. Don't add anything the material doesn't say; if something important isn't in it, say it's unknown.
+
+{material}"""
+    out = gemini(f"models/{TEXT_MODEL}:generateContent", {"contents": [{"role": "user", "parts": [{"text": prompt}]}]}, key)
+    brief = "".join(p.get("text", "") for p in out["candidates"][0]["content"]["parts"]).strip()
+    if len(brief.split()) < 150:
+        raise RuntimeError("research brief came back too thin")
+    return brief, [name for name, _ in got]
 
 
 def write_special(topic, angle, brief, key):
@@ -229,13 +265,16 @@ def voice(chunk, key, hosts=HOSTS):
 
 def main():
     key, focus = os.environ["GEMINI_API_KEY"], os.environ.get("FOCUS", "").strip()
-    topic, angle = os.environ.get("TOPIC", "").strip(), os.environ.get("ANGLE", "").strip()
-    if not topic:
-        topic, angle = planned(datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d"))
-    if topic:
-        brief, urls = research(topic, key)
-        print(f"research: {len(brief.split())} words from {len(urls)} sources", file=sys.stderr)
-        script = write_special(topic, angle, brief, key)
+    plan = {"topic": os.environ.get("TOPIC", "").strip(), "angle": os.environ.get("ANGLE", "").strip(), "news": os.environ.get("TOPIC", "").strip()}
+    if not plan["topic"]:
+        plan = planned(datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d"))
+    if plan:
+        brief, used = research(plan["topic"], plan, key)
+        print(f"research: {len(brief.split())} words from {', '.join(used)}", file=sys.stderr)
+        if os.environ.get("DRY_RUN") == "true":
+            print(brief, file=sys.stderr)
+            return
+        script = write_special(plan["topic"], plan.get("angle", ""), brief, key)
     else:
         items, lead = news(focus)
         if len(items) < 5:

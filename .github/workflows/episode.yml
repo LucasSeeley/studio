@@ -17,6 +17,10 @@ on:
         description: How the hosts come at the special (e.g. they're both huge fans)
         type: string
         default: ""
+      dry_run:
+        description: Only do the research and show it (no voices, nothing published)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -41,10 +45,12 @@ jobs:
           FOCUS: ${{ inputs.focus }}
           TOPIC: ${{ inputs.topic }}
           ANGLE: ${{ inputs.angle }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -o pipefail
           python3 show/make_episode.py 2>&1 | tee make.log || { tail -5 make.log | sed 's/^/::error title=episode::/'; exit 1; }
       - name: Publish to the app
+        if: ${{ !inputs.dry_run }}
         run: |
           ID=$(TZ=America/New_York date +%Y-%m-%d)
           kv() { npx -y wrangler@4 kv key "$@" --namespace-id "$KV" --remote; }
