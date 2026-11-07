@@ -51,7 +51,9 @@ final class Library: ObservableObject {
         do {
             var req = URLRequest(url: Studio.base.appendingPathComponent("episodes.json"))
             req.cachePolicy = .reloadIgnoringLocalCacheData
-            let (data, resp) = try await URLSession.shared.data(for: req)
+            // Unstructured task: SwiftUI cancels the pull-to-refresh task when the list redraws mid-load,
+            // which would otherwise abort the request and show a false "couldn't reach" message.
+            let (data, resp) = try await Task { try await URLSession.shared.data(for: req) }.value
             if let http = resp as? HTTPURLResponse, http.statusCode == 404 {
                 episodes = []
                 failed = false
@@ -59,6 +61,8 @@ final class Library: ObservableObject {
             }
             episodes = try JSONDecoder().decode([Episode].self, from: data)
             failed = false
+        } catch is CancellationError {
+        } catch let e as URLError where e.code == .cancelled {
         } catch {
             failed = true
         }
