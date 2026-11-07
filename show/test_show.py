@@ -2,7 +2,7 @@ import json, os, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from feed import add
-from make_episode import chunks, parse_feed, strip_html
+from make_episode import chunks, parse_feed, planned, strip_html
 
 assert strip_html("<p>GTA &amp; more</p>\n  news") == "GTA & more news"
 
@@ -20,4 +20,10 @@ eps = add("not json", {"title": "T", "summary": "S", "duration": 900}, "2026-11-
 assert eps[0]["url"] == "ep/2026-11-06.mp3" and len(eps) == 1
 assert len(add(json.dumps(eps), {"title": "T2", "summary": "", "duration": 1}, "2026-11-07")) == 2
 assert len(add(json.dumps(eps), {"title": "T3", "summary": "", "duration": 1}, "2026-11-06")) == 1  # same day replaces
+import tempfile
+with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+    json.dump({"2026-11-07": {"topic": "ND game", "angle": "fans"}}, f)
+assert planned("2026-11-07", f.name) == ("ND game", "fans")
+assert planned("2026-11-08", f.name) == ("", "")
+assert planned("2026-11-07", "/nonexistent.json") == ("", "")
 print("ok")

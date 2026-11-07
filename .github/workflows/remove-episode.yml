@@ -1,0 +1,28 @@
+# Removes one episode from the app (its audio and its entry in the list).
+name: remove-episode
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: Episode id (its date, e.g. 2026-11-06)
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      KV: 93073b98bb594dd4b31deab75f5ac0ff
+      ID: ${{ inputs.id }}
+    steps:
+      - run: |
+          [[ "$ID" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::id must be a date like 2026-11-06"; exit 1; }
+          kv() { npx -y wrangler@4 kv key "$@" --namespace-id "$KV" --remote; }
+          kv get episodes.json > current.json
+          jq -c --arg id "$ID" '[.[] | select(.id != $id)]' current.json > episodes.json
+          kv put episodes.json --path episodes.json
+          kv delete "ep/$ID.mp3"
+          echo "::notice title=removed::$ID; $(jq length episodes.json) episodes left"

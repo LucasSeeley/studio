@@ -2,10 +2,13 @@
 
 Gaming news RSS -> Gemini writes a two-host script -> Gemini TTS voices it in a few chunks -> out/episode.mp3.
 Needs GEMINI_API_KEY. Optional FOCUS: comma-separated keywords for the lead story (e.g. "GTA VI, GTA 6").
+Optional TOPIC (+ ANGLE): a special episode all about one subject, researched with Google Search first.
+Without TOPIC, show/plan.json can set one for today's date (Eastern): {"YYYY-MM-DD": {"topic": ..., "angle": ...}}.
 Writes out/episode.mp3 and out/episode.json ({title, summary, duration})."""
 import base64, email.utils, html, io, json, os, re, subprocess, sys, time, urllib.error, urllib.request, wave
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 SHOW = "Lucky & Ace"
 # hosts named by Lucas; voices picked from the lineup (pair 4)
@@ -102,6 +105,53 @@ def gemini(path, body, key, tries=8):
     raise RuntimeError("Gemini kept refusing (rate limited)")
 
 
+def planned(day, path=os.path.join(os.path.dirname(__file__), "plan.json")):
+    """Today's planned special (topic, angle) from plan.json, or ("", "")."""
+    try:
+        entry = json.load(open(path)).get(day) or {}
+    except (OSError, ValueError):
+        entry = {}
+    return entry.get("topic", "").strip(), entry.get("angle", "").strip()
+
+
+def research(topic, key):
+    """A factual brief on the topic, from Google Search via Gemini. Returns (brief, source urls)."""
+    today = datetime.now(ZoneInfo("America/New_York")).strftime("%A, %B %-d, %Y")
+    prompt = f"""Today is {today}. Research this thoroughly with Google Search, using the newest sources: {topic}
+Write a detailed factual brief for two podcast hosts covering it in depth: when and where it happens (with time and TV/streaming if it's an event),
+who's involved, current records/standings and form, recent results, key people and their stats, injuries or absences, the big storylines and what's at stake,
+history between the sides, odds or expert predictions if they exist, and any fun facts or trivia.
+Facts only, with specific numbers and names. Say plainly when something isn't known yet. Name the outlet each key fact comes from."""
+    out = gemini(f"models/{TEXT_MODEL}:generateContent", {
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "tools": [{"google_search": {}}],
+    }, key)
+    cand = out["candidates"][0]
+    brief = "".join(p.get("text", "") for p in cand["content"]["parts"]).strip()
+    urls = [c["web"]["uri"] for c in cand.get("groundingMetadata", {}).get("groundingChunks", []) if c.get("web")]
+    if len(brief.split()) < 150 or not urls:
+        raise RuntimeError("research came back too thin or without sources")
+    return brief, urls
+
+
+def write_special(topic, angle, brief, key):
+    today = datetime.now(ZoneInfo("America/New_York")).strftime("%A, %B %-d, %Y")
+    a, b = HOSTS
+    prompt = f"""You write a special episode of "{SHOW}", a podcast for {today}, hosted by two buddies, {a} and {b}.
+They're two guys hanging out talking: relaxed, natural banter, real opinions, and now and then a funny bit or running joke.
+{a} is {PERSONA[a][1]}. {b} is {PERSONA[b][1]}. Adult humor and swearing are fine. Nothing forced, no catchphrases.
+This whole episode is about: {topic}
+{angle}
+Go deep on it using the research brief below. Every fact, number, name, date and stat must come from the brief; never invent any. Opinions, predictions and hot takes are fine as long as they're clearly theirs.
+About {WORDS} words total. Start with a quick hello and the date, end with a quick sign-off.
+
+Research brief:
+{brief}
+
+Return JSON: {{"title": "<short episode title>", "summary": "<one sentence>", "turns": [{{"speaker": "{a}" or "{b}", "text": "<what they say>"}}]}}"""
+    return script_from(prompt, key)
+
+
 def write_script(items, lead, focus, key):
     today = datetime.now(timezone.utc).strftime("%A, %B %-d, %Y")
     a, b = HOSTS
@@ -119,6 +169,10 @@ Today's news:
 {brief}
 
 Return JSON: {{"title": "<short episode title>", "summary": "<one sentence>", "turns": [{{"speaker": "{a}" or "{b}", "text": "<what they say>"}}]}}"""
+    return script_from(prompt, key)
+
+
+def script_from(prompt, key):
     for _ in range(2):
         out = gemini(f"models/{TEXT_MODEL}:generateContent", {
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -175,10 +229,18 @@ def voice(chunk, key, hosts=HOSTS):
 
 def main():
     key, focus = os.environ["GEMINI_API_KEY"], os.environ.get("FOCUS", "").strip()
-    items, lead = news(focus)
-    if len(items) < 5:
-        sys.exit("not enough news came in from the feeds")
-    script = write_script(items, lead, focus, key)
+    topic, angle = os.environ.get("TOPIC", "").strip(), os.environ.get("ANGLE", "").strip()
+    if not topic:
+        topic, angle = planned(datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d"))
+    if topic:
+        brief, urls = research(topic, key)
+        print(f"research: {len(brief.split())} words from {len(urls)} sources", file=sys.stderr)
+        script = write_special(topic, angle, brief, key)
+    else:
+        items, lead = news(focus)
+        if len(items) < 5:
+            sys.exit("not enough news came in from the feeds")
+        script = write_script(items, lead, focus, key)
     parts = chunks(script["turns"])
     print(f"script: {sum(len(t['text'].split()) for t in script['turns'])} words, {len(parts)} voice chunks", file=sys.stderr)
     gap = b"\0\0" * int(RATE * 0.25)

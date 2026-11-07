@@ -9,6 +9,14 @@ on:
         description: Lead story keywords, comma-separated (e.g. GTA VI, GTA 6, Grand Theft Auto)
         type: string
         default: ""
+      topic:
+        description: Special episode all about one subject (researched with Google Search first)
+        type: string
+        default: ""
+      angle:
+        description: How the hosts come at the special (e.g. they're both huge fans)
+        type: string
+        default: ""
 permissions:
   contents: read
 concurrency:
@@ -31,6 +39,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FOCUS: ${{ inputs.focus }}
+          TOPIC: ${{ inputs.topic }}
+          ANGLE: ${{ inputs.angle }}
         run: |
           set -o pipefail
           python3 show/make_episode.py 2>&1 | tee make.log || { tail -5 make.log | sed 's/^/::error title=episode::/'; exit 1; }
