@@ -8,7 +8,14 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
 SHOW = "Morning Lobby"
-HOSTS = {"Nate": "Puck", "Cole": "Algenib"}  # Gemini voices: upbeat / gravelly
+# shortcut: placeholder names until Lucas names them; voices picked from the lineup (pair 4)
+HOSTS = {"Nate": "Enceladus", "Cole": "Orus"}
+PERSONA = {  # first host: Caboose-style; second: Church/Tucker-style
+    "Nate": ("sweet, slow and sincere, a little dim and easily delighted, like a big friendly kid who means every word",
+             "a lovable, simple-minded sweetheart who misunderstands things, takes everything literally and says oddly profound or baffling stuff"),
+    "Cole": ("sarcastic, cocky and exasperated, deadpan, laid-back until he snaps",
+             "a sarcastic, cocky, easily exasperated guy who's actually into games, roasts his co-host and loses patience with him"),
+}
 TEXT_MODEL = "gemini-3.5-flash"
 TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"]  # first is what Studio's voice tests used
 RATE = 24000
@@ -102,7 +109,8 @@ def write_script(items, lead, focus, key):
     lead_note = (f"Open with the lead story about {focus}. Spend the first third of the show on it, using only the facts in the news below."
                  if lead else (f"There's no fresh news about {focus} below, so don't make any up; open with the biggest story instead." if focus else ""))
     prompt = f"""You write "{SHOW}", a daily gaming news podcast for {today}, hosted by two buddies, {a} and {b}.
-They're two guys hanging out talking games: relaxed, natural banter, real opinions, and now and then a funny bit or running joke. Adult humor and swearing are fine. Nothing forced, no catchphrases, no reading headlines.
+They're two guys hanging out talking games: relaxed, natural banter, real opinions, and now and then a funny bit or running joke.
+{a} is {PERSONA[a][1]}. {b} is {PERSONA[b][1]}. Adult humor and swearing are fine. Nothing forced, no catchphrases, no reading headlines.
 {lead_note}
 Cover the most interesting stories from today's news below. Say everything in your own words. Never invent facts, dates, prices or quotes that aren't in the news; if something isn't known, they can say so or speculate clearly as opinion.
 About {WORDS} words total. Start with a quick hello and the date, end with a quick sign-off.
@@ -141,7 +149,7 @@ def chunks(turns, limit=CHUNK_WORDS):
 def voice(chunk, key, hosts=HOSTS):
     content = [{"type": "text", "text": t["text"], "annotations": [{
         "type": "speech_metadata", "speaker": t["speaker"],
-        "style": t.get("style") or "relaxed, natural podcast conversation between friends"}]} for t in chunk]
+        "style": t.get("style") or PERSONA.get(t["speaker"], ("relaxed, natural podcast conversation between friends",))[0]}]} for t in chunk]
     last = None
     for model in TTS_MODELS:
         body = {"model": model, "input": [{"type": "user_input", "content": content}], "response_format": {"type": "audio"},
