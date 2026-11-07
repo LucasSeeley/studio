@@ -7,7 +7,7 @@ import base64, email.utils, html, io, json, os, re, subprocess, sys, time, urlli
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
-SHOW = "Morning Lobby"
+SHOW = "Lucky & Ace"
 # hosts named by Lucas; voices picked from the lineup (pair 4)
 HOSTS = {"Lucky": "Enceladus", "Ace": "Orus"}
 PERSONA = {  # first host: Caboose-style; second: Church/Tucker-style

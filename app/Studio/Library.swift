@@ -27,7 +27,7 @@ enum Studio {
         let s = Bundle.main.object(forInfoDictionaryKey: "StudioBase") as? String ?? ""
         return URL(string: s) ?? URL(string: "https://localhost")!
     }()
-    static let showName = "Morning Lobby"
+    static let showName = "Lucky & Ace"
 }
 
 enum Theme {
