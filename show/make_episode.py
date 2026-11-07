@@ -8,12 +8,12 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
 SHOW = "Morning Lobby"
-# shortcut: placeholder names until Lucas names them; voices picked from the lineup (pair 4)
-HOSTS = {"Nate": "Enceladus", "Cole": "Orus"}
+# hosts named by Lucas; voices picked from the lineup (pair 4)
+HOSTS = {"Lucky": "Enceladus", "Ace": "Orus"}
 PERSONA = {  # first host: Caboose-style; second: Church/Tucker-style
-    "Nate": ("sweet, slow and sincere, a little dim and easily delighted, like a big friendly kid who means every word",
+    "Lucky": ("sweet, slow and sincere, a little dim and easily delighted, like a big friendly kid who means every word",
              "a lovable, simple-minded sweetheart who misunderstands things, takes everything literally and says oddly profound or baffling stuff"),
-    "Cole": ("sarcastic, cocky and exasperated, deadpan, laid-back until he snaps",
+    "Ace": ("sarcastic, cocky and exasperated, deadpan, laid-back until he snaps",
              "a sarcastic, cocky, easily exasperated guy who's actually into games, roasts his co-host and loses patience with him"),
 }
 TEXT_MODEL = "gemini-3.5-flash"
