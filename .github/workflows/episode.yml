@@ -3,6 +3,7 @@ name: episode
 on:
   schedule:
     - cron: "37 9 * * *"   # ~4:37am Eastern, ready before morning
+    - cron: "7 21 * * *"   # backup try in case the morning one failed; skips if today's episode exists
   workflow_dispatch:
     inputs:
       focus:

@@ -19,7 +19,7 @@ PERSONA = {  # first host: Caboose-style; second: Church/Tucker-style
     "Ace": ("sarcastic, cocky and exasperated, deadpan, laid-back until he snaps",
              "a sarcastic, cocky, easily exasperated guy who's actually into games, roasts his co-host and loses patience with him"),
 }
-TEXT_MODEL = "gemini-3.5-flash"
+TEXT_MODELS = ["gemini-3.5-flash", "gemini-flash-latest", "gemini-flash-lite-latest"]  # if one is rate limited, try the next
 TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"]  # first is what Studio's voice tests used
 RATE = 24000
 WORDS = 2200  # ~15 minutes of talk
@@ -105,6 +105,20 @@ def gemini(path, body, key, tries=8):
     raise RuntimeError("Gemini kept refusing (rate limited)")
 
 
+def write(body, key):
+    """Text call that moves to the next model when one is rate limited or missing."""
+    err = None
+    for model in TEXT_MODELS:
+        try:
+            return gemini(f"models/{model}:generateContent", body, key, tries=4)
+        except RuntimeError as e:
+            if not any(x in str(e) for x in ("429", "kept refusing", "404")):
+                raise
+            print(f"{model} unavailable, trying next: {str(e)[:120]}", file=sys.stderr)
+            err = e
+    raise err
+
+
 def planned(day, path=os.path.join(os.path.dirname(__file__), "plan.json")):
     """Today's planned special from plan.json: {topic, angle, espn?, news?}, or {} if none."""
     try:
@@ -163,7 +177,7 @@ history between the teams, betting lines and predictions, and any fun facts the 
 Specific numbers and names. Don't add anything the material doesn't say; if something important isn't in it, say it's unknown.
 
 {material}"""
-    out = gemini(f"models/{TEXT_MODEL}:generateContent", {"contents": [{"role": "user", "parts": [{"text": prompt}]}]}, key)
+    out = write({"contents": [{"role": "user", "parts": [{"text": prompt}]}]}, key)
     brief = "".join(p.get("text", "") for p in out["candidates"][0]["content"]["parts"]).strip()
     if len(brief.split()) < 150:
         raise RuntimeError("research brief came back too thin")
@@ -210,7 +224,7 @@ Return JSON: {{"title": "<short episode title>", "summary": "<one sentence>", "t
 
 def script_from(prompt, key):
     for _ in range(2):
-        out = gemini(f"models/{TEXT_MODEL}:generateContent", {
+        out = write({
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 1.0},
         }, key)
