@@ -28,7 +28,3 @@ jobs:
             npx -y wrangler@4 kv key put "clips/$name-1080.mp4" --path "$name.mp4" --namespace-id "$KV" --remote < /dev/null
             echo "::notice title=clip::$name ($(( $(stat -c%s "$name.mp4") / 1024 )) KB)"
           done < clips.txt
-  episode:
-    needs: clips
-    uses: ./.github/workflows/episode.yml
-    secrets: inherit
