@@ -1,5 +1,5 @@
 # One-off (this branch only, deleted after it runs): copies the hosts' six video clips into Studio,
-# then remakes today's episode so it comes with the video timeline.
+# (today's episode was already remade with its video timeline on the first run).
 name: video-setup
 on:
   push:
@@ -23,12 +23,9 @@ jobs:
           while read -r name url; do
             [ -n "$name" ] || continue
             curl -fsSL "$url" -o "$name.src.mp4"
-            ffmpeg -y -loglevel error -i "$name.src.mp4" -an -vf scale=1280:720 -c:v libx264 -preset slow -crf 21 \
+            ffmpeg -nostdin -y -loglevel error -i "$name.src.mp4" -an -vf scale=1280:720 -c:v libx264 -preset slow -crf 21 \
               -pix_fmt yuv420p -profile:v high -movflags +faststart "$name.mp4"
-            npx -y wrangler@4 kv key put "clips/$name.mp4" --path "$name.mp4" --namespace-id "$KV" --remote
+            npx -y wrangler@4 kv key put "clips/$name.mp4" --path "$name.mp4" --namespace-id "$KV" --remote < /dev/null
             echo "::notice title=clip::$name ($(( $(stat -c%s "$name.mp4") / 1024 )) KB)"
           done < clips.txt
-  episode:
-    needs: clips
-    uses: ./.github/workflows/episode.yml
-    secrets: inherit
+          npx -y wrangler@4 kv key delete "clips/h.mp4" --namespace-id "$KV" --remote < /dev/null || true  # stray from the first try
