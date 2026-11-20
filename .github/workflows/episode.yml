@@ -22,6 +22,7 @@ on:
         description: Only do the research and show it (no voices, nothing published)
         type: boolean
         default: false
+  workflow_call:
 permissions:
   contents: read
 concurrency:
@@ -62,6 +63,8 @@ jobs:
           ID=$(TZ=America/New_York date +%Y-%m-%d)
           kv() { npx -y wrangler@4 kv key "$@" --namespace-id "$KV" --remote; }
           kv put "ep/$ID.mp3" --path show/out/episode.mp3
+          # who's on camera when, for the hosts' video in the app (an old one would be out of step, so drop it)
+          if [ -f show/out/timeline.json ]; then kv put "ep/$ID.timeline.json" --path show/out/timeline.json; else kv delete "ep/$ID.timeline.json" || true; fi
           kv get episodes.json > current.json 2>/dev/null || true
           python3 show/feed.py current.json show/out/episode.json "$ID" > episodes.json
           kv put episodes.json --path episodes.json

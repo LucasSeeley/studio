@@ -218,11 +218,7 @@ struct PlayerView: View {
             Theme.bg.ignoresSafeArea()
             VStack(spacing: 26) {
                 Capsule().fill(Theme.line).frame(width: 40, height: 5).padding(.top, 10)
-                Image("Cover")
-                    .resizable()
-                    .aspectRatio(1, contentMode: .fit)
-                    .frame(maxWidth: 300)
-                    .cornerRadius(24)
+                StageView(stage: player.stage)
                 VStack(spacing: 6) {
                     Text(player.current?.title ?? "")
                         .font(.system(size: 22, weight: .bold))

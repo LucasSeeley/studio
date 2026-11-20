@@ -28,4 +28,11 @@ assert planned("2026-11-08", f.name) == {}
 assert planned("2026-11-07", "/nonexistent.json") == {}
 from make_episode import prune
 assert prune({"a": 1, "links": [1], "b": [{"logo": "x", "c": 2}]}) == {"a": 1, "b": [{"c": 2}]}
+from make_episode import shots, turn_times
+assert turn_times([10, 10], 10.0, [(4.6, 5.2)]) == [0.0, 4.9]  # snaps to the pause
+assert turn_times([10, 10], 10.0, []) == [0.0, 5.0]
+sh = shots([(0, "Lucky", "hi there"), (5, "Ace", "ok"), (5.5, "Lucky", "yes"), (9, "Ace", "hahaha good one"), (12, "Lucky", "more")])
+assert [s["clip"] for s in sh] == ["lucky1", "laugh", "lucky2"], sh  # the 0.5s "ok" stays on Lucky
+sh = shots([(0, "Ace", "a"), (3, "Lucky", "b"), (6, "Ace", "c"), (9, "Lucky", "d"), (12, "Ace", "e")])
+assert [s["clip"] for s in sh] == ["ace1", "lucky1", "ace2", "lucky2", "ace1"], sh
 print("ok")

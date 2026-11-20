@@ -4,7 +4,8 @@ Gaming news RSS -> Gemini writes a two-host script -> Gemini TTS voices it in a 
 Needs GEMINI_API_KEY. Optional FOCUS: comma-separated keywords for the lead story (e.g. "GTA VI, GTA 6").
 Optional TOPIC (+ ANGLE): a special episode all about one subject, researched with Google Search first.
 Without TOPIC, show/plan.json can set one for today's date (Eastern): {"YYYY-MM-DD": {"topic": ..., "angle": ...}}.
-Writes out/episode.mp3 and out/episode.json ({title, summary, duration})."""
+Writes out/episode.mp3, out/episode.json ({title, summary, duration}) and out/timeline.json
+(which host is on camera when, for the app's video of the hosts)."""
 import base64, email.utils, html, io, json, os, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, wave
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -277,6 +278,49 @@ def voice(chunk, key, hosts=HOSTS):
     raise last
 
 
+LAUGH = re.compile(r"\b(?:ha(?:ha)+|laugh(?:s|ing)?|lol)\b", re.I)
+MIN_SHOT = 1.5  # shorter turns don't get their own camera shot
+
+
+def pauses(pcm):
+    """The quiet gaps in a voiced chunk, as (start, end) seconds."""
+    path = os.path.join(OUT, "chunk.wav")
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1), w.setsampwidth(2), w.setframerate(RATE), w.writeframes(pcm)
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", path, "-af", "silencedetect=noise=-38dB:d=0.15", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", r.stderr)]
+    ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", r.stderr)]
+    return list(zip(starts, ends))
+
+
+def turn_times(words, dur, gaps):
+    """Start time of each turn in a voiced chunk: split its length by word count, then move each to the nearest pause."""
+    total = sum(words) or 1
+    starts, acc = [0.0], 0
+    for w in words[:-1]:
+        acc += w
+        est = dur * acc / total
+        mids = [(a + b) / 2 for a, b in gaps if abs((a + b) / 2 - est) <= 2.0 and (a + b) / 2 > starts[-1] + 0.3]
+        starts.append(min(mids, key=lambda m: abs(m - est)) if mids else max(est, starts[-1] + 0.3))
+    return starts
+
+
+def shots(turns):
+    """Camera shots from (start, speaker, text) turns: whoever's talking gets their clip (two versions, alternating),
+    laughs get the laugh clip, and very short turns stay on the shot before."""
+    out, used = [], {}
+    for i, (t, speaker, text) in enumerate(turns):
+        end = turns[i + 1][0] if i + 1 < len(turns) else t + 99
+        kind = "laugh" if LAUGH.search(text) else speaker.lower()
+        if out and (end - t < MIN_SHOT or out[-1]["kind"] == kind):
+            continue
+        n = used.get(kind, 0)
+        used[kind] = n + 1
+        out.append({"t": round(t, 2), "kind": kind, "clip": kind if kind == "laugh" else f"{kind}{n % 2 + 1}"})
+    return [{"t": s["t"], "clip": s["clip"]} for s in out]
+
+
 def main():
     key, focus = os.environ["GEMINI_API_KEY"], os.environ.get("FOCUS", "").strip()
     plan = {"topic": os.environ.get("TOPIC", "").strip(), "angle": os.environ.get("ANGLE", "").strip(), "news": os.environ.get("TOPIC", "").strip()}
@@ -296,9 +340,20 @@ def main():
         script = write_script(items, lead, focus, key)
     parts = chunks(script["turns"])
     print(f"script: {sum(len(t['text'].split()) for t in script['turns'])} words, {len(parts)} voice chunks", file=sys.stderr)
-    gap = b"\0\0" * int(RATE * 0.25)
-    pcm = gap.join(voice(c, key) for c in parts)
     os.makedirs(OUT, exist_ok=True)
+    gap = b"\0\0" * int(RATE * 0.25)
+    voiced = [voice(c, key) for c in parts]
+    pcm = gap.join(voiced)
+    try:
+        turns, offset = [], 0.0
+        for c, raw in zip(parts, voiced):
+            dur = len(raw) / 2 / RATE
+            for t, turn in zip(turn_times([len(x["text"].split()) for x in c], dur, pauses(raw)), c):
+                turns.append((offset + t, turn["speaker"], turn["text"]))
+            offset += dur + len(gap) / 2 / RATE
+        json.dump({"shots": shots(turns)}, open(os.path.join(OUT, "timeline.json"), "w"))
+    except Exception as e:  # the video is extra: never lose the episode over it
+        print(f"no video timeline: {e}", file=sys.stderr)
     wav = os.path.join(OUT, "episode.wav")
     with wave.open(wav, "wb") as w:
         w.setnchannels(1), w.setsampwidth(2), w.setframerate(RATE), w.writeframes(pcm)

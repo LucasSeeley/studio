@@ -11,6 +11,8 @@ final class Player: ObservableObject {
     @Published private(set) var length: Double = 0
     @Published private(set) var rate: Float = 1.0
     var scrubbing = false
+    /// The hosts' video, kept in step with the episode.
+    let stage = Stage()
 
     private let player = AVPlayer()
     private var timeObserver: Any?
@@ -18,12 +20,17 @@ final class Player: ObservableObject {
 
     init() {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
-        timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { [weak self] t in
+        timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.2, preferredTimescale: 600), queue: .main) { [weak self] t in
             let seconds = t.seconds
             Task { @MainActor in self?.tick(seconds) }
         }
-        NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.finished() }
+        NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: nil, queue: .main) { [weak self] note in
+            let item = note.object as? AVPlayerItem
+            Task { @MainActor in
+                // the hosts' looping video clips end too; only the episode itself finishing counts
+                guard let self, let item, item === self.player.currentItem else { return }
+                self.finished()
+            }
         }
         setupRemote()
     }
@@ -42,6 +49,7 @@ final class Player: ObservableObject {
         length = Double(ep.duration)
         time = 0
         player.replaceCurrentItem(with: AVPlayerItem(url: Studio.base.appendingPathComponent(ep.url)))
+        stage.load(ep)
         let saved = UserDefaults.standard.double(forKey: "pos-\(ep.id)")
         if saved > 5 && saved < length - 15 { seek(to: saved) }
         resume()
@@ -54,12 +62,14 @@ final class Player: ObservableObject {
         try? AVAudioSession.sharedInstance().setActive(true)
         player.playImmediately(atRate: rate)
         playing = true
+        stage.update(time: time, playing: true)
         updateNowPlaying()
     }
 
     func pause() {
         player.pause()
         playing = false
+        stage.update(time: time, playing: false)
         save()
         updateNowPlaying()
     }
@@ -82,6 +92,7 @@ final class Player: ObservableObject {
 
     private func tick(_ seconds: Double) {
         if !scrubbing, seconds.isFinite { time = seconds }
+        if seconds.isFinite { stage.update(time: seconds, playing: playing) }
         if let d = player.currentItem?.duration.seconds, d.isFinite, d > 0 { length = d }
         if playing, Date().timeIntervalSince(lastSave) > 5 { save() }
     }
@@ -89,6 +100,7 @@ final class Player: ObservableObject {
     private func finished() {
         guard let ep = current else { return }
         playing = false
+        stage.update(time: time, playing: false)
         UserDefaults.standard.set(true, forKey: "done-\(ep.id)")
         UserDefaults.standard.set(0, forKey: "pos-\(ep.id)")
         updateNowPlaying()

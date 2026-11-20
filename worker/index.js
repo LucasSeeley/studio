@@ -1,7 +1,8 @@
-// Serves Studio's files from KV: the SideStore source + app, and the show's episodes (with byte ranges, so the player can seek).
+// Serves Studio's files from KV: the SideStore source + app, the show's episodes and the hosts' video clips
+// (with byte ranges, so the player can seek and video can stream).
 import { parseRange } from "./range.js";
 
-const TYPES = { json: "application/json", mp3: "audio/mpeg", png: "image/png", ipa: "application/octet-stream" };
+const TYPES = { json: "application/json", mp3: "audio/mpeg", mp4: "video/mp4", png: "image/png", ipa: "application/octet-stream" };
 
 export default {
   async fetch(req, env) {

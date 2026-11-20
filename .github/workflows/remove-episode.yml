@@ -1,4 +1,4 @@
-# Removes one episode from the app (its audio and its entry in the list).
+# Removes one episode from the app (its audio, its video timeline and its entry in the list).
 name: remove-episode
 on:
   workflow_dispatch:
@@ -25,4 +25,5 @@ jobs:
           jq -c --arg id "$ID" '[.[] | select(.id != $id)]' current.json > episodes.json
           kv put episodes.json --path episodes.json
           kv delete "ep/$ID.mp3"
+          kv delete "ep/$ID.timeline.json" || true
           echo "::notice title=removed::$ID; $(jq length episodes.json) episodes left"
