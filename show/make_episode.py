@@ -4,8 +4,8 @@ Gaming news RSS -> Gemini writes a two-host script -> Gemini TTS voices it in a 
 Needs GEMINI_API_KEY. Optional FOCUS: comma-separated keywords for the lead story (e.g. "GTA VI, GTA 6").
 Optional TOPIC (+ ANGLE): a special episode all about one subject, researched with Google Search first.
 Without TOPIC, show/plan.json can set one for today's date (Eastern): {"YYYY-MM-DD": {"topic": ..., "angle": ...}}.
-Writes out/episode.mp3, out/episode.json ({title, summary, duration}) and out/timeline.json
-(which host is on camera when, for the app's video of the hosts)."""
+Writes out/episode.mp3 and out/episode.json ({title, summary, duration}).
+(speaker_times/shots find who is talking when; kept for animated Shorts, the full-episode video is off.)"""
 import base64, email.utils, html, io, json, os, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, wave
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -484,18 +484,7 @@ def main():
     print(f"script: {sum(len(t['text'].split()) for t in script['turns'])} words, {len(parts)} voice chunks", file=sys.stderr)
     os.makedirs(OUT, exist_ok=True)
     gap = b"\0\0" * int(RATE * 0.25)
-    voiced = [voice(c, key) for c in parts]
-    pcm = gap.join(voiced)
-    try:
-        turns, offset = [], 0.0
-        for c, raw in zip(parts, voiced):
-            dur = len(raw) / 2 / RATE
-            for t, turn in zip(speaker_times(raw, c), c):
-                turns.append((offset + t, turn["speaker"], turn["text"]))
-            offset += dur + len(gap) / 2 / RATE
-        json.dump({"shots": shots(turns, offset)}, open(os.path.join(OUT, "timeline.json"), "w"))
-    except Exception as e:  # the video is extra: never lose the episode over it
-        print(f"no video timeline: {e}", file=sys.stderr)
+    pcm = gap.join(voice(c, key) for c in parts)
     wav = os.path.join(OUT, "episode.wav")
     with wave.open(wav, "wb") as w:
         w.setnchannels(1), w.setsampwidth(2), w.setframerate(RATE), w.writeframes(pcm)
