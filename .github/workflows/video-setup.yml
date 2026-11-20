@@ -1,0 +1,34 @@
+# One-off (this branch only, deleted after it runs): copies the hosts' six video clips into Studio,
+# then remakes today's episode so it comes with the video timeline.
+name: video-setup
+on:
+  push:
+    branches: [video-setup]
+permissions:
+  contents: read
+jobs:
+  clips:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      KV: 93073b98bb594dd4b31deab75f5ac0ff
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: Copy the clips into Studio (720p, no sound)
+        run: |
+          set -e
+          while read -r name url; do
+            [ -n "$name" ] || continue
+            curl -fsSL "$url" -o "$name.src.mp4"
+            ffmpeg -y -loglevel error -i "$name.src.mp4" -an -vf scale=1280:720 -c:v libx264 -preset slow -crf 21 \
+              -pix_fmt yuv420p -profile:v high -movflags +faststart "$name.mp4"
+            npx -y wrangler@4 kv key put "clips/$name.mp4" --path "$name.mp4" --namespace-id "$KV" --remote
+            echo "::notice title=clip::$name ($(( $(stat -c%s "$name.mp4") / 1024 )) KB)"
+          done < clips.txt
+  episode:
+    needs: clips
+    uses: ./.github/workflows/episode.yml
+    secrets: inherit
