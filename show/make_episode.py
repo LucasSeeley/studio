@@ -279,7 +279,7 @@ def voice(chunk, key, hosts=HOSTS):
 
 
 LAUGH = re.compile(r"\b(?:ha(?:ha)+|laugh(?:s|ing)?|lol)\b", re.I)
-MIN_SHOT = 1.5  # shorter turns don't get their own camera shot
+HOP = 0.05  # seconds per analysis frame
 
 
 def pauses(pcm):
@@ -295,7 +295,7 @@ def pauses(pcm):
 
 
 def turn_times(words, dur, gaps):
-    """Start time of each turn in a voiced chunk: split its length by word count, then move each to the nearest pause."""
+    """Rough start time of each turn in a voiced chunk: split its length by word count, then move each to the nearest pause."""
     total = sum(words) or 1
     starts, acc = [0.0], 0
     for w in words[:-1]:
@@ -306,19 +306,161 @@ def turn_times(words, dur, gaps):
     return starts
 
 
-def shots(turns):
-    """Camera shots from (start, speaker, text) turns: whoever's talking gets their clip (two versions, alternating),
-    laughs get the laugh clip, and very short turns stay on the shot before."""
-    out, used = [], {}
+def voice_features(pcm):
+    """Per 50 ms frame: (pitch in log Hz, brightness, voiced?, quiet?). Lets us tell the two hosts' voices apart."""
+    import numpy as np
+    x = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768
+    n, size = int(HOP * RATE), 2048
+    count = max(1, len(x) // n)
+    frames = np.zeros((count, size), np.float32)
+    for i in range(count):
+        seg = x[i * n:i * n + size]
+        frames[i, :len(seg)] = seg
+    frames *= np.hanning(size).astype(np.float32)
+    energy = np.sqrt((frames ** 2).mean(1)) + 1e-9
+    db = 20 * np.log10(energy)
+    quiet = db < max(np.percentile(db, 15), db.max() - 45) + 6
+    spec = np.abs(np.fft.rfft(frames, 4096))
+    freqs = np.fft.rfftfreq(4096, 1 / RATE)
+    # voice colour: energy in 18 bands from 100 Hz to 7 kHz (evenly spaced on a pitch-like scale), loudness removed
+    edges = 700 * (10 ** (np.linspace(np.log10(1 + 100 / 700), np.log10(1 + 7000 / 700), 19)) - 1)
+    bands = np.stack([spec[:, (freqs >= a) & (freqs < b)].sum(1) for a, b in zip(edges[:-1], edges[1:])], 1)
+    colour = np.log(bands + 1e-6)
+    colour -= colour.mean(1, keepdims=True)
+    ac = np.fft.irfft(spec ** 2, 4096)[:, :size]
+    lo, hi = RATE // 400, RATE // 60
+    norm = ac[:, lo:hi] / (ac[:, :1] + 1e-9)
+    lag = lo + (norm * np.linspace(1.0, 0.85, hi - lo)).argmax(1)  # lean to the shorter lag to avoid octave slips
+    strength = ac[np.arange(count), lag] / (ac[:, 0] + 1e-9)
+    voiced = (strength > 0.3) & ~quiet
+    pitch = np.log(RATE / lag)
+    return np.column_stack([pitch, colour]), voiced, quiet
+
+
+def segment(score, quiet, sides, bounds):
+    """Best place for each change of speaker: turns k = 0..K-1 alternate between two voices (side +1 / -1 in `sides`),
+    each must last between bounds[k] frames, and changes like to land in quiet frames. Returns start frame of each turn."""
+    import numpy as np
+    N, K = len(score), len(sides)
+    cum = np.concatenate([[0.0], np.cumsum(score)])
+    bonus = np.concatenate([[0.0], np.where(quiet, 1.5, 0.0)])
+    neg = -1e18
+    best = np.full((K, N + 1), neg)
+    back = np.zeros((K, N + 1), dtype=np.int64)
+    lo0, hi0 = bounds[0]
+    for f in range(lo0, min(hi0, N) + 1):
+        best[0, f] = sides[0] * cum[f]
+    for k in range(1, K):
+        lo, hi = bounds[k]
+        base = best[k - 1] - sides[k] * cum + bonus
+        for f in range(lo, N + 1):
+            a, b = max(0, f - hi), f - lo
+            if b < a:
+                continue
+            g = a + int(np.argmax(base[a:b + 1]))
+            if base[g] > neg / 2:
+                best[k, f] = base[g] + sides[k] * cum[f]
+                back[k, f] = g
+    if best[K - 1, N] <= neg / 2:
+        return None
+    starts, f = [0] * K, N
+    for k in range(K - 1, 0, -1):
+        f = back[k, f]
+        starts[k] = f
+    return starts
+
+
+def speaker_times(pcm, turns):
+    """Start time of each turn in a voiced chunk, found from the voices themselves: the two hosts sound different,
+    so learn what each sounds like from a first guess (by word count), then find the split that fits their voices best."""
+    import numpy as np
+    dur = len(pcm) / 2 / RATE
+    words = [max(1, len(t["text"].split())) for t in turns]
+    guess = turn_times(words, dur, pauses(pcm))
+    # turns in a row by the same host are one stretch of talking
+    groups = []
+    for i, t in enumerate(turns):
+        if groups and groups[-1][0] == t["speaker"]:
+            groups[-1][2] += words[i]
+        else:
+            groups.append([t["speaker"], i, words[i]])
+    if len({g[0] for g in groups}) < 2:
+        return guess
+    feats, voiced, quiet = voice_features(pcm)
+    N = len(feats)
+    first = groups[0][0]
+    sides = [1 if g[0] == first else -1 for g in groups]
+    total = sum(g[2] for g in groups)
+    bounds = []
+    for g in groups:
+        est = N * g[2] / total
+        bounds.append((max(2, int(est * 0.4)), int(est * 2.5) + 40))
+    starts = [int(guess[g[1]] / HOP) for g in groups]
+    for _ in range(4):
+        side = np.zeros(N)
+        for k, s0 in enumerate(starts):
+            s1 = starts[k + 1] if k + 1 < len(starts) else N
+            side[s0:s1] = sides[k]
+        a, b = voiced & (side > 0), voiced & (side < 0)
+        if a.sum() < 20 or b.sum() < 20:
+            return guess
+        ma, mb = feats[a].mean(0), feats[b].mean(0)
+        var = (feats[a].var(0) + feats[b].var(0)) / 2 + 1e-6
+        if (np.abs(ma - mb) / np.sqrt(var)).max() < 0.35:
+            return guess  # the voices are too alike here to tell apart; keep the word-count guess
+        llr = (((feats - mb) ** 2 - (feats - ma) ** 2) / (2 * var)).sum(1)
+        score = np.where(voiced, np.clip(llr, -4, 4), 0.0)
+        found = segment(score, quiet, sides, bounds)
+        if found is None:
+            return guess
+        starts = found
+    out = list(guess)
+    for k, g in enumerate(groups):
+        out[g[1]] = starts[k] * HOP
+        nxt = groups[k + 1][1] if k + 1 < len(groups) else len(turns)
+        # same-host turns inside a stretch: spread by word count
+        span_end = (starts[k + 1] if k + 1 < len(starts) else N) * HOP
+        acc, span = 0, sum(words[g[1]:nxt])
+        for i in range(g[1], nxt):
+            out[i] = starts[k] * HOP + (span_end - starts[k] * HOP) * acc / span
+            acc += words[i]
+    return out
+
+
+def shots(turns, end):
+    """Camera shots from (start, speaker, text) turns, edited like a podcast: a close-up on whoever is talking,
+    the wide shot for quick back-and-forth and laughs, and a wide cutaway now and then in long stretches."""
+    spans = []
     for i, (t, speaker, text) in enumerate(turns):
-        end = turns[i + 1][0] if i + 1 < len(turns) else t + 99
-        kind = "laugh" if LAUGH.search(text) else speaker.lower()
-        if out and (end - t < MIN_SHOT or out[-1]["kind"] == kind):
+        stop = turns[i + 1][0] if i + 1 < len(turns) else end
+        kind = "wide" if LAUGH.search(text) else speaker.lower()
+        if spans and spans[-1][2] == kind:
+            spans[-1][1] = stop
+        else:
+            spans.append([t, stop, kind])
+    out = []
+
+    def cut(t, angle):
+        if out and out[-1]["clip"] == angle:
+            return
+        if out and t - out[-1]["t"] < 1.2:  # too soon after the last cut: change that shot instead
+            out[-1]["clip"] = angle
+            if len(out) > 1 and out[-2]["clip"] == angle:
+                out.pop()
+            return
+        out.append({"t": round(t, 2), "clip": angle})
+
+    for start, stop, kind in spans:
+        if kind == "wide" or stop - start < 2.5:
+            cut(start, "wide")
             continue
-        n = used.get(kind, 0)
-        used[kind] = n + 1
-        out.append({"t": round(t, 2), "kind": kind, "clip": kind if kind == "laugh" else f"{kind}{n % 2 + 1}"})
-    return [{"t": s["t"], "clip": s["clip"]} for s in out]
+        cut(start, kind)
+        t = start + 11
+        while stop - t > 6:  # long stretch: a few seconds on the wide shot, then back in
+            cut(t, "wide")
+            cut(t + 3.5, kind)
+            t += 14.5
+    return out or [{"t": 0, "clip": "wide"}]
 
 
 def main():
@@ -348,10 +490,10 @@ def main():
         turns, offset = [], 0.0
         for c, raw in zip(parts, voiced):
             dur = len(raw) / 2 / RATE
-            for t, turn in zip(turn_times([len(x["text"].split()) for x in c], dur, pauses(raw)), c):
+            for t, turn in zip(speaker_times(raw, c), c):
                 turns.append((offset + t, turn["speaker"], turn["text"]))
             offset += dur + len(gap) / 2 / RATE
-        json.dump({"shots": shots(turns)}, open(os.path.join(OUT, "timeline.json"), "w"))
+        json.dump({"shots": shots(turns, offset)}, open(os.path.join(OUT, "timeline.json"), "w"))
     except Exception as e:  # the video is extra: never lose the episode over it
         print(f"no video timeline: {e}", file=sys.stderr)
     wav = os.path.join(OUT, "episode.wav")

@@ -1,5 +1,5 @@
 # One-off (this branch only, deleted after it runs): copies the hosts' six video clips into Studio,
-# (today's episode was already remade with its video timeline on the first run).
+# then remakes today's episode with the new camera edit.
 name: video-setup
 on:
   push:
@@ -17,15 +17,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
-      - name: Copy the clips into Studio (720p, no sound)
+      - name: Copy the calm clip into Studio at full size (for close-ups)
         run: |
           set -e
           while read -r name url; do
             [ -n "$name" ] || continue
             curl -fsSL "$url" -o "$name.src.mp4"
-            ffmpeg -nostdin -y -loglevel error -i "$name.src.mp4" -an -vf scale=1280:720 -c:v libx264 -preset slow -crf 21 \
+            ffmpeg -nostdin -y -loglevel error -i "$name.src.mp4" -an -c:v libx264 -preset slow -crf 20 \
               -pix_fmt yuv420p -profile:v high -movflags +faststart "$name.mp4"
-            npx -y wrangler@4 kv key put "clips/$name.mp4" --path "$name.mp4" --namespace-id "$KV" --remote < /dev/null
+            npx -y wrangler@4 kv key put "clips/$name-1080.mp4" --path "$name.mp4" --namespace-id "$KV" --remote < /dev/null
             echo "::notice title=clip::$name ($(( $(stat -c%s "$name.mp4") / 1024 )) KB)"
           done < clips.txt
-          npx -y wrangler@4 kv key delete "clips/h.mp4" --namespace-id "$KV" --remote < /dev/null || true  # stray from the first try
+  episode:
+    needs: clips
+    uses: ./.github/workflows/episode.yml
+    secrets: inherit
