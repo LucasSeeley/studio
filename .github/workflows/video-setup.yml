@@ -1,5 +1,4 @@
-# One-off (this branch only, deleted after it runs): copies the hosts' six video clips into Studio,
-# then remakes today's episode with the new camera edit.
+# One-off (this branch only): takes today's video timeline down so the episode shows the cover art again.
 name: video-setup
 on:
   push:
@@ -7,24 +6,11 @@ on:
 permissions:
   contents: read
 jobs:
-  clips:
+  cleanup:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       KV: 93073b98bb594dd4b31deab75f5ac0ff
     steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
-      - name: Copy the calm clip into Studio at full size (for close-ups)
-        run: |
-          set -e
-          while read -r name url; do
-            [ -n "$name" ] || continue
-            curl -fsSL "$url" -o "$name.src.mp4"
-            ffmpeg -nostdin -y -loglevel error -i "$name.src.mp4" -an -c:v libx264 -preset slow -crf 20 \
-              -pix_fmt yuv420p -profile:v high -movflags +faststart "$name.mp4"
-            npx -y wrangler@4 kv key put "clips/$name-1080.mp4" --path "$name.mp4" --namespace-id "$KV" --remote < /dev/null
-            echo "::notice title=clip::$name ($(( $(stat -c%s "$name.mp4") / 1024 )) KB)"
-          done < clips.txt
+      - run: npx -y wrangler@4 kv key delete "ep/2026-11-20.timeline.json" --namespace-id "$KV" --remote
