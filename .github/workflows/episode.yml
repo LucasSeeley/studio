@@ -37,7 +37,7 @@ jobs:
       KV: 93073b98bb594dd4b31deab75f5ac0ff
     steps:
       - uses: actions/checkout@v4
-      - run: python3 show/test_show.py
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-numpy > /dev/null && python3 show/test_show.py
       - name: Check Cloudflare access first (so a bad token doesn't waste the day's voice quota)
         id: pre
         run: |
@@ -45,7 +45,7 @@ jobs:
           # a late scheduled run must not replace an episode that was already made today
           if [ "${{ github.event_name }}" = schedule ] && [ "$(jq length today.json)" != 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; echo "::notice title=episode::already made today"; fi
       - if: ${{ steps.pre.outputs.skip != 'true' }}
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+        run: sudo apt-get install -y -qq ffmpeg > /dev/null
       - name: Make the episode
         if: ${{ steps.pre.outputs.skip != 'true' }}
         env:
