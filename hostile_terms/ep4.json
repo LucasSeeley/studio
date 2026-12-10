@@ -1,0 +1,159 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Puck"
+ },
+ "style": {
+  "Ryze": "raspy, gravelly old Southern drill sergeant with a growly pirate edge; proud, theatrical, dead serious about tradition; loud only when excited, otherwise a slow drawl",
+  "Pip": "deep, low adult male voice, slow, sweet and sincere, a bit dim, like a big friendly kid who means every word; never high-pitched",
+  "Fitz": "dry, flat, exhausted deadpan; the only sane man, done with everyone; quick and unimpressed",
+  "Zane": "gleeful, cocky trash-talking soldier who thinks he's a genius; gets rattled when things go wrong",
+  "Brick": "deep, calm, totally serious, few words",
+  "Jett": "snarky, scoffing, picky smartass who thinks he knows better"
+ },
+ "pairs": [
+  [
+   "Ryze",
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "z1",
+   "Zane",
+   "Don't move! You're our prisoner!"
+  ],
+  [
+   "p1",
+   "Pip",
+   "Okay! I have never been a prisoner before. Do I get a hat?"
+  ],
+  [
+   "j1",
+   "Jett",
+   "He walked in. He just walked right in. He knocked."
+  ],
+  [
+   "b1",
+   "Brick",
+   "Nobody's knocked in fourteen years."
+  ],
+  [
+   "p2",
+   "Pip",
+   "Your door is very nice. Ours does not have a door. Fitz says it is a hole."
+  ],
+  [
+   "z2",
+   "Zane",
+   "Alright. This is leverage, boys. This is how we win the war."
+  ],
+  [
+   "z3",
+   "Zane",
+   "Hey, Knack! We got your man! Surrender, or the big guy gets it!"
+  ],
+  [
+   "r1",
+   "Ryze",
+   "Which one'd they get?"
+  ],
+  [
+   "f1",
+   "Fitz",
+   "Pip."
+  ],
+  [
+   "r2",
+   "Ryze",
+   "Tell 'em to keep him."
+  ],
+  [
+   "f2",
+   "Fitz",
+   "Keep him!"
+  ],
+  [
+   "z4",
+   "Zane",
+   "What? What do you mean, keep him?"
+  ],
+  [
+   "p3",
+   "Pip",
+   "Zane, I made you a bracelet. Out of the wires from your radio."
+  ],
+  [
+   "z5",
+   "Zane",
+   "We have a radio?"
+  ],
+  [
+   "j2",
+   "Jett",
+   "Not anymore."
+  ],
+  [
+   "z6",
+   "Zane",
+   "Okay! New deal! You take him back, and we throw in the tank!"
+  ],
+  [
+   "r3",
+   "Ryze",
+   "That tank has been dead for fourteen years!"
+  ],
+  [
+   "z7",
+   "Zane",
+   "So has he, basically!"
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Fine. We'll take him back. For the tank, and every last one of your rations."
+  ],
+  [
+   "b2",
+   "Brick",
+   "Those rations are eleven years old."
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Then they're aged. Like a fine wine, son."
+  ],
+  [
+   "p4",
+   "Pip",
+   "Bye, Zane! Bye, Brick! Bye, Jett! I will visit you every single day!"
+  ],
+  [
+   "b3",
+   "Brick",
+   "He's gonna do it, too."
+  ],
+  [
+   "z8",
+   "Zane",
+   "Can we renegotiate?"
+  ],
+  [
+   "r6",
+   "Ryze",
+   "Pleasure doin' business."
+  ]
+ ]
+}
