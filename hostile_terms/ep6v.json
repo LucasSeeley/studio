@@ -1,0 +1,156 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Puck"
+ },
+ "style": {
+  "Ryze": "raspy, gravelly old Southern drill sergeant with a growly pirate edge; proud, theatrical, dead serious about tradition; loud only when excited, otherwise a slow drawl",
+  "Pip": "deep, low adult male voice, slow, sweet and sincere, a bit dim, like a big friendly kid who means every word; never high-pitched",
+  "Fitz": "dry, flat, exhausted deadpan; the only sane man, done with everyone; quick and unimpressed",
+  "Zane": "gleeful, cocky trash-talking soldier who thinks he's a genius",
+  "Brick": "deep, calm, totally serious, few words",
+  "Jett": "snarky, scoffing, picky smartass who thinks he knows better"
+ },
+ "pairs": [
+  [
+   "Ryze",
+   "Pip"
+  ]
+ ],
+ "lines": [
+  [
+   "p1",
+   "Pip",
+   "Fitz. Guess what today is."
+  ],
+  [
+   "f1",
+   "Fitz",
+   "Tuesday?"
+  ],
+  [
+   "p2",
+   "Pip",
+   "It is my birthday."
+  ],
+  [
+   "f2",
+   "Fitz",
+   "Pip, you told me you don't know when your birthday is."
+  ],
+  [
+   "p3",
+   "Pip",
+   "I decided. It is today. I decided this morning."
+  ],
+  [
+   "r1",
+   "Ryze",
+   "A birthday, huh? Well, son, in this unit we celebrate the way soldiers do."
+  ],
+  [
+   "f3",
+   "Fitz",
+   "With what? We have nothing."
+  ],
+  [
+   "r2",
+   "Ryze",
+   "Exactly. Happy birthday, Private. Your gift is a promotion. Private First Class, Second Class."
+  ],
+  [
+   "p4",
+   "Pip",
+   "Is that higher?"
+  ],
+  [
+   "r3",
+   "Ryze",
+   "It's sideways."
+  ],
+  [
+   "z1",
+   "Zane",
+   "Yo! We heard there's a birthday. We brought a cake."
+  ],
+  [
+   "j1",
+   "Jett",
+   "It's sand."
+  ],
+  [
+   "b1",
+   "Brick",
+   "It's a sand cake."
+  ],
+  [
+   "z2",
+   "Zane",
+   "It's the thought that counts, Jett."
+  ],
+  [
+   "j2",
+   "Jett",
+   "The thought was sand."
+  ],
+  [
+   "f4",
+   "Fitz",
+   "How's he even supposed to eat it? Nobody's taken their helmet off in fourteen years."
+  ],
+  [
+   "p5",
+   "Pip",
+   "I will put it inside my helmet."
+  ],
+  [
+   "f5",
+   "Fitz",
+   "Please don't."
+  ],
+  [
+   "p6",
+   "Pip",
+   "Too late."
+  ],
+  [
+   "b2",
+   "Brick",
+   "Respect."
+  ],
+  [
+   "p7",
+   "Pip",
+   "This is the best birthday I have ever had."
+  ],
+  [
+   "f6",
+   "Fitz",
+   "It's the only birthday you've ever had."
+  ],
+  [
+   "p8",
+   "Pip",
+   "That is why it is the best."
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Alright, party's over. Back to hating each other."
+  ],
+  [
+   "z3",
+   "Zane",
+   "Same time next year?"
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Bring a better goddamn cake."
+  ]
+ ]
+}
