@@ -8,7 +8,9 @@ cfg = json.load(open(f'/home/claude/studio/hostile_terms/{EP}.json'))
 def norm(t):  # spell slang the way the pronunciation dictionary knows it
     t = t.lower().replace('-', ' ').replace("'em", "them").replace("one'd", "one would")
     t = re.sub(r"in'(\W|$)", r"ing\1", t)
-    return re.sub(r"\s+", " ", re.sub(r"[^a-z' ]", " ", t)).strip()
+    t = re.sub(r"\s+", " ", re.sub(r"[^a-z' ]", " ", t)).strip()
+    names = {"ryze": "rise", "jett": "jet", "fitz": "fits", "deadline's": "deadlines"}  # words the dictionary lacks, spelled by sound
+    return " ".join(names.get(w, w) for w in t.split())
 out = {}
 import os; os.makedirs(f'{VD}/lines', exist_ok=True)
 for pair in cfg['pairs']:

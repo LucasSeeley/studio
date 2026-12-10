@@ -1,0 +1,156 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Puck"
+ },
+ "style": {
+  "Ryze": "raspy, gravelly old Southern drill sergeant with a growly pirate edge; proud, theatrical, dead serious about tradition; loud only when excited, otherwise a slow drawl",
+  "Pip": "deep, low adult male voice, slow, sweet and sincere, a bit dim, like a big friendly kid who means every word; never high-pitched",
+  "Fitz": "dry, flat, exhausted deadpan; the only sane man, done with everyone; quick and unimpressed",
+  "Zane": "gleeful, cocky trash-talking soldier who thinks he's a genius",
+  "Brick": "deep, calm, totally serious, few words",
+  "Jett": "snarky, scoffing, picky smartass who thinks he knows better"
+ },
+ "pairs": [
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "r1",
+   "Ryze",
+   "Gentlemen. Behold. Salvage."
+  ],
+  [
+   "f1",
+   "Fitz",
+   "That's the tank. It's been there the whole time."
+  ],
+  [
+   "r2",
+   "Ryze",
+   "And today, we claim it. Pip, plant the flag."
+  ],
+  [
+   "p1",
+   "Pip",
+   "I don't have a flag. I have a sock."
+  ],
+  [
+   "r3",
+   "Ryze",
+   "Then plant the sock, son."
+  ],
+  [
+   "z1",
+   "Zane",
+   "Whoa, whoa, whoa. Hands off the tank. That's Bolt property."
+  ],
+  [
+   "f2",
+   "Fitz",
+   "It's in the middle. It's nobody's."
+  ],
+  [
+   "j1",
+   "Jett",
+   "It's closer to our base. Basic geometry."
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Under the ancient rules of salvage, whoever touches it first, owns it."
+  ],
+  [
+   "p2",
+   "Pip",
+   "I touched it last week. I hugged it, actually."
+  ],
+  [
+   "f3",
+   "Fitz",
+   "Why."
+  ],
+  [
+   "p3",
+   "Pip",
+   "It looked lonely."
+  ],
+  [
+   "z2",
+   "Zane",
+   "Fine. Whoever can drive it, keeps it."
+  ],
+  [
+   "j2",
+   "Jett",
+   "Can anybody here drive a tank?"
+  ],
+  [
+   "f4",
+   "Fitz",
+   "Can anybody here drive?"
+  ],
+  [
+   "r5",
+   "Ryze",
+   "I once drove a golf cart into a lake. On purpose. For morale."
+  ],
+  [
+   "z3",
+   "Zane",
+   "I've played a lot of tank games."
+  ],
+  [
+   "j3",
+   "Jett",
+   "You played one tank game. You quit during the tutorial."
+  ],
+  [
+   "b1",
+   "Brick",
+   "Please stop yelling."
+  ],
+  [
+   "z4",
+   "Zane",
+   "Brick, stay out of this."
+  ],
+  [
+   "b2",
+   "Brick",
+   "I live here."
+  ],
+  [
+   "f5",
+   "Fitz",
+   "You live in the tank."
+  ],
+  [
+   "b3",
+   "Brick",
+   "Since March. It has a doormat."
+  ],
+  [
+   "p4",
+   "Pip",
+   "Can I come over?"
+  ],
+  [
+   "b4",
+   "Brick",
+   "Wipe your boots."
+  ],
+  [
+   "r6",
+   "Ryze",
+   "Pip. Retrieve the sock."
+  ]
+ ]
+}

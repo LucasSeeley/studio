@@ -4,7 +4,9 @@ from pocketsphinx import Decoder
 def norm(t):  # same spelling rules as align.py
     t = t.lower().replace('-', ' ').replace("'em", "them").replace("one'd", "one would")
     t = re.sub(r"in'(\W|$)", r"ing\1", t)
-    return re.sub(r"\s+", " ", re.sub(r"[^a-z' ]", " ", t)).strip()
+    t = re.sub(r"\s+", " ", re.sub(r"[^a-z' ]", " ", t)).strip()
+    names = {"ryze": "rise", "jett": "jet", "fitz": "fits", "deadline's": "deadlines"}
+    return " ".join(names.get(w, w) for w in t.split())
 EP, VD = sys.argv[1], sys.argv[2]
 cfg = json.load(open(f'/home/claude/studio/hostile_terms/{EP}.json'))
 bad = []

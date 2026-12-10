@@ -1,6 +1,6 @@
 """Voices every line in an episode file (hostile_terms/<EP>.json, EP from hostile_terms/current.txt) with Gemini TTS: one request per pair of characters (3 total), then cuts each
 request's audio into its lines at the longest pauses. Writes hostile_terms/out/<id>.wav (+ raw pair files)."""
-import json, os, sys, wave
+import base64, json, os, sys, wave
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "show"))
 import make_episode as me
 
@@ -10,11 +10,42 @@ OUT = me.OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 cfg = json.load(open(os.path.join(HERE, EP + ".json")))
 key = os.environ["GEMINI_API_KEY"]
+# Models that only take the older generateContent multi-speaker call (they reject speech_metadata).
+FALLBACK = ["gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"]
+
+
+def voice_old(turns, hosts):
+    direction = "; ".join(f"{s}: {cfg['style'][s]}" for s in hosts)
+    text = (f"Read this scene as a deadpan comedy with a clear pause between lines. Voices - {direction}\n\n"
+            + "\n".join(f"{t['speaker']}: {t['text']}" for t in turns))
+    body = {"contents": [{"parts": [{"text": text}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
+                {"speaker": s, "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}} for s, v in hosts.items()]}}}}
+    last = None
+    for model in FALLBACK:
+        try:
+            resp = me.gemini(f"models/{model}:generateContent", body, key)
+            return base64.b64decode(resp["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+        except Exception as e:
+            print(model, "failed:", str(e)[:200], file=sys.stderr)
+            last = e
+    raise last
+
+failed = []
 
 for pair in cfg["pairs"]:
     lines = [l for l in cfg["lines"] if l[1] in pair]
     turns = [{"speaker": s, "text": t, "style": cfg["style"][s]} for _, s, t in lines]
-    pcm = me.voice(turns, key, hosts={s: cfg["voices"][s] for s in pair})
+    hosts = {s: cfg["voices"][s] for s in pair}
+    try:
+        pcm = me.voice(turns, key, hosts=hosts)
+    except Exception as e:
+        print("_".join(pair), "main model failed:", str(e)[:200], file=sys.stderr)
+        try:
+            pcm = voice_old(turns, hosts)
+        except Exception:
+            failed.append("_".join(pair))
+            continue
     name = "_".join(pair)
     with wave.open(os.path.join(OUT, f"raw_{name}.wav"), "wb") as w:
         w.setnchannels(1), w.setsampwidth(2), w.setframerate(me.RATE), w.writeframes(pcm)
@@ -29,3 +60,5 @@ for pair in cfg["pairs"]:
             w.setnchannels(1), w.setsampwidth(2), w.setframerate(me.RATE)
             w.writeframes(pcm[int(a * me.RATE) * 2:int(b * me.RATE) * 2])
     print(name, "ok", round(dur, 1), "s")
+if failed:
+    sys.exit("no audio for " + ", ".join(failed))
