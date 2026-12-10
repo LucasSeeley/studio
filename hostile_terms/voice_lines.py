@@ -32,7 +32,7 @@ for pair in cfg["pairs"]:
     lines = [l for l in cfg["lines"] if l[1] in pair]
     turns = [{"speaker": s, "text": t, "style": cfg["style"][s]} for _, s, t in lines]
     hosts, name = {s: cfg["voices"][s] for s in pair}, "_".join(pair)
-    kind, model = LOCK[name]
+    kind, model = cfg.get("lock", {}).get(name, LOCK[name])  # an audition file may try another model
     try:
         if kind == "old":
             pcm = voice_old(turns, hosts, model)

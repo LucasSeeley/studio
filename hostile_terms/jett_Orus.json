@@ -1,0 +1,52 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Orus"
+ },
+ "style": {
+  "Ryze": "raspy, gravelly old Southern drill sergeant with a growly pirate edge; proud, theatrical, dead serious about tradition; loud only when excited, otherwise a slow drawl",
+  "Pip": "deep, low adult male voice, slow, sweet and sincere, a bit dim, like a big friendly kid who means every word; never high-pitched",
+  "Fitz": "dry, flat, exhausted deadpan; the only sane man, done with everyone; quick and unimpressed",
+  "Zane": "gleeful, cocky trash-talking soldier who thinks he's a genius",
+  "Brick": "deep, calm, totally serious, few words",
+  "Jett": "the cocky swagger guy: low, smooth, laid-back confident man who thinks he's the coolest one here; smug, unbothered, a little lazy with his words, never whiny or high"
+ },
+ "pairs": [
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "b1",
+   "Brick",
+   "Throw in the sock."
+  ],
+  [
+   "j1",
+   "Jett",
+   "Wait. Who exactly are you trading?"
+  ],
+  [
+   "j2",
+   "Jett",
+   "I'm extremely worried about it."
+  ],
+  [
+   "j3",
+   "Jett",
+   "You played one tank game. You quit during the tutorial."
+  ],
+  [
+   "j4",
+   "Jett",
+   "Bolt hasn't had a bullet in eleven years. Zane loads his gun with rocks."
+  ]
+ ],
+ "title": "Jett audition Orus"
+}
