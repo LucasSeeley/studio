@@ -1,0 +1,167 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Puck"
+ },
+ "style": {
+  "Ryze": "raspy, gravelly old Southern drill sergeant with a growly pirate edge; proud, theatrical, dead serious about tradition; loud only when excited, otherwise a slow drawl",
+  "Pip": "deep, low adult male voice, slow, sweet and sincere, a bit dim, like a big friendly kid who means every word; never high-pitched",
+  "Fitz": "dry, flat, exhausted deadpan; the only sane man, done with everyone; quick and unimpressed",
+  "Zane": "gleeful, cocky trash-talking soldier who thinks he's a genius",
+  "Brick": "deep, calm, totally serious, few words",
+  "Jett": "snarky, scoffing, picky smartass who thinks he knows better"
+ },
+ "pairs": [
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "r1",
+   "Ryze",
+   "Private Jett. Day two with Knack. Have a seat."
+  ],
+  [
+   "j1",
+   "Jett",
+   "There's nothing to sit on."
+  ],
+  [
+   "r2",
+   "Ryze",
+   "Then stand there and think about what you did. Are you, or have you ever been, a Bolt spy?"
+  ],
+  [
+   "j2",
+   "Jett",
+   "I was Bolt. Until yesterday. You traded for me. You were there."
+  ],
+  [
+   "r3",
+   "Ryze",
+   "That's exactly what a spy would remember."
+  ],
+  [
+   "f1",
+   "Fitz",
+   "Sir, spies get sent somewhere on purpose. Nobody did this on purpose."
+  ],
+  [
+   "z1",
+   "Zane",
+   "Alright, Pip. We know Ryze sent you over here. Who are you really working for?"
+  ],
+  [
+   "p1",
+   "Pip",
+   "I am a spy."
+  ],
+  [
+   "b1",
+   "Brick",
+   "He's not a spy."
+  ],
+  [
+   "z2",
+   "Zane",
+   "He just fuckin' confessed, Brick."
+  ],
+  [
+   "p2",
+   "Pip",
+   "I have been a spy my whole life. My mom was also a spy. In Ohio."
+  ],
+  [
+   "b2",
+   "Brick",
+   "Last night he confessed to stealing the moon."
+  ],
+  [
+   "p3",
+   "Pip",
+   "It is somewhere safe."
+  ],
+  [
+   "z3",
+   "Zane",
+   "Hey, Ryze! Your spy cracked! He told us all your secrets!"
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Pip doesn't know any goddamn secrets!"
+  ],
+  [
+   "z4",
+   "Zane",
+   "He says you sleep with a night light."
+  ],
+  [
+   "r5",
+   "Ryze",
+   "That is a filthy Bolt lie."
+  ],
+  [
+   "j3",
+   "Jett",
+   "It's true. I saw it last night. It's shaped like a duck."
+  ],
+  [
+   "f2",
+   "Fitz",
+   "Sir, you told me that was a grenade."
+  ],
+  [
+   "r6",
+   "Ryze",
+   "It is a grenade. That lights up. And comforts me."
+  ],
+  [
+   "p4",
+   "Pip",
+   "Also, Fitz cries in the shower."
+  ],
+  [
+   "f3",
+   "Fitz",
+   "We don't have a shower."
+  ],
+  [
+   "p5",
+   "Pip",
+   "That is why he cries."
+  ],
+  [
+   "r7",
+   "Ryze",
+   "Jett. I owe you an apology. You're not a spy."
+  ],
+  [
+   "j4",
+   "Jett",
+   "Thank you."
+  ],
+  [
+   "r8",
+   "Ryze",
+   "You're a snitch. Which is worse."
+  ],
+  [
+   "z5",
+   "Zane",
+   "Pip, buddy. Think you could sneak back over there and spy on them for us?"
+  ],
+  [
+   "p6",
+   "Pip",
+   "Yes! Which side am I on?"
+  ]
+ ],
+ "title": "Mole Hunt"
+}
