@@ -1,0 +1,175 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Puck"
+ },
+ "style": {
+  "Ryze": "raspy, gravelly old Southern drill sergeant with a growly pirate edge; proud, theatrical, dead serious about tradition; loud only when excited, otherwise a slow drawl",
+  "Pip": "deep, low adult male voice, slow, sweet and sincere, a bit dim, like a big friendly kid who means every word; never high-pitched",
+  "Fitz": "dry, flat, exhausted deadpan; the only sane man, done with everyone; quick and unimpressed",
+  "Zane": "gleeful, cocky trash-talking soldier who thinks he's a genius",
+  "Brick": "deep, calm, totally serious, few words",
+  "Jett": "snarky, scoffing, picky smartass who thinks he knows better"
+ },
+ "pairs": [
+  [
+   "Ryze",
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "z1",
+   "Zane",
+   "Ryze! We need to talk about your guy."
+  ],
+  [
+   "r1",
+   "Ryze",
+   "My guy? He's your guy. Signed, sealed, delivered."
+  ],
+  [
+   "z2",
+   "Zane",
+   "We wrote him a performance review. Strengths: hugging."
+  ],
+  [
+   "b1",
+   "Brick",
+   "Weaknesses: hugging."
+  ],
+  [
+   "p1",
+   "Pip",
+   "I hugged Brick for nine hours."
+  ],
+  [
+   "b2",
+   "Brick",
+   "I let it happen. I'm not proud of it."
+  ],
+  [
+   "z3",
+   "Zane",
+   "He also renamed our bunker."
+  ],
+  [
+   "r2",
+   "Ryze",
+   "To what?"
+  ],
+  [
+   "p2",
+   "Pip",
+   "Pip's House."
+  ],
+  [
+   "z4",
+   "Zane",
+   "He painted it on the wall. With our coffee. Our last fuckin' coffee."
+  ],
+  [
+   "f1",
+   "Fitz",
+   "You guys had coffee?"
+  ],
+  [
+   "j1",
+   "Jett",
+   "They had coffee. I've been eating sand-flavored beans for three days."
+  ],
+  [
+   "f2",
+   "Fitz",
+   "The beans aren't sand-flavored. That's just sand."
+  ],
+  [
+   "j2",
+   "Jett",
+   "Ryze. I want to go home."
+  ],
+  [
+   "r3",
+   "Ryze",
+   "Son, this is home. That's what a home is. A place you can't leave."
+  ],
+  [
+   "f3",
+   "Fitz",
+   "That's prison."
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Prison is just a home with rules."
+  ],
+  [
+   "z5",
+   "Zane",
+   "Okay. Straight swap back. Pip for Jett. Final offer."
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Not so fast. A return requires a restocking fee."
+  ],
+  [
+   "z6",
+   "Zane",
+   "What the hell is a restocking fee?"
+  ],
+  [
+   "r6",
+   "Ryze",
+   "The coffee."
+  ],
+  [
+   "z7",
+   "Zane",
+   "Pip painted the coffee on the wall!"
+  ],
+  [
+   "r7",
+   "Ryze",
+   "Then we'll take the wall."
+  ],
+  [
+   "p3",
+   "Pip",
+   "Fitz! I'm home! Did you miss me?"
+  ],
+  [
+   "f4",
+   "Fitz",
+   "You were gone three days."
+  ],
+  [
+   "p4",
+   "Pip",
+   "I know. I drew you every day."
+  ],
+  [
+   "f5",
+   "Fitz",
+   "You drew me a duck."
+  ],
+  [
+   "p5",
+   "Pip",
+   "It was you. You were the duck."
+  ]
+ ],
+ "title": "Returns Policy"
+}
