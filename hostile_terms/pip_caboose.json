@@ -1,0 +1,230 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip1": "Enceladus",
+  "Pip2": "Achird",
+  "Pip3": "Umbriel",
+  "Pip4": "Puck",
+  "Pip5": "Iapetus",
+  "Pip6": "Zubenelgenubi"
+ },
+ "style": {
+  "Ryze": "raspy, gravelly old Southern drill sergeant with a growly pirate edge; proud, theatrical, dead serious about tradition; loud only when excited, otherwise a slow drawl",
+  "Pip1": "gentle, simple, childlike young man with a soft medium-pitched voice, slightly nasal and airy; slow, dreamy and completely sincere, with odd happy little pauses; sweet and a little confused, a big friendly kid who means every word; never deep, gruff, raspy or squeaky",
+  "Pip2": "gentle, simple, childlike young man with a soft medium-pitched voice, slightly nasal and airy; slow, dreamy and completely sincere, with odd happy little pauses; sweet and a little confused, a big friendly kid who means every word; never deep, gruff, raspy or squeaky",
+  "Pip3": "gentle, simple, childlike young man with a soft medium-pitched voice, slightly nasal and airy; slow, dreamy and completely sincere, with odd happy little pauses; sweet and a little confused, a big friendly kid who means every word; never deep, gruff, raspy or squeaky",
+  "Pip4": "gentle, simple, childlike young man with a soft medium-pitched voice, slightly nasal and airy; slow, dreamy and completely sincere, with odd happy little pauses; sweet and a little confused, a big friendly kid who means every word; never deep, gruff, raspy or squeaky",
+  "Pip5": "gentle, simple, childlike young man with a soft medium-pitched voice, slightly nasal and airy; slow, dreamy and completely sincere, with odd happy little pauses; sweet and a little confused, a big friendly kid who means every word; never deep, gruff, raspy or squeaky",
+  "Pip6": "gentle, simple, childlike young man with a soft medium-pitched voice, slightly nasal and airy; slow, dreamy and completely sincere, with odd happy little pauses; sweet and a little confused, a big friendly kid who means every word; never deep, gruff, raspy or squeaky"
+ },
+ "pairs": [
+  [
+   "Ryze",
+   "Pip1"
+  ],
+  [
+   "Ryze",
+   "Pip2"
+  ],
+  [
+   "Ryze",
+   "Pip3"
+  ],
+  [
+   "Ryze",
+   "Pip4"
+  ],
+  [
+   "Ryze",
+   "Pip5"
+  ],
+  [
+   "Ryze",
+   "Pip6"
+  ]
+ ],
+ "lines": [
+  [
+   "r1",
+   "Ryze",
+   "How'd it happen, Pip?"
+  ],
+  [
+   "p1_1",
+   "Pip1",
+   "He was my best friend. He did not know that."
+  ],
+  [
+   "p1_2",
+   "Pip1",
+   "Sir, that is how ghosts work."
+  ],
+  [
+   "p1_3",
+   "Pip1",
+   "It's a miracle!"
+  ],
+  [
+   "p1_4",
+   "Pip1",
+   "Okay! I have never been a prisoner before. Do I get a hat?"
+  ],
+  [
+   "p1_5",
+   "Pip1",
+   "I knew it. I told you guys. We are ghosts."
+  ],
+  [
+   "p2_1",
+   "Pip2",
+   "He was my best friend. He did not know that."
+  ],
+  [
+   "p2_2",
+   "Pip2",
+   "Sir, that is how ghosts work."
+  ],
+  [
+   "p2_3",
+   "Pip2",
+   "It's a miracle!"
+  ],
+  [
+   "p2_4",
+   "Pip2",
+   "Okay! I have never been a prisoner before. Do I get a hat?"
+  ],
+  [
+   "p2_5",
+   "Pip2",
+   "I knew it. I told you guys. We are ghosts."
+  ],
+  [
+   "p3_1",
+   "Pip3",
+   "He was my best friend. He did not know that."
+  ],
+  [
+   "p3_2",
+   "Pip3",
+   "Sir, that is how ghosts work."
+  ],
+  [
+   "p3_3",
+   "Pip3",
+   "It's a miracle!"
+  ],
+  [
+   "p3_4",
+   "Pip3",
+   "Okay! I have never been a prisoner before. Do I get a hat?"
+  ],
+  [
+   "p3_5",
+   "Pip3",
+   "I knew it. I told you guys. We are ghosts."
+  ],
+  [
+   "p4_1",
+   "Pip4",
+   "He was my best friend. He did not know that."
+  ],
+  [
+   "p4_2",
+   "Pip4",
+   "Sir, that is how ghosts work."
+  ],
+  [
+   "p4_3",
+   "Pip4",
+   "It's a miracle!"
+  ],
+  [
+   "p4_4",
+   "Pip4",
+   "Okay! I have never been a prisoner before. Do I get a hat?"
+  ],
+  [
+   "p4_5",
+   "Pip4",
+   "I knew it. I told you guys. We are ghosts."
+  ],
+  [
+   "p5_1",
+   "Pip5",
+   "He was my best friend. He did not know that."
+  ],
+  [
+   "p5_2",
+   "Pip5",
+   "Sir, that is how ghosts work."
+  ],
+  [
+   "p5_3",
+   "Pip5",
+   "It's a miracle!"
+  ],
+  [
+   "p5_4",
+   "Pip5",
+   "Okay! I have never been a prisoner before. Do I get a hat?"
+  ],
+  [
+   "p5_5",
+   "Pip5",
+   "I knew it. I told you guys. We are ghosts."
+  ],
+  [
+   "p6_1",
+   "Pip6",
+   "He was my best friend. He did not know that."
+  ],
+  [
+   "p6_2",
+   "Pip6",
+   "Sir, that is how ghosts work."
+  ],
+  [
+   "p6_3",
+   "Pip6",
+   "It's a miracle!"
+  ],
+  [
+   "p6_4",
+   "Pip6",
+   "Okay! I have never been a prisoner before. Do I get a hat?"
+  ],
+  [
+   "p6_5",
+   "Pip6",
+   "I knew it. I told you guys. We are ghosts."
+  ]
+ ],
+ "lock": {
+  "Ryze_Pip1": [
+   "old",
+   "gemini-3.1-flash-tts-preview"
+  ],
+  "Ryze_Pip2": [
+   "old",
+   "gemini-3.1-flash-tts-preview"
+  ],
+  "Ryze_Pip3": [
+   "old",
+   "gemini-3.1-flash-tts-preview"
+  ],
+  "Ryze_Pip4": [
+   "old",
+   "gemini-3.1-flash-tts-preview"
+  ],
+  "Ryze_Pip5": [
+   "old",
+   "gemini-3.1-flash-tts-preview"
+  ],
+  "Ryze_Pip6": [
+   "old",
+   "gemini-3.1-flash-tts-preview"
+  ]
+ },
+ "title": "Pip audition"
+}
