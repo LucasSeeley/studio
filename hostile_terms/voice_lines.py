@@ -38,7 +38,7 @@ for p in cfg["pairs"]:
 for pair, chunk, lines, take in jobs:
     turns = [{"speaker": s, "text": t, "style": cfg["style"][s]} for _, s, t in lines]
     hosts, name = {s: cfg["voices"][s] for s in pair}, "_".join(pair)
-    kind, model = cfg.get("lock", {}).get(name, LOCK[name])  # an audition file may try another model
+    kind, model = cfg.get("lock", {}).get(name) or LOCK[name]  # an audition file may try another model
     try:
         if kind == "old":
             pcm = voice_old(turns, hosts, model)
