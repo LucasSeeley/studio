@@ -1,0 +1,92 @@
+// HOSTILE TERMS — Episode 3 "Mail Call"
+const PI = Math.PI, ROOF = 3.52;
+const clamp = k => Math.max(0, Math.min(1, k));
+const CRATE = [-6.4, null, 7.0];
+const crateFall = (at, dur = 1.0) => ({pos: lt => { const k = clamp((lt - at) / dur); return [CRATE[0], k < 1 ? 26 * (1 - k * k) + 0.01 : null, CRATE[2]]; }, rot: 0.4, tilt: 0.08});
+const crate = {pos: CRATE, rot: 0.4, tilt: 0.08};
+const knack = {
+  Ryze: {pos: [-20.7, ROOF, 0], yaw: PI / 2, idleLook: [-6, 1, 7]},
+  Pip: {pos: [-16, null, -1.3], yaw: -PI / 2, idleLook: 'Ryze'},
+  Fitz: {pos: [-16, null, 1.3], yaw: -PI / 2, idleLook: 'Ryze'},
+};
+const boltRoof = {
+  Zane: {pos: [21, ROOF, -1.8], yaw: -PI / 2, idleLook: [-6, 1, 7]},
+  Brick: {pos: [21, ROOF, 0], yaw: -PI / 2, idleLook: [-6, 1, 7]},
+  Jett: {pos: [21, ROOF, 1.8], yaw: -PI / 2, idleLook: [-6, 1, 7]},
+};
+const atCrate = {
+  Ryze: {pos: [-8.9, null, 6.6], yaw: PI / 2, idleLook: 'Zane'},
+  Fitz: {pos: [-9.1, null, 9.3], yaw: PI / 2 + 0.4, idleLook: 'speaker'},
+  Pip: {pos: [-7.5, null, 8.4], yaw: 2.4, idleLook: [-6.4, 0.9, 7.0]},
+  Zane: {pos: [-4.0, null, 6.5], yaw: -PI / 2, idleLook: 'Ryze'},
+  Brick: {pos: [-3.8, null, 8.5], yaw: -PI / 2 - 0.3, idleLook: 'speaker'},
+  Jett: {pos: [-4.4, null, 4.7], yaw: -PI / 2 + 0.4, idleLook: 'speaker'},
+  props: {crate},
+};
+const down = [-6.4, 0, 7.0];
+const allDown = Object.fromEntries(['Ryze', 'Fitz', 'Pip', 'Zane', 'Brick', 'Jett'].map(n => [n, {look: down, slowLook: true}]));
+
+module.exports = {
+  id: 'ep3', file: 'Hostile Terms - Ep 3 - Mail Call',
+  voiceDir: 'voices_ep3/lines',
+  speakers: {r1: 'Ryze', f1: 'Fitz', r2: 'Ryze', p1: 'Pip', f2: 'Fitz', p2: 'Pip', z1: 'Zane', j1: 'Jett', b1: 'Brick', r3: 'Ryze', z2: 'Zane', r4: 'Ryze',
+    f3: 'Fitz', p3: 'Pip', j2: 'Jett', p4: 'Pip', z3: 'Zane', b2: 'Brick', r5: 'Ryze', f4: 'Fitz', j3: 'Jett', z4: 'Zane', j4: 'Jett', p5: 'Pip', f5: 'Fitz',
+    p6: 'Pip', r6: 'Ryze'},
+  title: {sub: 'Episode 3 - Mail Call'},
+  stages: {
+    drop: {...knack, ...boltRoof},
+    knack: {...knack, ...boltRoof, props: {crate}},
+    bolt: {...knack, ...boltRoof, props: {crate}},
+    crate: atCrate,
+  },
+  cams: {
+    drop: {pos: [2, 3.0, 24], pos2: [1, 2.6, 21], look: [-5, 3.5, 6], look2: [-5.5, 1.0, 7], fov: 44},
+    knack_wide: {pos: [-11.8, 1.7, 7.2], pos2: [-12.3, 1.7, 6.6], look: [-19, 2.6, 0], fov: 46},
+    ryze_low: {pos: [-17.4, 1.6, -1.7], look: [-20.7, 4.5, 0], fov: 24},
+    pipfitz: {pos: [-19.6, 4.0, 0.4], look: [-16, 1.3, 0], fov: 40},
+    bolt_roof: {pos: [16.4, 4.6, 1.4], look: [21, 4.7, 0], fov: 42},
+    crate_wide: {pos: [-6.3, 2.3, 15.5], pos2: [-6.3, 2.2, 14.6], look: [-6.3, 0.9, 6.8], fov: 40},
+    ryze_c: {pos: [-3.0, 1.95, 5.6], look: [-8.9, 1.5, 6.6], fov: 32},
+    zane_c: {pos: [-10.2, 1.95, 7.4], look: [-4.0, 1.5, 6.5], fov: 32},
+    pip_c: {pos: [-5.5, 1.7, 9.9], look: [-7.5, 1.25, 8.3], fov: 34},
+    fitz_c: {pos: [-6.6, 1.8, 12.0], look: [-9.1, 1.5, 9.3], fov: 34},
+    jett_c: {pos: [-7.6, 1.8, 2.6], look: [-4.4, 1.5, 4.7], fov: 34},
+    brick_c: {pos: [-7.2, 1.8, 11.6], look: [-3.8, 1.5, 8.5], fov: 34},
+    end_wide: {pos: [-6.3, 5.5, 19], pos2: [-6.3, 7.0, 22], look: [-6.3, 0.8, 6.8], fov: 40},
+  },
+  beats: [
+    {shot: 'drop', stage: 'drop', dur: 3.4, thuds: [1.8], props: {crate: crateFall(0.8)}},
+    {shot: 'knack_wide', stage: 'knack', line: 'r1', pre: 0.2, acts: {Ryze: {arm: 1}, Pip: {look: [-6, 1, 7]}, Fitz: {look: [-6, 1, 7]}}},
+    {shot: 'pipfitz', stage: 'knack', line: 'f1', pre: 0.3, acts: {Fitz: {look: 'Ryze'}, Pip: {look: [-6, 1, 7]}}},
+    {shot: 'ryze_low', stage: 'knack', line: 'r2'},
+    {shot: 'pipfitz', stage: 'knack', line: 'p1', pre: 0.5, acts: {Pip: {look: 'Fitz'}}},
+    {shot: 'pipfitz', stage: 'knack', line: 'f2', acts: {Fitz: {look: 'Pip'}}},
+    {shot: 'pipfitz', stage: 'knack', line: 'p2', post: 0.5, acts: {Pip: {look: 'Fitz'}, Fitz: {look: 'Pip', shake: lt => lt > 1 ? 0.5 : 0}}},
+    {shot: 'bolt_roof', stage: 'bolt', line: 'z1', pre: 0.4, acts: {Zane: {arm: lt => lt > 0.6 ? 1 : 0}}},
+    {shot: 'bolt_roof', stage: 'bolt', line: 'j1', pre: 0.3, acts: {Jett: {arm: 1}}},
+    {shot: 'bolt_roof', stage: 'bolt', line: 'b1', pre: 0.4, post: 0.4, acts: {Brick: {look: 'Jett'}}},
+    {shot: 'crate_wide', stage: 'crate', line: 'r3', pre: 0.8, acts: {Ryze: {arm: lt => lt > 1.2 ? 1 : 0}}},
+    {shot: 'zane_c', stage: 'crate', line: 'z2'},
+    {shot: 'ryze_c', stage: 'crate', line: 'r4'},
+    {shot: 'fitz_c', stage: 'crate', line: 'f3', acts: {Fitz: {look: [[0, 'Ryze'], [0.8, 'Pip']]}}},
+    {shot: 'pip_c', stage: 'crate', line: 'p3', pre: 0.8, acts: {Pip: {look: down}}},
+    {shot: 'crate_wide', stage: 'crate', dur: 1.2, acts: {Pip: {look: down}}},
+    {shot: 'jett_c', stage: 'crate', line: 'j2', acts: {Jett: {look: 'Pip'}}},
+    {shot: 'pip_c', stage: 'crate', line: 'p4', acts: {Pip: {look: [[0, 'Jett'], [0.8, down]]}}},
+    {shot: 'zane_c', stage: 'crate', line: 'z3', pre: 0.6, acts: {Zane: {look: [[0, 'Pip'], [1.4, 'Brick']]}}},
+    {shot: 'brick_c', stage: 'crate', line: 'b2', pre: 0.3, acts: {Brick: {look: 'Zane'}}},
+    {shot: 'ryze_c', stage: 'crate', line: 'r5', acts: {Ryze: {arm: lt => 0.6 + 0.4 * Math.sin(lt * 4)}}},
+    {shot: 'fitz_c', stage: 'crate', line: 'f4', pre: 0.5, acts: {Fitz: {look: down}}},
+    {shot: 'jett_c', stage: 'crate', line: 'j3', pre: 0.6, acts: {Jett: {look: [[0, down], [1.0, 'Zane']]}}},
+    {shot: 'zane_c', stage: 'crate', line: 'z4', acts: {Zane: {look: 'Jett'}}},
+    {shot: 'jett_c', stage: 'crate', line: 'j4', acts: {Jett: {look: 'Zane'}}},
+    {shot: 'pip_c', stage: 'crate', line: 'p5', pre: 0.5, acts: {Pip: {look: [[0, 'Fitz'], [1.5, 'Ryze']]}}},
+    {shot: 'fitz_c', stage: 'crate', line: 'f5', acts: {Fitz: {look: 'Pip'}}},
+    {shot: 'pip_c', stage: 'crate', line: 'p6', pre: 0.4, post: 0.3, acts: {Pip: {look: 'Fitz'}}},
+    {shot: 'crate_wide', stage: 'crate', dur: 3.0, acts: allDown},
+    {shot: 'ryze_c', stage: 'crate', line: 'r6', pre: 0.3, post: 0.4, acts: {Ryze: {look: [[0, down], [0.8, 'Zane']]}}},
+    {shot: 'end_wide', stage: 'crate', dur: 2.6, acts: allDown},
+    {shot: 'black', dur: 0.6},
+    {shot: 'title', dur: 3.2},
+  ],
+};
