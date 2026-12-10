@@ -1,0 +1,110 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Puck"
+ },
+ "style": {
+  "Ryze": "raspy, gravelly old Southern drill sergeant with a growly pirate edge; proud, theatrical, dead serious about tradition; loud only when excited, otherwise a slow drawl",
+  "Pip": "deep, low adult male voice, slow, sweet and sincere, a bit dim, like a big friendly kid who means every word; never high-pitched",
+  "Fitz": "dry, flat, exhausted deadpan; the only sane man, done with everyone; quick and unimpressed",
+  "Zane": "gleeful, cocky trash-talking soldier who thinks he's a genius; out of breath and stubborn when he's on the rock",
+  "Brick": "deep, calm, totally serious, few words",
+  "Jett": "snarky, scoffing, picky smartass who thinks he knows better"
+ },
+ "pairs": [
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "f1",
+   "Fitz",
+   "Okay. The book says we sit in a circle and share our feelings."
+  ],
+  [
+   "f2",
+   "Fitz",
+   "It was in the crate. Under the letter that says we're dead."
+  ],
+  [
+   "f3",
+   "Fitz",
+   "Pip. You start."
+  ],
+  [
+   "z1",
+   "Zane",
+   "What are you nerds doing?"
+  ],
+  [
+   "f4",
+   "Fitz",
+   "Group therapy. You want in?"
+  ],
+  [
+   "z2",
+   "Zane",
+   "Hell no. Is there snacks?"
+  ],
+  [
+   "f5",
+   "Fitz",
+   "Zane. Tell us one thing you've never told anyone."
+  ],
+  [
+   "z3",
+   "Zane",
+   "Honestly? I don't remember what we're fighting about."
+  ],
+  [
+   "j1",
+   "Jett",
+   "Me neither."
+  ],
+  [
+   "b1",
+   "Brick",
+   "It was the rock."
+  ],
+  [
+   "f6",
+   "Fitz",
+   "What about the rock?"
+  ],
+  [
+   "j2",
+   "Jett",
+   "So who owns it?"
+  ],
+  [
+   "z4",
+   "Zane",
+   "I was here first."
+  ],
+  [
+   "f7",
+   "Fitz",
+   "Fourteen years, Pip. Fourteen years."
+  ],
+  [
+   "b2",
+   "Brick",
+   "How long you think they stay up there?"
+  ],
+  [
+   "j3",
+   "Jett",
+   "Five bucks says the old man dies first."
+  ]
+ ]
+}
