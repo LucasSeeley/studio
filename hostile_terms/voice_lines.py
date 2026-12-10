@@ -29,8 +29,13 @@ def voice_old(turns, hosts, model):
 failed = []
 
 TAKES = cfg.get("takes", 1)  # several takes per pair: the best-matching one is picked afterwards by ear-matching against the reference voices
-for pair, take in [(p, k) for p in cfg["pairs"] for k in range(1, TAKES + 1)]:
-    lines = [l for l in cfg["lines"] if l[1] in pair]
+CHUNK = cfg.get("chunk", 0)  # with takes: lines per request; long requests drift (a voice changes partway through)
+jobs = []
+for p in cfg["pairs"]:
+    pl = [l for l in cfg["lines"] if l[1] in p]
+    parts = [pl[i:i + CHUNK] for i in range(0, len(pl), CHUNK)] if CHUNK and TAKES > 1 else [pl]
+    jobs += [(p, c, part, k) for c, part in enumerate(parts, 1) for k in range(1, TAKES + 1)]
+for pair, chunk, lines, take in jobs:
     turns = [{"speaker": s, "text": t, "style": cfg["style"][s]} for _, s, t in lines]
     hosts, name = {s: cfg["voices"][s] for s in pair}, "_".join(pair)
     kind, model = cfg.get("lock", {}).get(name, LOCK[name])  # an audition file may try another model
@@ -42,12 +47,12 @@ for pair, take in [(p, k) for p in cfg["pairs"] for k in range(1, TAKES + 1)]:
             pcm = me.voice(turns, key, hosts=hosts)
     except Exception as e:
         print(name, take, model, "failed:", str(e)[:900].replace("\n", " "), file=sys.stderr)
-        failed.append(f"{name}#{take}")
+        failed.append(f"{name}#{chunk}#{take}")
         continue
     if TAKES > 1:  # just keep each take's recording; it gets cut after the best take is chosen
-        with wave.open(os.path.join(OUT, f"raw_{name}_t{take}.wav"), "wb") as w:
+        with wave.open(os.path.join(OUT, f"raw_{name}_c{chunk}_t{take}.wav"), "wb") as w:
             w.setnchannels(1), w.setsampwidth(2), w.setframerate(me.RATE), w.writeframes(pcm)
-        print(name, "take", take, "ok", round(len(pcm) / 2 / me.RATE, 1), "s")
+        print(name, "chunk", chunk, "take", take, "ok", round(len(pcm) / 2 / me.RATE, 1), "s")
         continue
     with wave.open(os.path.join(OUT, f"raw_{name}.wav"), "wb") as w:
         w.setnchannels(1), w.setsampwidth(2), w.setframerate(me.RATE), w.writeframes(pcm)
@@ -63,7 +68,6 @@ for pair, take in [(p, k) for p in cfg["pairs"] for k in range(1, TAKES + 1)]:
             w.writeframes(pcm[int(a * me.RATE) * 2:int(b * me.RATE) * 2])
     print(name, "ok", round(dur, 1), "s")
 if failed:
-    names = ["_".join(p) for p in cfg["pairs"]]
-    if TAKES == 1 or any(all(f"{n}#{k}" in failed for k in range(1, TAKES + 1)) for n in names):
+    if TAKES == 1 or any(all(f"{n}#{c}#{k}" in failed for k in range(1, TAKES + 1)) for n, c in {("_".join(p), c) for p, c, _, _ in jobs}):
         sys.exit("no audio for " + ", ".join(failed))
     print("some takes failed (others came through):", ", ".join(failed), file=sys.stderr)
