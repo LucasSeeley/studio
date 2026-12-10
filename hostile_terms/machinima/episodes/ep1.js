@@ -18,7 +18,7 @@ const rockTrio = {Ryze: {pos: [-4.0, null, 4.9], yaw: 0.6, idleLook: 'Pip'}, Fit
 
 module.exports = {
   id: 'ep1', file: 'Hostile Terms - Ep 1 - Reenactment Day',
-  voiceDir: 'voices/lines',
+  voiceDir: 'voices_ep1/lines',
   speakers: {r1: 'Ryze', f1: 'Fitz', r2: 'Ryze', f2: 'Fitz', r3: 'Ryze', f3: 'Fitz', r4: 'Ryze', p1: 'Pip', f4: 'Fitz', p2: 'Pip', z1: 'Zane', b1: 'Brick',
     j1: 'Jett', z2: 'Zane', r5: 'Ryze', f5: 'Fitz', r6: 'Ryze', f6: 'Fitz', r7: 'Ryze', p3: 'Pip', f7: 'Fitz', p4: 'Pip'},
   title: {sub: 'Episode 1 - Reenactment Day'},
@@ -56,8 +56,8 @@ module.exports = {
     {shot: 'ryze_low', stage: 'bunker', line: 'r3', pre: 0.35},
     {shot: 'knack_ground', stage: 'bunker', line: 'f3', pre: 0.9, acts: {Fitz: {look: [[0, 'Pip'], [0.75, 'Ryze']]}, Pip: {look: [[0, 'Ryze'], [0.3, 'Fitz'], [0.9, 'Ryze']]}}},
     {shot: 'knack_wide', stage: 'bunker', line: 'r4', acts: {Ryze: {look: 'Pip', arm: lt => lt > 1.2 ? 1 : 0}, Fitz: {look: [[0, 'Ryze'], [2.5, 'Pip']]}}},
-    {shot: 'pip_close', stage: 'bunker', line: 'p1', acts: {Pip: {look: 'Fitz'}}},
-    {shot: 'fitz_close', stage: 'bunker', line: 'f4', pre: 0.45, acts: {Fitz: {shake: 1, look: [-12, 0.2, 2]}}},
+    {shot: 'pip_close', stage: 'bunker', line: 'p1', acts: {Pip: {look: [-18.3, 1.9, -2.6]}}}, // says it to camera, proudly
+    {shot: 'fitz_close', stage: 'bunker', line: 'f4', pre: 0.45, acts: {Fitz: {shake: 1, look: [-17.6, 0.4, 1.9]}}}, // head down toward the camera side, not turned away
     {shot: 'pipfitz', stage: 'bunker', line: 'p2', pre: 0.2, post: 0.6, acts: {Pip: {look: 'Fitz'}, Fitz: {look: 'Pip'}}},
     {shot: 'bolt_roof', stage: 'bunker', line: 'z1', pre: 0.5, acts: {Zane: {look: [[0, [-12, 1, 3]], [1.4, 'Brick']]}}},
     {shot: 'rock_fall1', stage: 'ledge', dur: 2.6, thuds: [0.6 + 0.65], acts: {Pip: {pos: ledgeFall(0.6), pose: 'topple', poseAt: 0.6, poseDur: 0.85}}},

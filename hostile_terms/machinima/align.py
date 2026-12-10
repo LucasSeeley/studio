@@ -1,10 +1,10 @@
 """Usage: python3 align.py ep2 voices_ep2. Cut each raw pair recording into its lines using word-level forced alignment (pocketsphinx).
 Writes voices/lines/<id>.wav and voices/lines.json {id: duration}."""
-import json, re, subprocess, sys, wave
+import json, os, re, subprocess, sys, wave
 import numpy as np
 from pocketsphinx import Decoder
 EP = sys.argv[1]; VD = sys.argv[2]
-cfg = json.load(open(f'/home/claude/studio/hostile_terms/{EP}.json'))
+cfg = json.load(open(EP if EP.endswith('.json') else f'/home/claude/studio/hostile_terms/{EP}.json'))  # a .json path: one chunk's lines
 def norm(t):  # spell slang the way the pronunciation dictionary knows it
     t = t.lower().replace('-', ' ').replace("'em", "them").replace("one'd", "one would")
     t = re.sub(r"in'(\W|$)", r"ing\1", t)
@@ -15,7 +15,8 @@ out = {}
 import os; os.makedirs(f'{VD}/lines', exist_ok=True)
 for pair in cfg['pairs']:
     name = '_'.join(pair); lines = [l for l in cfg['lines'] if l[1] in pair]
-    tmp = f'/tmp/claude-0/s/979662946243/scratchpad/{EP}_{name}16.wav'
+    if not os.path.exists(f'{VD}/raw_{name}.wav'): continue  # pair not recorded in this folder
+    tmp = f'/tmp/claude-0/s/979662946243/scratchpad/{EP.replace("/", "_")}_{name}16.wav'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{VD}/raw_{name}.wav', '-ar', '16000', '-ac', '1', tmp], check=True)
     words = [norm(l[2]).split() for l in lines]
     d = Decoder(samprate=16000, bestpath=False, beam=1e-80, wbeam=1e-80, pbeam=1e-80)  # wide beams: default ones give up on some takes

@@ -1,5 +1,6 @@
 // HOSTILE TERMS — Episode 9 "Mole Hunt" (day after the trade: Jett is on Knack, Pip on Bolt)
 const PI = Math.PI;
+const {tall} = require('../shots');
 const u = [-1, 0];
 const n = [-u[1], u[0]];
 const C = [0, -8.5];
@@ -73,3 +74,6 @@ module.exports = {
     {shot: 'title', dur: 3.2},
   ],
 };
+
+// phone cut: the close-ups kept where they are, re-lensed for the tall frame; wides and huddles use the wide framing
+module.exports.vcams = Object.fromEntries(Object.keys(module.exports.cams).filter(k => k.endsWith('_cu') || k === 'pip_home').map(k => ['v_' + k, tall(module.exports.cams[k])]));

@@ -1,5 +1,6 @@
 // HOSTILE TERMS — Episode 6 "Happy Birthday, Pip"
 const PI = Math.PI;
+const {tall} = require('../shots');
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const clamp = k => Math.max(0, Math.min(1, k));
 const path = (from, to, at, dur) => lt => { const v = lerp(from, to, clamp((lt - at) / dur)); v[1] = null; return v; };
@@ -77,7 +78,7 @@ module.exports = {
     {shot: 'fitz_east', stage: 'party', line: 'f4', pre: 0.4, acts: {Fitz: {look: [[0, 'Zane'], [2.0, 'Pip']]}}},
     {shot: 'pip_east', stage: 'party', line: 'p5', pre: 0.5, acts: {Pip: {look: [-13.4, 0.3, 2.0]}}},
     {shot: 'fitz_east', stage: 'party', line: 'f5', pre: 0.2, acts: {Fitz: {look: 'Pip'}}},
-    {shot: 'party_wide', stage: 'after', line: 'p6', pre: 0.8, post: 1.0, acts: {Pip: {look: [-12, 1.7, 7]}}},
+    {shot: 'party_wide', stage: 'after', v: 'v_pip_east', line: 'p6', pre: 0.8, post: 1.0, acts: {Pip: {look: [-12, 1.7, 7]}}},
     {shot: 'brick_cu', stage: 'after', line: 'b2', pre: 0.3, post: 0.4, acts: {Brick: {look: 'Pip'}}},
     {shot: 'pip_east', stage: 'after', line: 'p7', pre: 0.4, acts: {Pip: {look: [[0, 'Fitz'], [2.0, 'Ryze']]}}},
     {shot: 'fitz_east', stage: 'after', line: 'f6', acts: {Fitz: {look: 'Pip'}}},
@@ -90,3 +91,7 @@ module.exports = {
     {shot: 'title', dur: 3.2},
   ],
 };
+
+// phone cut: every close-up kept where it is, re-lensed for the tall frame; wides and two-shots use the wide framing
+module.exports.vcams = Object.fromEntries(['pip_cu', 'fitz_cu', 'ryze_cu', 'zane_cu', 'jett_cu', 'brick_cu', 'cake_cu', 'pip_east', 'fitz_east', 'ryze_east']
+  .map(k => ['v_' + k, tall(module.exports.cams[k], k === 'cake_cu' ? 1.2 : 1.8)]));

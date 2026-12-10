@@ -1,0 +1,163 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "raspy, gravelly old Southern drill sergeant with a growly pirate edge; proud, theatrical, dead serious about tradition; loud only when excited, otherwise a slow drawl",
+  "Pip": "gentle, simple, childlike young man with a soft medium-pitched voice, slightly nasal and airy; slow, dreamy and completely sincere, with odd happy little pauses; sweet and a little confused, a big friendly kid who means every word; never deep, gruff, raspy or squeaky",
+  "Fitz": "dry, flat, exhausted deadpan; the only sane man, done with everyone; quick and unimpressed",
+  "Zane": "gleeful, cocky trash-talking soldier who thinks he's a genius; gets rattled when things go wrong",
+  "Brick": "deep, calm, totally serious, few words",
+  "Jett": "the cocky swagger guy: low, smooth, laid-back confident man who thinks he's the coolest one here; smug, unbothered, a little lazy with his words, never whiny or high"
+ },
+ "pairs": [
+  [
+   "Ryze",
+   "Pip"
+  ]
+ ],
+ "lines": [
+  [
+   "r1",
+   "Ryze",
+   "Incoming!"
+  ],
+  [
+   "f1",
+   "Fitz",
+   "It's a crate, sir."
+  ],
+  [
+   "r2",
+   "Ryze",
+   "That's what they want you to think."
+  ],
+  [
+   "p1",
+   "Pip",
+   "Is it my birthday?"
+  ],
+  [
+   "f2",
+   "Fitz",
+   "Pip, nobody knows when your birthday is."
+  ],
+  [
+   "p2",
+   "Pip",
+   "So it could be."
+  ],
+  [
+   "z1",
+   "Zane",
+   "Supply drop! First one in fourteen years!"
+  ],
+  [
+   "j1",
+   "Jett",
+   "Dibs."
+  ],
+  [
+   "b1",
+   "Brick",
+   "You can't dibs a war."
+  ],
+  [
+   "r3",
+   "Ryze",
+   "This crate landed on the Knack side of the rock."
+  ],
+  [
+   "z2",
+   "Zane",
+   "The rock doesn't have sides. It's a rock."
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Everything has sides, son. That's what a war is."
+  ],
+  [
+   "f3",
+   "Fitz",
+   "Can somebody just open it?"
+  ],
+  [
+   "p3",
+   "Pip",
+   "There is a letter. It says, to the families of the deceased."
+  ],
+  [
+   "j2",
+   "Jett",
+   "Whose families?"
+  ],
+  [
+   "p4",
+   "Pip",
+   "Ours. It says we have all been dead for nine years. They are very sorry. They have stopped sending money."
+  ],
+  [
+   "z3",
+   "Zane",
+   "We're dead? I don't feel fuckin' dead."
+  ],
+  [
+   "b2",
+   "Brick",
+   "Nobody does at first."
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Dead? I have never been dead a goddamn day in my life!"
+  ],
+  [
+   "f4",
+   "Fitz",
+   "Well. That explains why nobody ever came to get us."
+  ],
+  [
+   "j3",
+   "Jett",
+   "Wait. If we're legally dead, we don't have to pay taxes."
+  ],
+  [
+   "z4",
+   "Zane",
+   "Jett, we've never paid taxes."
+  ],
+  [
+   "j4",
+   "Jett",
+   "And now we never will."
+  ],
+  [
+   "p5",
+   "Pip",
+   "I knew it. I told you guys. We are ghosts."
+  ],
+  [
+   "f5",
+   "Fitz",
+   "We're not ghosts, Pip."
+  ],
+  [
+   "p6",
+   "Pip",
+   "Then why does nobody visit?"
+  ],
+  [
+   "r6",
+   "Ryze",
+   "Back to your bunkers. War's still on."
+  ]
+ ],
+ "takes": 3,
+ "chunk": 4
+}

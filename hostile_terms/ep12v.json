@@ -1,0 +1,160 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Puck"
+ },
+ "style": {
+  "Ryze": "raspy, gravelly old Southern drill sergeant with a growly pirate edge; proud, theatrical, dead serious about tradition; loud only when excited, otherwise a slow drawl",
+  "Pip": "gentle, simple, childlike young man with a soft medium-pitched voice, slightly nasal and airy; slow, dreamy and completely sincere, with odd happy little pauses; sweet and a little confused, a big friendly kid who means every word; never deep, gruff, raspy or squeaky",
+  "Fitz": "dry, flat, exhausted deadpan; the only sane man, done with everyone; quick and unimpressed",
+  "Zane": "gleeful, cocky trash-talking soldier who thinks he's a genius",
+  "Brick": "deep, calm, totally serious, few words",
+  "Jett": "snarky, scoffing, picky smartass who thinks he knows better"
+ },
+ "pairs": [
+  [
+   "Ryze",
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "z1",
+   "Zane",
+   "Ryze! We're settling this war once and for all. Talent show."
+  ],
+  [
+   "r1",
+   "Ryze",
+   "A talent show? Son, wars are settled with blood."
+  ],
+  [
+   "z2",
+   "Zane",
+   "We tried that. Nobody's hit anything in eleven years."
+  ],
+  [
+   "f1",
+   "Fitz",
+   "Who's judging?"
+  ],
+  [
+   "z3",
+   "Zane",
+   "Brick."
+  ],
+  [
+   "b1",
+   "Brick",
+   "I'm very fair. And very tired."
+  ],
+  [
+   "j1",
+   "Jett",
+   "Bolt goes first. My talent is, I can count to any number."
+  ],
+  [
+   "f2",
+   "Fitz",
+   "Please don't."
+  ],
+  [
+   "j2",
+   "Jett",
+   "One. Two. Three. Four. Five."
+  ],
+  [
+   "b2",
+   "Brick",
+   "Thank you, Jett. Moving on."
+  ],
+  [
+   "r2",
+   "Ryze",
+   "Knack's turn. Pip. Show 'em what you got."
+  ],
+  [
+   "p1",
+   "Pip",
+   "My talent is, I can be quiet. For one whole minute."
+  ],
+  [
+   "z4",
+   "Zane",
+   "Is he going? Has he started?"
+  ],
+  [
+   "f3",
+   "Fitz",
+   "He's been going for three seconds. It's a personal best."
+  ],
+  [
+   "p2",
+   "Pip",
+   "Fitz, how am I doing?"
+  ],
+  [
+   "f4",
+   "Fitz",
+   "You were doing great."
+  ],
+  [
+   "b3",
+   "Brick",
+   "Knack wins."
+  ],
+  [
+   "z5",
+   "Zane",
+   "What the fuck? He lasted like four seconds!"
+  ],
+  [
+   "b4",
+   "Brick",
+   "Best four seconds of my life."
+  ],
+  [
+   "r3",
+   "Ryze",
+   "Victory! Knack takes the rock!"
+  ],
+  [
+   "b5",
+   "Brick",
+   "No. You win the talent show. The rock stays a rock."
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Then what in the hell do we win?"
+  ],
+  [
+   "b6",
+   "Brick",
+   "Bragging rights."
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Pip! Brag!"
+  ],
+  [
+   "p3",
+   "Pip",
+   "I am very quiet."
+  ]
+ ],
+ "title": "Talent Show"
+}

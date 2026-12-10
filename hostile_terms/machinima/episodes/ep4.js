@@ -1,5 +1,6 @@
 // HOSTILE TERMS — Episode 4 "Leverage"
 const PI = Math.PI, ROOF = 3.52;
+const {axis, single, two} = require('../shots');
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const clamp = k => Math.max(0, Math.min(1, k));
 const path = (from, to, at, dur) => lt => { const v = lerp(from, to, clamp((lt - at) / dur)); v[1] = null; return v; };
@@ -56,36 +57,52 @@ module.exports = {
     meet_bolt: {pos: [-1.6, 1.75, 11.2], look: [3.0, 1.55, 8.9], fov: 34},
     meet_end: {pos: [0, 4.5, 21], pos2: [0, 6.5, 24], look: [0, 0.8, 9.2], fov: 42},
   },
+  // phone cut: hand-picked framings, cameras kept on one side of each exchange
+  vcams: (() => {
+    const P = captive.Pip.pos, Z = captive.Zane.pos, J = captive.Jett.pos, B = captive.Brick.pos, Zr = yell.Zane.pos, Pr = later.Pip.pos;
+    const R = knackRoof.Ryze.pos, F = knackRoof.Fitz.pos, E = p => [p[0] + 10, p[1], p[2]], W = p => [p[0] - 10, p[1], p[2]];
+    const Rm = meet.Ryze.pos, Zm = meet.Zane.pos, Bm = meet.Brick.pos;
+    const zp = axis(Z, P, -1), bp = axis(B, P, -1), rf = axis(R, F, -1), rz = axis(Rm, Zm, 1);
+    return {
+      v_zane_ots: zp.ots(Z), v_pip: zp.on(P), v_jett: single(J, P, -1), v_brick: bp.on(B), v_pip_b: bp.on(P), v_zane: zp.on(Z),
+      v_zane_roof: single(Zr, W(Zr), -1, {dist: 2.6, up: -0.5, drop: 0.3, fov: 42}),
+      v_ryze_r: rf.on(R), v_fitz_r: rf.on(F), v_ryze_e: single(R, E(R), 1, {dist: 2.6, up: -0.5, drop: 0.3, fov: 42}), v_knack2: rf.two(R, {fov: 50}),
+      v_pip_up: single(P, [20.6, null, -0.6], 1, {up: -0.45, drop: 0.3}), v_jett_up: {pos: [15.0, 1.5, 3.0], look: [17.8, 1.4, 2.0], fov: 40},
+      v_roof_later: two(Zr, Pr, 1, {fov: 50}),
+      v_meet: rz.ots(Rm, {fov: 30, back: 1.3}), v_brick_m: single(Bm, Rm, -1), v_ryze_m: rz.on(Rm), v_zane_m: rz.on(Zm), v_zb: two(Zm, Bm, 1, {fov: 50}),
+      v_pip_walk: {pos: [-6.5, 1.7, 14.0], look: [0.4, 1.15, 8.2], follow: 'Pip', fov: 40},
+    };
+  })(),
   beats: [
     {shot: 'est', stage: 'captive', dur: 3.0},
-    {shot: 'front_wide', stage: 'captive', line: 'z1', pre: 0.2, acts: {Zane: {arm: 1}}},
-    {shot: 'pip_cu', stage: 'captive', line: 'p1', pre: 0.4, acts: {Pip: {look: 'Zane'}}},
-    {shot: 'jett_cu', stage: 'captive', line: 'j1', acts: {Jett: {look: [[0, 'Zane'], [1.6, 'Pip']]}}},
-    {shot: 'brick_cu', stage: 'captive', line: 'b1', acts: {Brick: {look: 'Pip'}}},
-    {shot: 'pip_cu', stage: 'captive', line: 'p2', acts: {Pip: {look: [[0, [20, 1.2, 0]], [2.0, 'Brick']]}}},
-    {shot: 'zane_cu', stage: 'captive', line: 'z2', pre: 0.5, acts: {Zane: {look: [[0, 'Pip'], [1.0, 'Jett']]}}},
-    {shot: 'bolt_yell', stage: 'yell', line: 'z3', pre: 0.4, acts: {Zane: {arm: lt => lt > 1.6 ? 1 : 0}}},
-    {shot: 'knack_roof', stage: 'knack', line: 'r1', pre: 0.5, acts: {Ryze: {look: 'Fitz'}}},
-    {shot: 'knack_roof', stage: 'knack', line: 'f1', acts: {Fitz: {look: 'Ryze'}}},
-    {shot: 'knack_roof', stage: 'knack', line: 'r2', pre: 0.9, acts: {Ryze: {look: [20, 4, 0]}}},
-    {shot: 'knack_roof', stage: 'knack', line: 'f2', pre: 0.3, post: 0.5, acts: {Fitz: {look: [20, 4, 0], arm: 0.6}}},
-    {shot: 'bolt_yell', stage: 'yell', line: 'z4', pre: 0.4},
-    {shot: 'pip_cu', stage: 'yell', line: 'p3', pre: 0.3, acts: {Pip: {look: [20.6, 5.1, -0.6]}}},
-    {shot: 'bolt_yell', stage: 'yell', line: 'z5', acts: {Zane: {look: [[0, 'Pip'], [1.2, 'Jett']]}}},
-    {shot: 'jett_cu', stage: 'yell', line: 'j2', acts: {Jett: {look: [20.6, 5.1, -0.6]}}},
+    {shot: 'front_wide', stage: 'captive', v: 'v_zane_ots', line: 'z1', pre: 0.2, acts: {Zane: {arm: 1}}},
+    {shot: 'pip_cu', stage: 'captive', v: 'v_pip', line: 'p1', pre: 0.4, acts: {Pip: {look: 'Zane'}}},
+    {shot: 'jett_cu', stage: 'captive', v: 'v_jett', line: 'j1', acts: {Jett: {look: [[0, 'Zane'], [1.6, 'Pip']]}}},
+    {shot: 'brick_cu', stage: 'captive', v: 'v_brick', line: 'b1', acts: {Brick: {look: 'Pip'}}},
+    {shot: 'pip_cu', stage: 'captive', v: 'v_pip_b', line: 'p2', acts: {Pip: {look: [[0, [20, 1.2, 0]], [2.0, 'Brick']]}}},
+    {shot: 'zane_cu', stage: 'captive', v: 'v_zane', line: 'z2', pre: 0.5, acts: {Zane: {look: [[0, 'Pip'], [1.0, 'Jett']]}}},
+    {shot: 'bolt_yell', stage: 'yell', v: 'v_zane_roof', line: 'z3', pre: 0.4, acts: {Zane: {arm: lt => lt > 1.6 ? 1 : 0}}},
+    {shot: 'knack_roof', stage: 'knack', v: 'v_ryze_r', line: 'r1', pre: 0.5, acts: {Ryze: {look: 'Fitz'}}},
+    {shot: 'knack_roof', stage: 'knack', v: 'v_fitz_r', line: 'f1', acts: {Fitz: {look: 'Ryze'}}},
+    {shot: 'knack_roof', stage: 'knack', v: 'v_ryze_e', line: 'r2', pre: 0.9, acts: {Ryze: {look: [20, 4, 0]}}},
+    {shot: 'knack_roof', stage: 'knack', v: 'v_knack2', line: 'f2', pre: 0.3, post: 0.5, acts: {Fitz: {look: [20, 4, 0], arm: 0.6}}},
+    {shot: 'bolt_yell', stage: 'yell', v: 'v_zane_roof', line: 'z4', pre: 0.4},
+    {shot: 'pip_cu', stage: 'yell', v: 'v_pip_up', line: 'p3', pre: 0.3, acts: {Pip: {look: [20.6, 5.1, -0.6]}}},
+    {shot: 'bolt_yell', stage: 'yell', v: 'v_zane_roof', line: 'z5', acts: {Zane: {look: [[0, 'Pip'], [1.2, 'Jett']]}}},
+    {shot: 'jett_cu', stage: 'yell', v: 'v_jett_up', line: 'j2', acts: {Jett: {look: [20.6, 5.1, -0.6]}}},
     {shot: 'black', dur: 2.0, text: 'SIX HOURS LATER'},
-    {shot: 'bolt_yell', stage: 'later', line: 'z6', pre: 0.4, acts: {Zane: {arm: lt => lt > 1.4 ? 0.9 : 0}}},
-    {shot: 'knack_roof', stage: 'later', line: 'r3', pre: 0.3},
-    {shot: 'bolt_yell', stage: 'later', line: 'z7', pre: 0.2, post: 0.5},
-    {shot: 'meet_wide', stage: 'meet', line: 'r4', pre: 0.6, acts: {Ryze: {look: 'Zane'}}},
-    {shot: 'meet_bolt', stage: 'meet', line: 'b2', pre: 0.3, acts: {Brick: {look: 'Ryze'}}},
-    {shot: 'meet_ryze', stage: 'meet', line: 'r5', acts: {Ryze: {look: 'Brick'}}},
-    {shot: 'meet_wide', stage: 'meet', line: 'p4', pre: 0.4,
-      acts: {Pip: {pos: path([0.6, 0, 8.0], [-4.3, 0, 10.6], 0.3, 3.4), walk: lt => lt > 0.3 && lt < 3.7 ? 1 : 0, yaw: -PI / 2 - 0.4, look: [[0, 'Zane'], [1.4, 'Brick'], [2.4, 'Jett']]}}},
-    {shot: 'meet_bolt', stage: 'meet', line: 'b3', pre: 0.8, acts: {Brick: {look: 'Zane'}, Pip: {pos: [-4.3, null, 10.6], yaw: PI / 2}}},
-    {shot: 'meet_bolt', stage: 'meet', line: 'z8', pre: 0.4, acts: {Zane: {look: 'Ryze'}, Pip: {pos: [-4.3, null, 10.6], yaw: PI / 2}}},
-    {shot: 'meet_ryze', stage: 'meet', line: 'r6', pre: 0.5, acts: {Ryze: {look: 'Zane'}, Pip: {pos: [-4.3, null, 10.6], yaw: PI / 2}}},
-    {shot: 'meet_end', stage: 'meet', dur: 2.4, acts: {Pip: {pos: [-4.3, null, 10.6], yaw: PI / 2, look: 'Zane'}}},
+    {shot: 'bolt_yell', stage: 'later', v: 'v_roof_later', line: 'z6', pre: 0.4, acts: {Zane: {arm: lt => lt > 1.4 ? 0.9 : 0}}},
+    {shot: 'knack_roof', stage: 'later', v: 'v_ryze_e', line: 'r3', pre: 0.3},
+    {shot: 'bolt_yell', stage: 'later', v: 'v_roof_later', line: 'z7', pre: 0.2, post: 0.5},
+    {shot: 'meet_wide', stage: 'meet', v: 'v_meet', line: 'r4', pre: 0.6, acts: {Ryze: {look: 'Zane'}}},
+    {shot: 'meet_bolt', stage: 'meet', v: 'v_brick_m', line: 'b2', pre: 0.3, acts: {Brick: {look: 'Ryze'}}},
+    {shot: 'meet_ryze', stage: 'meet', v: 'v_ryze_m', line: 'r5', acts: {Ryze: {look: 'Brick'}}},
+    {shot: 'meet_wide', stage: 'meet', v: 'v_pip_walk', line: 'p4', pre: 0.4,
+      acts: {Pip: {pos: path([0.6, 0, 8.0], [-2.9, 0, 11.6], 0.3, 3.4), walk: lt => lt > 0.3 && lt < 3.7 ? 1 : 0, yaw: -PI / 2 - 0.4, look: [[0, 'Zane'], [1.4, 'Brick'], [2.4, 'Jett']]}}},
+    {shot: 'meet_bolt', stage: 'meet', v: 'v_zb', line: 'b3', pre: 0.8, acts: {Brick: {look: 'Zane'}, Pip: {pos: [-2.9, null, 11.6], yaw: PI / 2}}},
+    {shot: 'meet_bolt', stage: 'meet', v: 'v_zane_m', line: 'z8', pre: 0.4, acts: {Zane: {look: 'Ryze'}, Pip: {pos: [-2.9, null, 11.6], yaw: PI / 2}}},
+    {shot: 'meet_ryze', stage: 'meet', v: 'v_ryze_m', line: 'r6', pre: 0.5, acts: {Ryze: {look: 'Zane'}, Pip: {pos: [-2.9, null, 11.6], yaw: PI / 2}}},
+    {shot: 'meet_end', stage: 'meet', dur: 2.4, acts: {Pip: {pos: [-2.9, null, 11.6], yaw: PI / 2, look: 'Zane'}}},
     {shot: 'black', dur: 0.6},
     {shot: 'title', dur: 3.2},
   ],

@@ -1,0 +1,161 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Puck"
+ },
+ "style": {
+  "Ryze": "raspy, gravelly old Southern drill sergeant with a growly pirate edge; proud, theatrical, dead serious about tradition; loud only when excited, otherwise a slow drawl",
+  "Pip": "gentle, simple, childlike young man with a soft medium-pitched voice, slightly nasal and airy; slow, dreamy and completely sincere, with odd happy little pauses; sweet and a little confused, a big friendly kid who means every word; never deep, gruff, raspy or squeaky",
+  "Fitz": "dry, flat, exhausted deadpan; the only sane man, done with everyone; quick and unimpressed",
+  "Zane": "gleeful, cocky trash-talking soldier who thinks he's a genius",
+  "Brick": "deep, calm, totally serious, few words",
+  "Jett": "snarky, scoffing, picky smartass who thinks he knows better"
+ },
+ "pairs": [
+  [
+   "Ryze",
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ]
+ ],
+ "lines": [
+  [
+   "r1",
+   "Ryze",
+   "Gentlemen. It's time Bolt saw what we're packin'. Fitz. Bring out the arsenal."
+  ],
+  [
+   "f1",
+   "Fitz",
+   "Sir, the arsenal is one bullet."
+  ],
+  [
+   "r2",
+   "Ryze",
+   "One bullet, son. Do you know what one bullet means?"
+  ],
+  [
+   "f2",
+   "Fitz",
+   "That we have one bullet."
+  ],
+  [
+   "j1",
+   "Jett",
+   "Wait. You guys have a bullet?"
+  ],
+  [
+   "r3",
+   "Ryze",
+   "Damn right we have a bullet."
+  ],
+  [
+   "j2",
+   "Jett",
+   "Bolt hasn't had a bullet in eleven years. Zane loads his gun with rocks."
+  ],
+  [
+   "z1",
+   "Zane",
+   "Jett! What the fuck! That's classified!"
+  ],
+  [
+   "b1",
+   "Brick",
+   "They're very small rocks."
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Then it's official. Knack is the last superpower on Earth."
+  ],
+  [
+   "f3",
+   "Fitz",
+   "In this field."
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Same thing. Fitz. Show 'em the bullet."
+  ],
+  [
+   "f4",
+   "Fitz",
+   "Sir. It's gone."
+  ],
+  [
+   "r6",
+   "Ryze",
+   "Gone? Who had access to the bullet?"
+  ],
+  [
+   "f5",
+   "Fitz",
+   "You. Me. And Pip."
+  ],
+  [
+   "z2",
+   "Zane",
+   "Pip, buddy. Did you take their bullet?"
+  ],
+  [
+   "p1",
+   "Pip",
+   "No."
+  ],
+  [
+   "p2",
+   "Pip",
+   "I ate it. I thought it was a vitamin."
+  ],
+  [
+   "b2",
+   "Brick",
+   "When?"
+  ],
+  [
+   "p3",
+   "Pip",
+   "Two years ago. I feel very strong."
+  ],
+  [
+   "r7",
+   "Ryze",
+   "Bolt! You are harboring our entire nuclear arsenal! Send him back!"
+  ],
+  [
+   "z3",
+   "Zane",
+   "Hell no. He's ours now. We're the superpower."
+  ],
+  [
+   "j3",
+   "Jett",
+   "So the entire war is inside Pip."
+  ],
+  [
+   "b3",
+   "Brick",
+   "It always kind of was."
+  ],
+  [
+   "p4",
+   "Pip",
+   "Fitz. Do you think it will come out?"
+  ],
+  [
+   "f6",
+   "Fitz",
+   "Please don't tell me when."
+  ]
+ ],
+ "title": "Arms Race"
+}

@@ -1,38 +1,176 @@
-{"voices": {"Ryze": "Algenib", "Pip": "Enceladus", "Fitz": "Charon", "Zane": "Fenrir", "Brick": "Algieba", "Jett": "Puck"},
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
  "style": {
   "Ryze": "raspy, gravelly old Southern drill sergeant with a growly pirate edge; proud, theatrical, dead serious about tradition; loud only when excited, otherwise a slow drawl",
-  "Pip": "deep, low adult male voice, slow, sweet and sincere, a bit dim, like a big friendly kid who means every word; never high-pitched",
+  "Pip": "gentle, simple, childlike young man with a soft medium-pitched voice, slightly nasal and airy; slow, dreamy and completely sincere, with odd happy little pauses; sweet and a little confused, a big friendly kid who means every word; never deep, gruff, raspy or squeaky",
   "Fitz": "dry, flat, exhausted deadpan; the only sane man, done with everyone; quick and unimpressed",
   "Zane": "gleeful, cocky trash-talking soldier who thinks he's a genius",
   "Brick": "deep, calm, totally serious, few words",
-  "Jett": "snarky, scoffing, picky smartass who thinks he knows better"},
- "pairs": [["Ryze", "Pip"], ["Fitz", "Zane"], ["Brick", "Jett"]],
+  "Jett": "the cocky swagger guy: low, smooth, laid-back confident man who thinks he's the coolest one here; smug, unbothered, a little lazy with his words, never whiny or high"
+ },
+ "pairs": [
+  [
+   "Ryze",
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
  "lines": [
-  ["r1", "Ryze", "We are gathered here today to say goodbye to Private Fitz. A fine soldier. A mediocre soldier. A soldier."],
-  ["p1", "Pip", "He was my best friend. He did not know that."],
-  ["r2", "Ryze", "How'd it happen, Pip?"],
-  ["p2", "Pip", "He said, Pip, I am going to lie down right here, and if anybody asks, I'm dead. And then he died. Exactly like he said."],
-  ["r3", "Ryze", "Stubborn son of a bitch. Right to the end."],
-  ["f1", "Fitz", "I just wanted one day off."],
-  ["r4", "Ryze", "Did the corpse just talk?"],
-  ["p3", "Pip", "Sir, that is how ghosts work."],
-  ["z1", "Zane", "Yo. Is that guy dead?"],
-  ["j1", "Jett", "He's face down in the dirt. Either he's dead or he's Pip."],
-  ["z2", "Zane", "Did we kill him?"],
-  ["b1", "Brick", "Nobody's fired a shot in eleven years."],
-  ["z3", "Zane", "So that's a maybe. Boys. That's a confirmed kill. We are getting a fuckin' medal."],
-  ["j2", "Jett", "From who?"],
-  ["z4", "Zane", "Shut up, Jett."],
-  ["z5", "Zane", "Afternoon, gentlemen. We're here for the body."],
-  ["r5", "Ryze", "Over my dead body!"],
-  ["b2", "Brick", "Wrong body."],
-  ["z6", "Zane", "Regulations say we need proof of the kill. We'll just take a hand. A small one. The left."],
-  ["f2", "Fitz", "Okay! Okay! I'm alive! Nobody is taking a hand!"],
-  ["p4", "Pip", "It's a miracle!"],
-  ["r6", "Ryze", "It's desertion! Faking your own death is a court martial offense, son!"],
-  ["f3", "Fitz", "There hasn't been a court in fourteen years."],
-  ["r7", "Ryze", "Then I'll build one. With my bare hands. Out of you."],
-  ["z7", "Zane", "So do we still get the medal?"],
-  ["p5", "Pip", "Fitz, since you were dead, can I have your bunk?"],
-  ["f4", "Fitz", "I'm standing right here, Pip."],
-  ["p6", "Pip", "I know. I already asked your ghost. He said yes."]]}
+  [
+   "r1",
+   "Ryze",
+   "We are gathered here today to say goodbye to Private Fitz. A fine soldier. A mediocre soldier. A soldier."
+  ],
+  [
+   "p1",
+   "Pip",
+   "He was my best friend. He did not know that."
+  ],
+  [
+   "r2",
+   "Ryze",
+   "How'd it happen, Pip?"
+  ],
+  [
+   "p2",
+   "Pip",
+   "He said, Pip, I am going to lie down right here, and if anybody asks, I'm dead. And then he died. Exactly like he said."
+  ],
+  [
+   "r3",
+   "Ryze",
+   "Stubborn son of a bitch. Right to the end."
+  ],
+  [
+   "f1",
+   "Fitz",
+   "I just wanted one day off."
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Did the corpse just talk?"
+  ],
+  [
+   "p3",
+   "Pip",
+   "Sir, that is how ghosts work."
+  ],
+  [
+   "z1",
+   "Zane",
+   "Yo. Is that guy dead?"
+  ],
+  [
+   "j1",
+   "Jett",
+   "He's face down in the dirt. Either he's dead or he's Pip."
+  ],
+  [
+   "z2",
+   "Zane",
+   "Did we kill him?"
+  ],
+  [
+   "b1",
+   "Brick",
+   "Nobody's fired a shot in eleven years."
+  ],
+  [
+   "z3",
+   "Zane",
+   "So that's a maybe. Boys. That's a confirmed kill. We are getting a fuckin' medal."
+  ],
+  [
+   "j2",
+   "Jett",
+   "From who?"
+  ],
+  [
+   "z4",
+   "Zane",
+   "Shut up, Jett."
+  ],
+  [
+   "z5",
+   "Zane",
+   "Afternoon, gentlemen. We're here for the body."
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Over my dead body!"
+  ],
+  [
+   "b2",
+   "Brick",
+   "Wrong body."
+  ],
+  [
+   "z6",
+   "Zane",
+   "Regulations say we need proof of the kill. We'll just take a hand. A small one. The left."
+  ],
+  [
+   "f2",
+   "Fitz",
+   "Okay! Okay! I'm alive! Nobody is taking a hand!"
+  ],
+  [
+   "p4",
+   "Pip",
+   "It's a miracle!"
+  ],
+  [
+   "r6",
+   "Ryze",
+   "It's desertion! Faking your own death is a court martial offense, son!"
+  ],
+  [
+   "f3",
+   "Fitz",
+   "There hasn't been a court in fourteen years."
+  ],
+  [
+   "r7",
+   "Ryze",
+   "Then I'll build one. With my bare hands. Out of you."
+  ],
+  [
+   "z7",
+   "Zane",
+   "So do we still get the medal?"
+  ],
+  [
+   "p5",
+   "Pip",
+   "Fitz, since you were dead, can I have your bunk?"
+  ],
+  [
+   "f4",
+   "Fitz",
+   "I'm standing right here, Pip."
+  ],
+  [
+   "p6",
+   "Pip",
+   "I know. I already asked your ghost. He said yes."
+  ]
+ ],
+ "takes": 3,
+ "chunk": 4
+}

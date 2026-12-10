@@ -1,5 +1,6 @@
 // HOSTILE TERMS — Episode 11 "Returns Policy" (Pip and Jett get traded back)
 const PI = Math.PI;
+const {tall} = require('../shots');
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const clamp = k => Math.max(0, Math.min(1, k));
 const path = (from, to, t0, dur) => lt => { const v = lerp(from, to, clamp((lt - t0) / dur)); v[1] = null; return v; };
@@ -87,3 +88,6 @@ module.exports = {
     {shot: 'title', dur: 3.2},
   ],
 };
+
+// phone cut: the close-ups kept where they are, re-lensed for the tall frame; wides and huddles use the wide framing
+module.exports.vcams = Object.fromEntries(Object.keys(module.exports.cams).filter(k => k.endsWith('_cu') || k === 'pip_home').map(k => ['v_' + k, tall(module.exports.cams[k])]));

@@ -1,5 +1,6 @@
 // HOSTILE TERMS — Episode 5 "Group Therapy"
 const PI = Math.PI;
+const {single, two, tall} = require('../shots');
 const C = [-11, 0, 3];
 // standing in a circle: angle 0 = south side; everyone faces the middle
 const ring = (names, r = 1.9, start = 0) => Object.fromEntries(names.map((n, i) => {
@@ -54,6 +55,20 @@ module.exports = {
     up_shot: {pos: [0.4, 1.0, 8.6], look: [0, 6.8, 0], fov: 50},
     end_wide: {pos: [0, 4, 30], pos2: [0, 6, 36], look: [0, 3.5, 2], fov: 40},
   },
+  // phone cut: the ring close-ups re-lensed for the tall frame, plus hand-set singles on the rock and below it
+  vcams: (() => {
+    const c = module.exports.cams, v = {}, N = p => [p[0], null, p[2] - 10];
+    for (const k of ['fitz3', 'ryze3', 'pip3', 'fitz6', 'zane6', 'jett6', 'brick6', 'ryze6']) v['v_' + k] = tall(c[k]);
+    const P = below.Pip.pos, F = below.Fitz.pos, B = below.Brick.pos, J = below.Jett.pos, R = top.Ryze.pos, Z = top.Zane.pos;
+    const near = {dist: 1.7, ang: 38};
+    Object.assign(v, {
+      v_bolt_near: single(boltNear.Zane.pos, three.Fitz.pos, 1),
+      v_ryze_top: single(R, Z, 1, {fov: 42}),
+      v_pip_b: single(P, F, 1, near), v_fitz_up: single(F, N(F), -1, {...near, drop: 0.3}), v_brick_b: single(B, J, -1, near), v_jett_b: single(J, B, 1, near),
+      v_pip_up: single(P, N(P), 1, {...near, drop: 0.3}),
+    });
+    return v;
+  }),
   beats: [
     {shot: 'est', stage: 'three', dur: 3.0},
     {shot: 'three_wide', stage: 'three', line: 'f1', pre: 0.3},
@@ -79,14 +94,16 @@ module.exports = {
     {shot: 'ryze6', stage: 'six', line: 'r5', pre: 0.4, acts: {Ryze: {look: [[0, 'Jett'], [1.0, 'Zane']]}}},
     {shot: 'six_wide', stage: 'six', dur: 1.8, acts: {Ryze: {look: [[0, 'Zane'], [0.9, [0, 3, 0]]]}, Zane: {look: [[0, 'Ryze'], [0.9, [0, 3, 0]]]}}},
     {shot: 'rock_top', stage: 'rock', line: 'z4', pre: 0.8},
-    {shot: 'rock_top', stage: 'rock', line: 'r6', acts: {Ryze: {arm: lt => lt > 0.4 ? 1 : 0}}},
-    {shot: 'below', stage: 'rock', line: 'p2', pre: 0.5, acts: {Pip: {look: 'Fitz'}}},
-    {shot: 'below', stage: 'rock', line: 'f7', acts: {Fitz: {look: UP, shake: lt => lt > 0.6 ? 0.5 : 0}}},
-    {shot: 'below', stage: 'rock', line: 'b2', pre: 0.4, acts: {Brick: {look: 'Jett'}}},
-    {shot: 'below', stage: 'rock', line: 'j3', acts: {Jett: {look: 'Brick'}}},
-    {shot: 'below', stage: 'rock', line: 'p3', pre: 0.4, post: 1.4, acts: {Pip: {look: [[0, 'Jett'], [2.4, UP]]}}},
+    {shot: 'rock_top', stage: 'rock', v: 'v_ryze_top', line: 'r6', acts: {Ryze: {arm: lt => lt > 0.4 ? 1 : 0}}},
+    {shot: 'below', stage: 'rock', v: 'v_pip_b', line: 'p2', pre: 0.5, acts: {Pip: {look: 'Fitz'}}},
+    {shot: 'below', stage: 'rock', v: 'v_fitz_up', line: 'f7', acts: {Fitz: {look: UP, shake: lt => lt > 0.6 ? 0.5 : 0}}},
+    {shot: 'below', stage: 'rock', v: 'v_brick_b', line: 'b2', pre: 0.4, acts: {Brick: {look: 'Jett'}}},
+    {shot: 'below', stage: 'rock', v: 'v_jett_b', line: 'j3', acts: {Jett: {look: 'Brick'}}},
+    {shot: 'below', stage: 'rock', v: 'v_pip_up', line: 'p3', pre: 0.4, post: 1.4, acts: {Pip: {look: [[0, 'Jett'], [2.4, UP]]}}},
     {shot: 'end_wide', stage: 'rock', dur: 2.6},
     {shot: 'black', dur: 0.6},
     {shot: 'title', dur: 3.2},
   ],
 };
+
+module.exports.vcams = module.exports.vcams();

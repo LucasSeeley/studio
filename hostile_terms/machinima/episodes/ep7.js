@@ -1,5 +1,6 @@
 // HOSTILE TERMS — Episode 7 "Salvage Rights"
 const PI = Math.PI;
+const {tall} = require('../shots');
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const clamp = k => Math.max(0, Math.min(1, k));
 const path = (from, to, at, dur) => lt => { const v = lerp(from, to, clamp((lt - at) / dur)); v[1] = null; return v; };
@@ -64,7 +65,7 @@ module.exports = {
     {shot: 'pip_cu', stage: 'talk', line: 'p1', pre: 0.4, acts: {Pip: {look: 'Ryze'}}},
     {shot: 'ryze_cu', stage: 'talk', line: 'r3', pre: 0.5, post: 0.6, acts: {Ryze: {look: 'Pip'}}},
     {shot: 'bolt_walk', stage: 'boltin', dur: 3.6},
-    {shot: 'wide', stage: 'standoff', line: 'z1', pre: 0.2, acts: {Zane: {look: 'Ryze', arm: lt => lt > 1.2 ? 0.7 : 0}}},
+    {shot: 'wide', stage: 'standoff', v: 'v_zane_cu', line: 'z1', pre: 0.2, acts: {Zane: {look: 'Ryze', arm: lt => lt > 1.2 ? 0.7 : 0}}},
     {shot: 'fitz_cu', stage: 'standoff', line: 'f2', acts: {Fitz: {look: 'Zane'}}},
     {shot: 'jett_cu', stage: 'standoff', line: 'j1', acts: {Jett: {look: 'Fitz'}}},
     {shot: 'ryze_cu', stage: 'standoff', line: 'r4', pre: 0.3, acts: {Ryze: {look: 'Zane', arm: lt => lt > 2.0 ? 0.6 : 0}}},
@@ -91,3 +92,6 @@ module.exports = {
     {shot: 'title', dur: 3.2},
   ],
 };
+
+// phone cut: the close-ups kept where they are, re-lensed for the tall frame; wides use the wide framing
+module.exports.vcams = Object.fromEntries(['ryze_cu', 'pip_cu', 'fitz_cu', 'zane_cu', 'jett_cu', 'brick_cu'].map(k => ['v_' + k, tall(module.exports.cams[k])]));

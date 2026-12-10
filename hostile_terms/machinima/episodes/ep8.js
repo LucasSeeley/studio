@@ -1,5 +1,6 @@
 // HOSTILE TERMS — Episode 8 "Trade Deadline"
 const PI = Math.PI;
+const {tall} = require('../shots');
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const clamp = k => Math.max(0, Math.min(1, k));
 const path = (from, to, at, dur) => lt => { const v = lerp(from, to, clamp((lt - at) / dur)); v[1] = null; return v; };
@@ -88,3 +89,6 @@ module.exports = {
     {shot: 'title', dur: 3.2},
   ],
 };
+
+// phone cut: the close-ups kept where they are, re-lensed for the tall frame; wides use the wide framing
+module.exports.vcams = Object.fromEntries(['ryze_cu', 'pip_cu', 'fitz_cu', 'zane_cu', 'jett_cu', 'brick_cu', 'jett_knack', 'pip_bolt'].map(k => ['v_' + k, tall(module.exports.cams[k])]));
