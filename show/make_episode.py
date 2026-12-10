@@ -94,7 +94,7 @@ def gemini(path, body, key, tries=8):
         try:
             return json.load(urllib.request.urlopen(req, timeout=300))
         except urllib.error.HTTPError as e:
-            msg = f"{e.code} {e.read().decode()[:400]}"
+            msg = f"{e.code} {e.read().decode()[:1500]}"
             m = re.search(r"retry in (\d+)(?:\.\d+)?s\b", msg)
             if e.code == 429 and m:  # per-minute limit: wait; a daily limit has no short retry
                 time.sleep(int(m.group(1)) + 2)

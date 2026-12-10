@@ -41,7 +41,7 @@ for pair, take in [(p, k) for p in cfg["pairs"] for k in range(1, TAKES + 1)]:
             me.TTS_MODELS = [model]
             pcm = me.voice(turns, key, hosts=hosts)
     except Exception as e:
-        print(name, take, model, "failed:", str(e)[:200], file=sys.stderr)
+        print(name, take, model, "failed:", str(e)[:900].replace("\n", " "), file=sys.stderr)
         failed.append(f"{name}#{take}")
         continue
     if TAKES > 1:  # just keep each take's recording; it gets cut after the best take is chosen
