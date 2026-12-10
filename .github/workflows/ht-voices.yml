@@ -1,0 +1,22 @@
+# Voices the Hostile Terms test bit (runs once when this branch is pushed) and puts the audio on the ht-voices-out branch.
+name: ht-voices
+on:
+  push:
+    branches: [ht-voices]
+permissions:
+  contents: write
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 hostile_terms/voice_lines.py
+      - if: always()
+        run: |
+          cd hostile_terms/out && ls -la
+          git init -q -b ht-voices-out && git add . && git -c user.name=studio-bot -c user.email=studio-bot@users.noreply.github.com commit -qm voices
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ht-voices-out
