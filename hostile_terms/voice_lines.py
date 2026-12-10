@@ -1,13 +1,14 @@
-"""Voices every line in lines.json with Gemini TTS: one request per pair of characters (3 total), then cuts each
+"""Voices every line in an episode file (hostile_terms/<EP>.json, EP from hostile_terms/current.txt) with Gemini TTS: one request per pair of characters (3 total), then cuts each
 request's audio into its lines at the longest pauses. Writes hostile_terms/out/<id>.wav (+ raw pair files)."""
 import json, os, sys, wave
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "show"))
 import make_episode as me
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+EP = open(os.path.join(HERE, "current.txt")).read().strip()
 OUT = me.OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
-cfg = json.load(open(os.path.join(HERE, "lines.json")))
+cfg = json.load(open(os.path.join(HERE, EP + ".json")))
 key = os.environ["GEMINI_API_KEY"]
 
 for pair in cfg["pairs"]:

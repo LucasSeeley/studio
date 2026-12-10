@@ -1,4 +1,4 @@
-# Voices the Hostile Terms test bit (runs once when this branch is pushed) and puts the audio on the ht-voices-out branch.
+# Voices one Hostile Terms episode (the one named in hostile_terms/current.txt) each time this branch is pushed; audio goes to branch ht-voices-out-<episode>.
 name: ht-voices
 on:
   push:
@@ -19,4 +19,4 @@ jobs:
         run: |
           cd hostile_terms/out && ls -la
           git init -q -b ht-voices-out && git add . && git -c user.name=studio-bot -c user.email=studio-bot@users.noreply.github.com commit -qm voices
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ht-voices-out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:ht-voices-out-$(cat ../current.txt)
