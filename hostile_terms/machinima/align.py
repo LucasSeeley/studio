@@ -9,7 +9,7 @@ def norm(t):  # spell slang the way the pronunciation dictionary knows it
     t = t.lower().replace('-', ' ').replace("'em", "them").replace("one'd", "one would")
     t = re.sub(r"in'(\W|$)", r"ing\1", t)
     t = re.sub(r"\s+", " ", re.sub(r"[^a-z' ]", " ", t)).strip()
-    names = {"ryze": "rise", "jett": "jet", "fitz": "fits", "deadline's": "deadlines"}  # words the dictionary lacks, spelled by sound
+    names = {"ryze": "rise", "jett": "jet", "fitz": "fits", "deadline's": "deadlines", "pip's": "pips"}  # words the dictionary lacks, spelled by sound
     return " ".join(names.get(w, w) for w in t.split())
 out = {}
 import os; os.makedirs(f'{VD}/lines', exist_ok=True)
