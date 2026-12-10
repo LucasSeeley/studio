@@ -1,0 +1,151 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Puck"
+ },
+ "style": {
+  "Ryze": "raspy, gravelly old Southern drill sergeant with a growly pirate edge; proud, theatrical, dead serious about tradition; loud only when excited, otherwise a slow drawl",
+  "Pip": "deep, low adult male voice, slow, sweet and sincere, a bit dim, like a big friendly kid who means every word; never high-pitched",
+  "Fitz": "dry, flat, exhausted deadpan; the only sane man, done with everyone; quick and unimpressed",
+  "Zane": "gleeful, cocky trash-talking soldier who thinks he's a genius; out of breath and stubborn when he's on the rock",
+  "Brick": "deep, calm, totally serious, few words",
+  "Jett": "snarky, scoffing, picky smartass who thinks he knows better"
+ },
+ "pairs": [
+  [
+   "Ryze",
+   "Pip"
+  ]
+ ],
+ "lines": [
+  [
+   "f1",
+   "Fitz",
+   "Okay. The book says we sit in a circle and share our feelings."
+  ],
+  [
+   "r1",
+   "Ryze",
+   "Where in the hell did you get a book?"
+  ],
+  [
+   "f2",
+   "Fitz",
+   "It was in the crate. Under the letter that says we're dead."
+  ],
+  [
+   "r2",
+   "Ryze",
+   "My feelings are classified."
+  ],
+  [
+   "f3",
+   "Fitz",
+   "Pip. You start."
+  ],
+  [
+   "p1",
+   "Pip",
+   "Okay. Sometimes at night I look up at the stars and I think, one of those is my mom. And then I remember that she lives in Ohio."
+  ],
+  [
+   "z1",
+   "Zane",
+   "What are you nerds doing?"
+  ],
+  [
+   "f4",
+   "Fitz",
+   "Group therapy. You want in?"
+  ],
+  [
+   "z2",
+   "Zane",
+   "Hell no. Is there snacks?"
+  ],
+  [
+   "f5",
+   "Fitz",
+   "Zane. Tell us one thing you've never told anyone."
+  ],
+  [
+   "z3",
+   "Zane",
+   "Honestly? I don't remember what we're fighting about."
+  ],
+  [
+   "j1",
+   "Jett",
+   "Me neither."
+  ],
+  [
+   "b1",
+   "Brick",
+   "It was the rock."
+  ],
+  [
+   "r3",
+   "Ryze",
+   "Damn right it was the rock."
+  ],
+  [
+   "f6",
+   "Fitz",
+   "What about the rock?"
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Who owns it, son."
+  ],
+  [
+   "j2",
+   "Jett",
+   "So who owns it?"
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Whoever's standing on top of it."
+  ],
+  [
+   "z4",
+   "Zane",
+   "I was here first."
+  ],
+  [
+   "r6",
+   "Ryze",
+   "Like hell you were."
+  ],
+  [
+   "p2",
+   "Pip",
+   "Fitz, I think the therapy is working."
+  ],
+  [
+   "f7",
+   "Fitz",
+   "Fourteen years, Pip. Fourteen years."
+  ],
+  [
+   "b2",
+   "Brick",
+   "How long you think they stay up there?"
+  ],
+  [
+   "j3",
+   "Jett",
+   "Five bucks says the old man dies first."
+  ],
+  [
+   "p3",
+   "Pip",
+   "I will take that bet! Wait. Which old man?"
+  ]
+ ]
+}
