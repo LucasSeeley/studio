@@ -10,43 +10,39 @@ OUT = me.OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 cfg = json.load(open(os.path.join(HERE, EP + ".json")))
 key = os.environ["GEMINI_API_KEY"]
-# Models that only take the older generateContent multi-speaker call (they reject speech_metadata).
-FALLBACK = ["gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"]
+# Lucas's voice picks (Dec 10): each pair always uses the same model, so every character sounds the same in every episode.
+# "old" = the generateContent multi-speaker call; "new" = the interactions call with per-line style. Never swap in another model:
+# if the locked one is out of quota, that pair fails and gets retried later.
+LOCK = {"Ryze_Pip": ("old", "gemini-3.1-flash-tts-preview"), "Fitz_Zane": ("new", "gemini-3.8-flash-tts"), "Brick_Jett": ("new", "gemini-3.8-flash-tts")}
 
 
-def voice_old(turns, hosts):
+def voice_old(turns, hosts, model):
     direction = "; ".join(f"{s}: {cfg['style'][s]}" for s in hosts)
     text = (f"Read this scene as a deadpan comedy with a clear pause between lines. Voices - {direction}\n\n"
             + "\n".join(f"{t['speaker']}: {t['text']}" for t in turns))
     body = {"contents": [{"parts": [{"text": text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
                 {"speaker": s, "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}} for s, v in hosts.items()]}}}}
-    last = None
-    for model in FALLBACK:
-        try:
-            resp = me.gemini(f"models/{model}:generateContent", body, key)
-            return base64.b64decode(resp["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
-        except Exception as e:
-            print(model, "failed:", str(e)[:200], file=sys.stderr)
-            last = e
-    raise last
+    resp = me.gemini(f"models/{model}:generateContent", body, key)
+    return base64.b64decode(resp["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
 
 failed = []
 
 for pair in cfg["pairs"]:
     lines = [l for l in cfg["lines"] if l[1] in pair]
     turns = [{"speaker": s, "text": t, "style": cfg["style"][s]} for _, s, t in lines]
-    hosts = {s: cfg["voices"][s] for s in pair}
+    hosts, name = {s: cfg["voices"][s] for s in pair}, "_".join(pair)
+    kind, model = LOCK[name]
     try:
-        pcm = me.voice(turns, key, hosts=hosts)
+        if kind == "old":
+            pcm = voice_old(turns, hosts, model)
+        else:
+            me.TTS_MODELS = [model]
+            pcm = me.voice(turns, key, hosts=hosts)
     except Exception as e:
-        print("_".join(pair), "main model failed:", str(e)[:200], file=sys.stderr)
-        try:
-            pcm = voice_old(turns, hosts)
-        except Exception:
-            failed.append("_".join(pair))
-            continue
-    name = "_".join(pair)
+        print(name, model, "failed:", str(e)[:200], file=sys.stderr)
+        failed.append(name)
+        continue
     with wave.open(os.path.join(OUT, f"raw_{name}.wav"), "wb") as w:
         w.setnchannels(1), w.setsampwidth(2), w.setframerate(me.RATE), w.writeframes(pcm)
     dur = len(pcm) / 2 / me.RATE
