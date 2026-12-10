@@ -1,6 +1,7 @@
 """Usage: python3 align.py ep2 voices_ep2. Cut each raw pair recording into its lines using word-level forced alignment (pocketsphinx).
 Writes voices/lines/<id>.wav and voices/lines.json {id: duration}."""
 import json, re, subprocess, sys, wave
+import numpy as np
 from pocketsphinx import Decoder
 EP = sys.argv[1]; VD = sys.argv[2]
 cfg = json.load(open(f'/home/claude/studio/hostile_terms/{EP}.json'))
@@ -24,10 +25,19 @@ for pair in cfg['pairs']:
     i, bounds = 0, []
     for ws in words: bounds.append((segs[i][1], segs[i + len(ws) - 1][2])); i += len(ws)
     raw = wave.open(f'{VD}/raw_{name}.wav'); rate = raw.getframerate(); pcm = raw.readframes(raw.getnframes())
-    for k, ((lid, spk, txt), (a, b)) in enumerate(zip(lines, bounds)):
-        a = max(0, a - 0.08); b = b + 0.15  # small breath room
-        if k + 1 < len(bounds): b = min(b, bounds[k + 1][0] - 0.02)
+    x = np.frombuffer(pcm, np.int16).astype(np.float32); dur = len(x) / rate
+    def quietest(a, b):  # cut at the quietest 20 ms between two lines so no word gets clipped
+        a, b = max(0, a), min(dur, b); hop = int(rate * 0.01)
+        if b - a < 0.03: return (a + b) / 2
+        e = [np.sqrt(np.mean(x[i:i + 2 * hop] ** 2)) for i in range(int(a * rate), int(b * rate) - 2 * hop, hop)]
+        return a + (int(np.argmin(e)) + 1) * 0.01
+    cuts = [max(0, bounds[0][0] - 0.25)] + [quietest(bounds[k][1] - 0.12, bounds[k + 1][0] + 0.12) for k in range(len(bounds) - 1)] + [min(dur, bounds[-1][1] + 0.5)]
+    for k, (lid, spk, txt) in enumerate(lines):
+        seg = x[int(cuts[k] * rate):int(cuts[k + 1] * rate)].copy()
+        loud = np.where(np.abs(seg) > 600)[0]  # trim dead air but keep a little breath either side
+        if len(loud): seg = seg[max(0, loud[0] - int(0.08 * rate)):min(len(seg), loud[-1] + int(0.15 * rate))]
+        f = min(len(seg) // 2, int(0.012 * rate)); seg[:f] *= np.linspace(0, 1, f); seg[len(seg) - f:] *= np.linspace(1, 0, f)  # no clicks
         with wave.open(f'{VD}/lines/{lid}.wav', 'wb') as w:
-            w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(pcm[int(a * rate) * 2:int(b * rate) * 2])
-        out[lid] = round(b - a, 3); print(lid, spk, round(a, 2), round(b, 2), txt[:50])
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(seg.astype(np.int16).tobytes())
+        out[lid] = round(len(seg) / rate, 3); print(lid, spk, round(cuts[k], 2), round(cuts[k + 1], 2), txt[:50])
 json.dump(out, open(f'{VD}/lines.json', 'w'), indent=1)

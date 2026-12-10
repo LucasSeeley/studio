@@ -8,6 +8,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 
 const W = 1280, H = 720;
+const HELMET = new URLSearchParams(location.search).get('helmet') || 'stock';
 const r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
 r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
 r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.55;
@@ -137,30 +138,59 @@ for (let i = 0; i < 7; i++) box(0.5 + rnd(), 0.2 + rnd() * 0.4, 0.4 + rnd() * 0.
 const props = {};
 { const c = new THREE.Group(); const olive = new THREE.MeshStandardMaterial({color: 0x4f5634, roughness: 0.7, metalness: 0.2, map: noiseTex([200, 200, 190], 30, 64, 1)});
   box(1.6, 1.0, 1.0, olive, 0, 0.5, 0, c); for (const x of [-0.82, 0.82]) box(0.06, 1.04, 1.04, metal, x, 0.5, 0, c);
-  box(1.64, 0.08, 1.04, metal, 0, 0.98, 0, c); box(0.5, 0.2, 0.02, new THREE.MeshStandardMaterial({color: 0xdddddd}), 0, 0.62, 0.51, c);
+  c.userData.lid = box(1.64, 0.08, 1.04, metal, 0, 0.98, 0, c); box(0.5, 0.2, 0.02, new THREE.MeshStandardMaterial({color: 0xdddddd}), 0, 0.62, 0.51, c);
   c.visible = false; scene.add(c); props.crate = c; }
+
+{ const k = new THREE.Group(); // sand "cake" with a stick candle
+  const sand = new THREE.MeshStandardMaterial({color: 0xc8a676, roughness: 1, map: noiseTex([200, 170, 120], 40, 64, 1)});
+  const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.22, 20), sand); c1.position.y = 0.11; k.add(c1);
+  const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.16, 20), sand); c2.position.y = 0.3; k.add(c2);
+  const st = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 6), new THREE.MeshStandardMaterial({color: 0x5a4028})); st.position.y = 0.49; k.add(st);
+  k.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); k.visible = false; scene.add(k); props.cake = k; }
 
 // ---------- soldiers ----------
 const gltf = await new GLTFLoader().loadAsync('Soldier.glb');
 const clips = Object.fromEntries(gltf.animations.map(a => [a.name, a]));
 const CAST = {
-  // Knack: olive/khaki armor, amber visors. Bolt: hazard yellow / gunmetal / white, ice visors.
-  Ryze: {tint: 0x7a4626, visor: 0xffa020}, Pip: {tint: 0xa8975a, visor: 0xffb030}, Fitz: {tint: 0x707d3c, visor: 0xff8a10},
-  Zane: {tint: 0xc9a21e, visor: 0x9fe8ff}, Brick: {tint: 0x5c5d63, visor: 0x9fe8ff}, Jett: {tint: 0xd2cec2, visor: 0x9fe8ff},
+  // Knack: olive/khaki armor, gold visors. Bolt: hazard yellow / gunmetal / white, steel-blue visors.
+  Ryze: {tint: 0x7a4626, accent: 0xd8c9a0, visor: 0xc48a22}, Pip: {tint: 0xb3a26a, accent: 0x5d6b2a, visor: 0xc48a22}, Fitz: {tint: 0x5f6448, accent: 0x2b2b2b, visor: 0xc48a22},
+  Zane: {tint: 0xd3a51c, accent: 0x1b1b1b, visor: 0x6f9fc4}, Brick: {tint: 0x55575e, accent: 0xd3a51c, visor: 0x6f9fc4}, Jett: {tint: 0xd8d4c8, accent: 0x9a2b1e, visor: 0x6f9fc4},
 };
 const actors = {};
+const tl = new THREE.TextureLoader();
+const armorDetail = await tl.loadAsync('armor_detail.jpg'); armorDetail.flipY = false; armorDetail.colorSpace = THREE.SRGBColorSpace;
+const armorMask = await tl.loadAsync('armor_mask.png'); armorMask.flipY = false;
+// clean paint job: armor plates take the character's color, stripes take their accent, the undersuit goes neutral dark
+function armorPaint(m, c) {
+  m.map = armorDetail; m.color.set(0xffffff); m.roughness = 0.72; m.metalness = 0.12; m.envMapIntensity = 0.6;
+  const tint = new THREE.Color(c.tint), accent = new THREE.Color(c.accent);
+  m.onBeforeCompile = sh => {
+    sh.uniforms.maskMap = {value: armorMask}; sh.uniforms.tint = {value: tint}; sh.uniforms.accent = {value: accent};
+    sh.vertexShader = 'attribute float aHead; varying float vHead;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHead = aHead;');
+    sh.fragmentShader = 'uniform sampler2D maskMap; uniform vec3 tint; uniform vec3 accent; varying float vHead;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+      vec4 texelColor = texture2D(map, vMapUv); vec4 msk = texture2D(maskMap, vMapUv);
+      float l = dot(texelColor.rgb, vec3(0.299, 0.587, 0.114));
+      vec3 under = vec3(l) * 0.75;
+      vec3 plate = tint * (0.9 + 0.35 * (l - 0.6));
+      vec3 col = mix(under, plate, smoothstep(0.3, 0.7, msk.r));
+      col = mix(col, accent, smoothstep(0.3, 0.7, msk.g));
+      col = mix(col, tint * 0.62, smoothstep(0.55, 0.9, vHead) * (1.0 - smoothstep(0.3, 0.7, msk.r))); // helmet gaps read as solid helmet
+      diffuseColor.rgb *= col;`);
+  };
+  m.customProgramCacheKey = () => 'armor3';
+}
 for (const [name, c] of Object.entries(CAST)) {
   const root = new THREE.Group(); const body = SkeletonUtils.clone(gltf.scene); root.add(body); scene.add(root);
   body.traverse(o => {
     if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
     o.material = o.material.clone();
-    if (/visor/i.test(o.material.name)) { o.material.color.set(0x222222); o.material.emissive = new THREE.Color(c.visor); o.material.emissiveIntensity = 0.55; o.material.roughness = 0.15; o.material.metalness = 0.9; }
-    else {
-      o.material.color.set(c.tint); o.material.roughness = 0.5; o.material.metalness = 0.4; o.material.envMapIntensity = 0.8;
-      // repaint the armor: keep the texture's light/dark detail, drop its brown camo hue, then apply the faction color
-      o.material.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>',
-        'vec4 texelColor = texture2D( map, vMapUv ); float lum = dot(texelColor.rgb, vec3(0.299,0.587,0.114)); diffuseColor.rgb *= mix(vec3(lum), texelColor.rgb, 0.15) * 2.2;'); };
-      o.material.customProgramCacheKey = () => 'armor';
+    if (/visor/i.test(o.material.name)) { // reflective tinted glass, Halo-style
+      o.material.map = null; o.material.color.set(c.visor); o.material.metalness = 0.5; o.material.roughness = 0.28; o.material.envMapIntensity = 0.8;
+      o.material.emissive = new THREE.Color(c.visor).multiplyScalar(0.45); // always reads as a coloured visor, never a black hole
+    } else {
+      const g = o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, hi = o.skeleton.bones.findIndex(b => /Head$/.test(b.name));
+      if (!g.attributes.aHead) { const a = new Float32Array(si.count); for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === hi) a[i] += sw.getComponent(i, k); g.setAttribute('aHead', new THREE.BufferAttribute(a, 1)); }
+      armorPaint(o.material, c);
     }
   });
   const mixer = new THREE.AnimationMixer(body); const idle = mixer.clipAction(clips.Idle); idle.play(); const walk = mixer.clipAction(clips.Walk); walk.play();
@@ -168,10 +198,84 @@ for (const [name, c] of Object.entries(CAST)) {
   actors[name] = {name, root, body, mixer, idle, walk, bones, phase: Object.keys(actors).length * 1.37, yaw: 0, look: new THREE.Vector3(), headYaw: 0, headPitch: 0};
 }
 actors.Ryze.mixer.setTime(0); actors.Ryze.body.updateMatrixWorld(true);
+// ---------- per-character gear so each soldier has his own silhouette (bone space is ~cm; x = his left, y = up, z = forward) ----------
+function gear(name, bone, geo, color, pos, rot = [0, 0, 0]) {
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color, roughness: 0.45, metalness: 0.4, envMapIntensity: 0.9}));
+  m.position.set(...pos); m.rotation.set(...rot); m.castShadow = true; (bone === 'Head' ? (actors[name].headGear ||= []) : null)?.push(m) ?? actors[name].bones[bone].add(m); return m;
+}
+const rbox = (w, h, d) => { const g = new THREE.BoxGeometry(w, h, d, 2, 2, 2), p = g.attributes.position; // softened box
+  for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)); const k = 0.86 + 0.14 * (1 - Math.max(Math.abs(v.x) / (w / 2), Math.abs(v.y) / (h / 2), Math.abs(v.z) / (d / 2)) ** 4); p.setXYZ(i, v.x * (Math.abs(v.x) > w * 0.4 ? k : 1), v.y, v.z * (Math.abs(v.z) > d * 0.4 ? k : 1)); }
+  g.computeVertexNormals(); return g; };
+const ant = (len, r = 0.5) => new THREE.CylinderGeometry(r * 0.6, r, len, 6);
+const C2 = CAST;
+// Ryze: sergeant - whip antenna
+// Pip: the big guy - oversized pack
+// Fitz: by-the-book - hip pouch
+// Zane: show-off - helmet crest
+// Brick: heavy - wider build (BULK below)
+// Jett: sniper - helmet rangefinder and tall antenna
+// trench-war helmets and gas masks, one style per faction (deliberately nothing like sleek sci-fi visors):
+// Knack wear wide-brim dish helmets over twin-lens respirators; Bolt wear flared coal-scuttle helmets with a single slit visor.
+function helmet(name) {
+  if (HELMET === 'angular') return angularHelmet(name);
+  const c = CAST[name], g = new THREE.Group(), knack = ['Ryze', 'Pip', 'Fitz'].includes(name);
+  const shell = new THREE.MeshStandardMaterial({color: c.tint, roughness: 0.72, metalness: 0.15, side: THREE.DoubleSide});
+  const cloth = new THREE.MeshStandardMaterial({color: 0x2a2824, roughness: 0.95});
+  const rubber = new THREE.MeshStandardMaterial({color: 0x1a1a1a, roughness: 0.8, metalness: 0.1});
+  const steel = new THREE.MeshStandardMaterial({color: 0x6a6a66, roughness: 0.45, metalness: 0.7});
+  const lens = new THREE.MeshStandardMaterial({color: 0x111111, roughness: 0.15, metalness: 0.6, emissive: new THREE.Color(c.visor), emissiveIntensity: 0.9});
+  const add = (geo, mat, p, r = [0, 0, 0], sc) => { const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.rotation.set(...r); if (sc) m.scale.set(...sc); g.add(m); return m; };
+  const V = (x, y) => new THREE.Vector2(x, y);
+  add(new THREE.SphereGeometry(9.6, 24, 18), cloth, [0, 7, 0], [0, 0, 0], [1, 1.05, 1.05]);           // hood
+  add(new THREE.SphereGeometry(10.8, 24, 16, Math.PI / 2 - 1.2, 2.4, 0.9, 1.5), rubber, [0, 6, 0.6], [0, 0, 0], [1, 1.05, 1.08]); // mask face
+  if (knack) {
+    add(new THREE.LatheGeometry([V(0, 20.5), V(6, 20), V(10.8, 17.5), V(12.6, 13.2), V(18, 10.8), V(19.2, 10), V(18.8, 9.5)], 32), shell, [0, 0.5, -1.5], [-0.12, 0, 0], [1, 1, 1.12]);
+    for (const sx of [-1, 1]) {
+      add(new THREE.CylinderGeometry(3.3, 3.3, 2.2, 20), lens, [sx * 4.4, 8.2, 12.2], [Math.PI / 2, 0, 0]);
+      add(new THREE.TorusGeometry(3.4, 0.7, 8, 20), steel, [sx * 4.4, 8.2, 13.2]);
+    }
+    add(new THREE.CylinderGeometry(3.2, 3.8, 5, 16), rubber, [0, 2.2, 11.4], [Math.PI / 2 - 0.45, 0, 0]);   // snout
+    add(new THREE.CylinderGeometry(4.2, 4.2, 4.2, 18), steel, [0, -0.4, 14.6], [Math.PI / 2 - 0.45, 0, 0]); // filter can
+    add(new THREE.CylinderGeometry(3.4, 3.4, 0.6, 18), new THREE.MeshStandardMaterial({color: c.accent, roughness: 0.6}), [0, -1.3, 16.5], [Math.PI / 2 - 0.45, 0, 0]);
+  } else {
+    add(new THREE.LatheGeometry([V(0, 21), V(6, 20.5), V(11, 17.6), V(12.6, 12)], 32), shell, [0, 0, -0.5], [0, 0, 0], [1, 1, 1.08]); // dome
+    add(new THREE.LatheGeometry([V(12.6, 12.2), V(13.1, 7), V(15.2, 3), V(16, 2)], 32, 0.95, Math.PI * 2 - 1.9), shell, [0, 0, -0.5], [0, 0, 0], [1, 1, 1.08]); // flared skirt, open at the face
+    add(new THREE.BoxGeometry(14, 2.6, 2.4), lens, [0, 8.4, 11.2]);                    // slit visor
+    add(new THREE.BoxGeometry(17, 1.6, 3.4), shell, [0, 11.4, 11.0]);                    // brow ridge
+    for (const sx of [-1, 1]) add(new THREE.CylinderGeometry(2.6, 2.6, 5, 14), steel, [sx * 8.2, 1.5, 7.8], [Math.PI / 2 - 0.3, 0, sx * 0.5]); // cheek filters
+    add(new THREE.BoxGeometry(6, 4, 3), rubber, [0, 1.2, 11]);                           // grille
+  }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  g.scale.setScalar(96); g.position.set(0, -1, 0); // undoes the head bone's 0.01 shrink
+  actors[name].helmet = g; actors[name].bones.Head.add(g);
+}
+function angularHelmet(name) {
+  const c = CAST[name], g = new THREE.Group();
+  const shell = new THREE.MeshStandardMaterial({color: c.tint, roughness: 0.5, metalness: 0.35, flatShading: true});
+  const dark = new THREE.MeshStandardMaterial({color: 0x1c1c1e, roughness: 0.6, metalness: 0.3, flatShading: true});
+  const lens = new THREE.MeshStandardMaterial({color: 0x101010, roughness: 0.2, metalness: 0.5, emissive: new THREE.Color(c.visor), emissiveIntensity: 1.2});
+  const add = (geo, mat, p, r = [0, 0, 0], sc) => { const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.rotation.set(...r); if (sc) m.scale.set(...sc); g.add(m); return m; };
+  const sh = new THREE.IcosahedronGeometry(12, 1); add(sh, shell, [0, 9.5, -1], [0, 0, 0], [0.92, 1.0, 1.18]);
+  add(new THREE.BoxGeometry(17, 9, 10), dark, [0, 3.5, 5.5], [0.25, 0, 0]);                 // jaw block
+  for (const sx of [-1, 1]) {
+    add(new THREE.BoxGeometry(9.5, 2.2, 2), lens, [sx * 4.4, 9.2, 12.4], [0, sx * 0.35, sx * -0.28]); // chevron visor halves
+    add(new THREE.BoxGeometry(3, 11, 9), shell, [sx * 10.5, 4.5, 3], [0, 0, sx * 0.15]);   // cheek guards
+  }
+  add(new THREE.BoxGeometry(2, 4, 16), shell, [0, 21, -2]);                                  // crest
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  g.scale.setScalar(96); g.position.set(0, -1, 0); actors[name].helmet = g; actors[name].bones.Head.add(g);
+}
+for (const n of Object.keys(CAST)) { if (HELMET === 'stock') { actors[n].helmet = new THREE.Group(); actors[n].bones.Head.add(actors[n].helmet); } else helmet(n); for (const m of actors[n].headGear || []) actors[n].helmet.add(m); }
+const BULK = {Pip: 1.1, Brick: 1.18, Jett: 0.93}; // chest width; the neck is scaled back so heads stay the same size
 const SCALE = 1.64 / actors.Ryze.bones.Head.getWorldPosition(new THREE.Vector3()).y; // head joint sits ~0.16 m below the helmet top for (const a of Object.values(actors)) a.body.scale.multiplyScalar(SCALE);
 
 // ---------- per-frame posing ----------
 const q = new THREE.Quaternion(), e = new THREE.Euler();
+// spine/neck/head bones: x = nod (positive looks down), y = turn, z = tilt
+function addRotH(bone, pitch, yaw, roll) { addRot(bone, pitch, yaw, roll); }
+const DBG = (new URLSearchParams(location.search).get('dbg') || '').split(',').filter(Boolean).map(Number); if (!DBG.length) DBG.length = 0;
+const DBG_BONE = new URLSearchParams(location.search).get('bone') || 'Head';
+const PITCH_SIGN = +(new URLSearchParams(location.search).get('ps') || 1);
 function addRot(bone, x, y, z) { if (!bone) return; e.set(x, y, z, 'XYZ'); q.setFromEuler(e); bone.quaternion.multiply(q); }
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 const fallE = t => t < 0 ? 0 : t > 1 ? 1 : t * t; // gravity-ish
@@ -179,27 +283,33 @@ const fallE = t => t < 0 ? 0 : t > 1 ? 1 : t * t; // gravity-ish
 window.film = {
   W, H, actors: Object.keys(actors),
   render(st) { // st: {cam:{pos,look,fov}, actors:{name:{pos,yaw,look,talk,pose,poseT,arm}}, t}
+    for (const a of Object.values(actors)) a.root.visible = false; // anyone not in this shot is off set
     for (const [name, s] of Object.entries(st.actors)) {
       const a = actors[name]; a.root.visible = !!s;
       if (!s) continue;
       const w = s.walk || 0; a.idle.setEffectiveWeight(1 - w); a.walk.setEffectiveWeight(w);
       a.mixer.setTime(st.t * (w ? 1 : 0.8) + a.phase);
+      if (HELMET !== 'stock') a.bones.Head.scale.setScalar(0.01); else a.bones.Head.scale.set(1.22, 1.14, 1.2); // chunkier helmets
+      const bk = BULK[name]; if (bk) { a.bones.Spine2.scale.set(bk, 1, bk); a.bones.Neck.scale.set(1 / bk, 1, 1 / bk); }
       a.root.position.set(s.pos[0], s.pos[1] ?? groundY(s.pos[0], s.pos[2]), s.pos[2]); a.root.rotation.set(0, s.yaw + Math.PI, 0); // the model faces -z; yaw 0 means facing +z
+      a.root.updateMatrixWorld(true); // fresh head position for the look-at below (the last frame's is stale after a cut)
       const B = a.bones, talk = s.talk || 0;
       // look at target with head/neck (game-style: whole helmet turns)
-      if (s.look) {
-        const hp = new THREE.Vector3(); B.Head.getWorldPosition(hp);
+      if (s.look && !s.pose && s.look.every(Number.isFinite)) { // lying/falling bodies don't aim their heads
+        const hp = new THREE.Vector3(); B.Head.getWorldPosition(hp); 
         const d = new THREE.Vector3(...s.look).sub(hp); const yaw = Math.atan2(d.x, d.z) - s.yaw;
-        let yy = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yy = Math.max(-1.1, Math.min(1.1, yy));
-        const pitch = Math.max(-0.6, Math.min(0.6, -Math.atan2(d.y, Math.hypot(d.x, d.z))));
-        addRot(B.Neck, pitch * 0.4, yy * 0.45, 0); addRot(B.Head, pitch * 0.6, yy * 0.55, 0);
+        let yy = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yy = Math.max(-0.95, Math.min(0.95, yy));
+        const pitch = Math.max(-0.3, Math.min(0.2, -Math.atan2(d.y, Math.hypot(d.x, d.z)))); // small range: bigger nods sink the helmet into the collar
+
+        addRotH(B.Neck, pitch * 0.4, yy * 0.45, 0); addRotH(B.Head, pitch * 0.6, yy * 0.55, 0);
       }
       // Red vs Blue style talking: helmet bobs on the stresses of the line
       if (talk) {
-        addRot(B.Head, talk * 0.22, Math.sin(st.t * 7 + a.phase) * talk * 0.06, Math.sin(st.t * 3.1 + a.phase) * talk * 0.07);
-        addRot(B.Spine2, talk * 0.05, 0, Math.sin(st.t * 2.3 + a.phase) * talk * 0.03);
+        addRotH(B.Head, (talk - 0.35) * 0.16, Math.sin(st.t * 7 + a.phase) * talk * 0.06, Math.sin(st.t * 3.1 + a.phase) * talk * 0.05);
+        addRotH(B.Spine2, talk * 0.05, 0, Math.sin(st.t * 2.3 + a.phase) * talk * 0.03);
       }
-      if (s.shake) addRot(B.Head, 0, Math.sin(st.t * 13) * 0.3 * s.shake, 0);
+      if (DBG.length) addRot(B[DBG_BONE], DBG[0], DBG[1], DBG[2]);
+      if (s.shake) addRotH(B.Head, 0, Math.sin(st.t * 13) * 0.3 * s.shake, 0);
       if (s.arm) { // right arm out / up, 0..1
         addRot(B.RightArm, -s.arm * 1.1, 0, -s.arm * 0.2); addRot(B.RightForeArm, 0, 0, s.arm * 0.2);
       }
@@ -223,7 +333,8 @@ window.film = {
         const tip = fallE((k - 0.85) / 0.3); a.body.rotation.z = tip * 1.45; a.body.position.y += tip * 0.3;
       }
     }
-    for (const [k, o] of Object.entries(props)) { const p = st.props && st.props[k]; o.visible = !!p; if (p) { o.position.set(p.pos[0], p.pos[1] ?? groundY(p.pos[0], p.pos[2]), p.pos[2]); o.rotation.set(0, p.rot || 0, p.tilt || 0); } }
+    for (const [k, o] of Object.entries(props)) { const p = st.props && st.props[k]; o.visible = !!p; if (p) { o.position.set(p.pos[0], p.pos[1] ?? groundY(p.pos[0], p.pos[2]), p.pos[2]); o.rotation.set(0, p.rot || 0, p.tilt || 0);
+      const lid = o.userData.lid; if (lid) { if (p.open) { lid.position.set(0, 0.5, 0.75); lid.rotation.set(1.3, 0, 0); } else { lid.position.set(0, 0.98, 0); lid.rotation.set(0, 0, 0); } } } }
     if (!st.cam) { r.setClearColor(0); r.clear(); return r.domElement.toDataURL('image/jpeg', 0.9); }
     const c = st.cam; cam.fov = c.fov || 40; cam.updateProjectionMatrix();
     cam.position.set(...c.pos); cam.lookAt(...c.look);

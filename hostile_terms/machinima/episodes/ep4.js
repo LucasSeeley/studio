@@ -26,7 +26,7 @@ const meet = {
   Zane: {pos: [3.0, null, 8.9], yaw: -PI / 2, idleLook: 'speaker'},
   Brick: {pos: [3.6, null, 10.5], yaw: -PI / 2 + 0.2, idleLook: 'speaker'},
   Jett: {pos: [3.7, null, 7.6], yaw: -PI / 2 - 0.2, idleLook: 'speaker'},
-  Pip: {pos: [1.2, null, 9.6], yaw: -PI / 2, idleLook: 'speaker'},
+  Pip: {pos: [0.6, null, 8.0], yaw: -PI / 2, idleLook: 'speaker'},
 };
 
 module.exports = {
@@ -81,11 +81,11 @@ module.exports = {
     {shot: 'meet_bolt', stage: 'meet', line: 'b2', pre: 0.3, acts: {Brick: {look: 'Ryze'}}},
     {shot: 'meet_ryze', stage: 'meet', line: 'r5', acts: {Ryze: {look: 'Brick'}}},
     {shot: 'meet_wide', stage: 'meet', line: 'p4', pre: 0.4,
-      acts: {Pip: {pos: path([1.2, 0, 9.6], [-2.0, 0, 9.9], 0.3, 3.2), walk: lt => lt > 0.3 && lt < 3.5 ? 1 : 0, yaw: -PI / 2, look: [[0, 'Zane'], [1.4, 'Brick'], [2.4, 'Jett']]}}},
-    {shot: 'meet_bolt', stage: 'meet', line: 'b3', pre: 0.8, acts: {Brick: {look: 'Zane'}, Pip: {pos: [-2.0, null, 9.9], yaw: PI / 2}}},
-    {shot: 'meet_bolt', stage: 'meet', line: 'z8', pre: 0.4, acts: {Zane: {look: 'Ryze'}, Pip: {pos: [-2.0, null, 9.9], yaw: PI / 2}}},
-    {shot: 'meet_ryze', stage: 'meet', line: 'r6', pre: 0.5, acts: {Ryze: {look: 'Zane'}, Pip: {pos: [-2.0, null, 9.9], yaw: PI / 2}}},
-    {shot: 'meet_end', stage: 'meet', dur: 2.4, acts: {Pip: {pos: [-2.0, null, 9.9], yaw: PI / 2, look: 'Zane'}}},
+      acts: {Pip: {pos: path([0.6, 0, 8.0], [-4.3, 0, 10.6], 0.3, 3.4), walk: lt => lt > 0.3 && lt < 3.7 ? 1 : 0, yaw: -PI / 2 - 0.4, look: [[0, 'Zane'], [1.4, 'Brick'], [2.4, 'Jett']]}}},
+    {shot: 'meet_bolt', stage: 'meet', line: 'b3', pre: 0.8, acts: {Brick: {look: 'Zane'}, Pip: {pos: [-4.3, null, 10.6], yaw: PI / 2}}},
+    {shot: 'meet_bolt', stage: 'meet', line: 'z8', pre: 0.4, acts: {Zane: {look: 'Ryze'}, Pip: {pos: [-4.3, null, 10.6], yaw: PI / 2}}},
+    {shot: 'meet_ryze', stage: 'meet', line: 'r6', pre: 0.5, acts: {Ryze: {look: 'Zane'}, Pip: {pos: [-4.3, null, 10.6], yaw: PI / 2}}},
+    {shot: 'meet_end', stage: 'meet', dur: 2.4, acts: {Pip: {pos: [-4.3, null, 10.6], yaw: PI / 2, look: 'Zane'}}},
     {shot: 'black', dur: 0.6},
     {shot: 'title', dur: 3.2},
   ],

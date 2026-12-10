@@ -25,8 +25,9 @@ const below = {
   Jett: {pos: [3.3, null, 8.9], yaw: PI - 0.5, idleLook: UP},
 };
 // over-the-shoulder close-up of someone in a ring: camera behind the person opposite them
-const cu = (set, name, fov = 34) => { const s = set[name], a = s.a + PI, d = 4.6;
-  return {pos: [C[0] + Math.sin(a) * d + Math.cos(a) * 0.5, 1.8, C[2] + Math.cos(a) * d - Math.sin(a) * 0.5], look: [s.pos[0], 1.55, s.pos[2]], fov}; };
+// close-up of someone in a ring, shot from just inside the middle of the ring so nobody's back blocks them
+const cu = (set, name, fov = 38) => { const s = set[name], a = s.a + PI;
+  return {pos: [C[0] + Math.sin(a) * 0.5, 1.68, C[2] + Math.cos(a) * 0.5], look: [s.pos[0], 1.5, s.pos[2]], fov}; };
 const strip = set => Object.fromEntries(Object.entries(set).map(([n, s]) => [n, (({a, ...rest}) => rest)(s)]));
 
 module.exports = {
@@ -49,7 +50,7 @@ module.exports = {
     six_wide: {pos: [-11, 3.4, 10.8], pos2: [-11, 3.2, 10.0], look: [-11, 0.8, 3], fov: 42},
     fitz6: cu(six, 'Fitz'), zane6: cu(six, 'Zane'), jett6: cu(six, 'Jett'), brick6: cu(six, 'Brick'), ryze6: cu(six, 'Ryze'),
     rock_top: {pos: [0.1, 6.9, 5.6], look: [0, 7.0, 0], fov: 38},
-    below: {pos: [1.4, 1.6, 13.2], look: [1.2, 1.6, 7.8], fov: 40},
+    below: {pos: [4.2, 1.45, 5.6], look: [1.2, 1.4, 8.3], fov: 44},
     up_shot: {pos: [0.4, 1.0, 8.6], look: [0, 6.8, 0], fov: 50},
     end_wide: {pos: [0, 4, 30], pos2: [0, 6, 36], look: [0, 3.5, 2], fov: 40},
   },
@@ -83,7 +84,7 @@ module.exports = {
     {shot: 'below', stage: 'rock', line: 'f7', acts: {Fitz: {look: UP, shake: lt => lt > 0.6 ? 0.5 : 0}}},
     {shot: 'below', stage: 'rock', line: 'b2', pre: 0.4, acts: {Brick: {look: 'Jett'}}},
     {shot: 'below', stage: 'rock', line: 'j3', acts: {Jett: {look: 'Brick'}}},
-    {shot: 'up_shot', stage: 'rock', line: 'p3', pre: 0.4, post: 1.4, acts: {Pip: {look: [[0, 'Jett'], [2.4, UP]]}}},
+    {shot: 'below', stage: 'rock', line: 'p3', pre: 0.4, post: 1.4, acts: {Pip: {look: [[0, 'Jett'], [2.4, UP]]}}},
     {shot: 'end_wide', stage: 'rock', dur: 2.6},
     {shot: 'black', dur: 0.6},
     {shot: 'title', dur: 3.2},

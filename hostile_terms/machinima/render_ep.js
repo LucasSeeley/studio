@@ -61,7 +61,7 @@ function state(t, prevBeat) {
   const spk = b.line && L[b.line].spk;
   for (const [name, s] of Object.entries(actors)) {
     let target = s.look;
-    if (Array.isArray(target) && typeof target[0] === 'string') { target = [...target].reverse().find(x => lt >= x[0])?.[1] ?? target[0][1]; }
+    if (Array.isArray(target) && Array.isArray(target[0])) { /* timed list: [[t, target], ...] */ target = [...target].reverse().find(x => lt >= x[0])?.[1] ?? target[0][1]; }
     if (target === undefined || target === 'speaker') target = spk && spk !== name && actors[spk] ? spk : s.idleLook;
     const v = typeof target === 'string' ? headOf(target, actors) : target;
     const sm = smooth[name] ||= {look: v, yaw: s.yaw, beat: -1};
@@ -115,7 +115,9 @@ function soundtrack() {
   const p = await br.newPage({viewport: {width: 1280, height: 720}});
   p.on('pageerror', e => console.log('PAGE ERROR', e.message));
   await p.goto('file://' + path.resolve('web/film.html')); await p.waitForFunction('window.done', null, {timeout: 180000});
+  if (process.argv.includes('--dump')) { const i = +process.argv[process.argv.indexOf('--dump') + 1], b = ep.beats[i]; fs.writeFileSync('/tmp/claude-0/s/979662946243/scratchpad/dump.json', JSON.stringify([state(b.start + b.len * 0.6)])); await br.close(); return; }
   if (STILLS) { // one frame from the middle of every beat, to check staging
+    for (const f of fs.readdirSync(OUT)) if (f.startsWith('still_')) fs.unlinkSync(path.join(OUT, f));
     for (const [i, b] of ep.beats.entries()) {
       const t = b.start + b.len * (b.stillAt ?? 0.6), d = await p.evaluate(s => film.render(s), state(t));
       fs.writeFileSync(path.join(OUT, `still_${String(i).padStart(2, '0')}_${b.shot}.jpg`), Buffer.from(d.split(',')[1], 'base64'));
