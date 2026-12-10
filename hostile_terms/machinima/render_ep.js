@@ -116,6 +116,20 @@ function soundtrack() {
   p.on('pageerror', e => console.log('PAGE ERROR', e.message));
   await p.goto('file://' + path.resolve('web/film.html')); await p.waitForFunction('window.done', null, {timeout: 180000});
   if (process.argv.includes('--dump')) { const i = +process.argv[process.argv.indexOf('--dump') + 1], b = ep.beats[i]; fs.writeFileSync('/tmp/claude-0/s/979662946243/scratchpad/dump.json', JSON.stringify([state(b.start + b.len * 0.6)])); await br.close(); return; }
+  if (STILLS || process.argv.includes('--check')) { // nobody may stand or walk inside the rock, a bunker, the tank...
+    const seen = new Set();
+    for (let i = 0; i < N; i += 3) {
+      const st = state(i / FPS), b = ep.beats.find(x => i / FPS >= x.start && i / FPS < x.start + x.len);
+      if (!st.cam) continue; // black and title cards show nobody
+      const pts = Object.entries(st.actors).filter(([, s]) => s && s.pos && s.pos[1] == null).map(([n, s]) => [n, s.pos[0], s.pos[1], s.pos[2]]);
+      pts.push(['camera', st.cam.pos[0], st.cam.pos[1], st.cam.pos[2], [0]]);
+      for (const [n, what, x, z] of await p.evaluate(q => film.hits(q), pts)) {
+        const k = `${b.shot}|${n}|${what}@${x},${z}`; if (!seen.has(k)) { seen.add(k); console.log(`CLIPPING t=${(i / FPS).toFixed(1)}s ${b.shot} ${b.line || ''}: ${n} inside ${what} at (${x}, ${z})`); }
+      }
+    }
+    console.log(`${ep.id} clipping: ${seen.size ? seen.size + ' problems' : 'none'}`);
+    if (!STILLS) { await br.close(); return; }
+  }
   if (STILLS) { // one frame from the middle of every beat, to check staging
     for (const f of fs.readdirSync(OUT)) if (f.startsWith('still_')) fs.unlinkSync(path.join(OUT, f));
     for (const [i, b] of ep.beats.entries()) {

@@ -7,7 +7,7 @@ const captive = {
   Pip: {pos: [15.6, null, 0.3], yaw: PI / 2, idleLook: 'speaker'},
   Zane: {pos: [18.0, null, -1.1], yaw: -PI / 2 - 0.3, idleLook: 'Pip'},
   Jett: {pos: [17.8, null, 2.0], yaw: -PI / 2 + 0.3, idleLook: 'speaker'},
-  Brick: {pos: [18.9, null, 0.6], yaw: -PI / 2, idleLook: 'speaker'},
+  Brick: {pos: [18.1, null, 0.6], yaw: -PI / 2, idleLook: 'speaker'}, // in front of the sandbags
 };
 const yell = {...captive, Zane: {pos: [20.6, ROOF, -0.6], yaw: -PI / 2, idleLook: [-20, 4, 0]}};
 const knackRoof = {
@@ -44,11 +44,11 @@ module.exports = {
   },
   cams: {
     est: {pos: [7, 5.5, -13], pos2: [9, 4.5, -10], look: [18, 1.4, 0], fov: 46},
-    front_wide: {pos: [12.6, 1.8, 4.8], pos2: [12.9, 1.75, 4.4], look: [17, 1.2, 0.2], fov: 44},
+    front_wide: {pos: [15.0, 1.85, 3.9], pos2: [15.2, 1.8, 3.6], look: [17.4, 1.2, 0.4], fov: 54}, // clear of the tank
     zane_cu: {pos: [15.3, 1.75, -2.4], look: [18.0, 1.6, -1.1], fov: 36},
     pip_cu: {pos: [17.4, 1.75, 0.5], look: [15.6, 1.5, 0.3], fov: 38},
     jett_cu: {pos: [15.2, 1.75, 3.4], look: [17.8, 1.6, 2.0], fov: 36},
-    brick_cu: {pos: [15.8, 1.8, 1.8], look: [18.9, 1.6, 0.6], fov: 36},
+    brick_cu: {pos: [15.0, 1.8, 1.8], look: [18.1, 1.6, 0.6], fov: 36},
     bolt_yell: {pos: [16.0, 4.9, 1.6], look: [20.6, 4.9, -0.3], fov: 40},
     knack_roof: {pos: [-16.4, 4.9, 1.6], look: [-20.7, 4.8, 0.2], fov: 40},
     meet_wide: {pos: [-0.2, 2.1, 15.9], pos2: [-0.2, 2.05, 15.4], look: [0, 1.0, 9.2], fov: 47},

@@ -19,10 +19,10 @@ const bolt = {
   Brick: {pos: [-11.7, null, 2.5], yaw: -PI / 2, idleLook: 'speaker'},
   Jett: {pos: [-12.4, null, 3.7], yaw: -PI / 2 - 0.3, idleLook: 'speaker'},
 };
-const walkers = {
-  Zane: {pos: path([-3.5, 0, 0.6], [-9.0, 0, 0.9], 0, 4.2), yaw: -PI / 2, walk: 1, idleLook: [-15, 1.6, 1.5]},
-  Brick: {pos: path([-2.6, 0, 2.2], [-8.1, 0, 2.4], 0, 4.2), yaw: -PI / 2, walk: 1, idleLook: [-15, 1.6, 1.5]},
-  Jett: {pos: path([-3.2, 0, 3.6], [-8.7, 0, 3.8], 0, 4.2), yaw: -PI / 2, walk: 1, idleLook: [-15, 1.6, 1.5]},
+const walkers = { // they come round the rock (clear of it and the ledge), then stop
+  Zane: {pos: path([-6.4, 0, 0.6], [-9.0, 0, 0.9], 0, 2.0), yaw: -PI / 2, walk: lt => lt < 2.0 ? 1 : 0, idleLook: [-15, 1.6, 1.5]},
+  Brick: {pos: path([-5.9, 0, 2.2], [-8.1, 0, 2.4], 0, 1.7), yaw: -PI / 2, walk: lt => lt < 1.7 ? 1 : 0, idleLook: [-15, 1.6, 1.5]},
+  Jett: {pos: path([-6.1, 0, 3.6], [-8.7, 0, 3.8], 0, 2.0), yaw: -PI / 2, walk: lt => lt < 2.0 ? 1 : 0, idleLook: [-15, 1.6, 1.5]},
 };
 
 module.exports = {

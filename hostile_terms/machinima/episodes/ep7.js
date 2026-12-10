@@ -20,7 +20,7 @@ const knack = {Ryze: stand('Ryze', FACE_U), Pip: stand('Pip', FACE_U - 0.25), Fi
 const knackIn = {Ryze: stand('Ryze', FACE_U), Pip: stand('Pip', FACE_U - 0.8), Fitz: stand('Fitz', FACE_U + 0.8)}; // turned in to talk among themselves
 const knackTank = {Ryze: {...knack.Ryze, yaw: FACE_U - 0.9}, Pip: {...knack.Pip, yaw: FACE_U - 0.6}, Fitz: {...knack.Fitz, yaw: FACE_U - 0.5}};
 const bolt2 = {Zane: stand('Zane', FACE_BACK), Jett: stand('Jett', FACE_BACK + 0.25)};
-const walkIn = (name, dur) => ({pos: path(at(SPOT[name][0] - 7, SPOT[name][1]), at(...SPOT[name]), 0, dur), yaw: FACE_U, walk: 1, idleLook: [TANK[0], 1.6, TANK[1]]});
+const walkIn = (name, dur) => ({pos: path(at(SPOT[name][0] - 4.4, SPOT[name][1]), at(...SPOT[name]), 0, dur * 0.63), yaw: FACE_U, walk: lt => lt < dur * 0.63 ? 1 : 0, idleLook: [TANK[0], 1.6, TANK[1]]}); // starts clear of the big rock
 const boltIn = (name, dur) => ({pos: path(at(SPOT[name][0] + 7, SPOT[name][1]), at(...SPOT[name]), 0, dur), yaw: FACE_BACK, walk: 1, idleLook: head(-2.2, 0)});
 // Brick comes out from behind the far end of the tank: along the back, then round the corner to his spot
 const B0 = at(5.4, -9.0), B1 = at(5.4, -2.4), B2 = at(...SPOT.Brick);

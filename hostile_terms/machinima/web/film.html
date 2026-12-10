@@ -343,6 +343,34 @@ window.film = {
     return r.domElement.toDataURL('image/jpeg', 0.93);
   },
   groundY, ROOF,
+  // which solid set pieces each body overlaps: pts = [[name, x, y|null, z]] -> [[name, what, x, z]]
+  hits(pts) {
+    scene.updateMatrixWorld(true);
+    const actorRoots = Object.values(actors).map(a => a.root), solids = [];
+    scene.traverse(o => { if (!o.isMesh || o === ground || o === sky) return; for (let p = o; p; p = p.parent) { if (!p.visible || actorRoots.includes(p)) return; } solids.push(o); });
+    const out = [], v = new THREE.Vector3(), sc = new THREE.Vector3();
+    for (const [name, x, y, z, hs] of pts) { // hs: heights above base to test (a body: knee and chest; a camera: just its lens)
+      const base = y ?? groundY(x, z);
+      for (const o of solids) {
+        const g = o.geometry; g.boundingBox || g.computeBoundingBox(); g.boundingSphere || g.computeBoundingSphere();
+        o.getWorldScale(sc); const m = 0.28 / Math.max(sc.x, sc.y, sc.z), inv = o.matrixWorld.clone().invert();
+        const boxy = /Box|Cylinder|Capsule/.test(g.type);
+        if ((hs || [0.45, 1.2]).some(h => { v.set(x, base + h, z).applyMatrix4(inv);
+          if (boxy) return g.boundingBox.clone().expandByScalar(m).containsPoint(v);
+          if (v.distanceTo(g.boundingSphere.center) > g.boundingSphere.radius + m) return false;
+          // rocks: inside if a ray from the body (or 0.28m to either side) hits the rock's inner face first
+          const side = o.material.side; o.material.side = THREE.DoubleSide;
+          const inside = [[0, 0], [0.28, 0], [-0.28, 0], [0, 0.28], [0, -0.28]].some(([dx, dz]) => {
+            const from = new THREE.Vector3(x + dx, base + h, z + dz), rc = new THREE.Raycaster(from, new THREE.Vector3(0, 1, 0));
+            const hit = rc.intersectObject(o, false)[0]; if (!hit) return false;
+            const nrm = hit.face.normal.clone().transformDirection(o.matrixWorld); return nrm.y > 0; });
+          o.material.side = side; return inside; })) {
+          const w = new THREE.Vector3(); o.getWorldPosition(w); out.push([name, /Box|Cylinder|Capsule/.test(g.type) ? g.type.replace('Geometry', '') : 'rock', +w.x.toFixed(1), +w.z.toFixed(1)]);
+        }
+      }
+    }
+    return out;
+  },
   topY(x, z) { scene.updateMatrixWorld(true); const rc = new THREE.Raycaster(new THREE.Vector3(x, 60, z), new THREE.Vector3(0, -1, 0)); const hit = rc.intersectObjects(scene.children.filter(o => !Object.values(actors).some(a => a.root === o)), true).find(h => h.object !== sky); return hit ? +hit.point.y.toFixed(2) : 0; },
 };
 window.done = true;
