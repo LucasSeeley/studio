@@ -33,137 +33,152 @@
   [
    "r1",
    "Ryze",
-   "Incoming!"
+   "Incoming! Everybody down!"
   ],
   [
    "f1",
    "Fitz",
-   "It's a crate, sir."
+   "Sir, it has a parachute. And a bow."
   ],
   [
    "r2",
    "Ryze",
-   "That's what they want you to think."
+   "Bolt's gotten clever."
   ],
   [
    "p1",
    "Pip",
-   "Is it my birthday?"
+   "Fitz. Somebody sent us a present."
   ],
   [
    "f2",
    "Fitz",
-   "Pip, nobody knows when your birthday is."
+   "Nobody's sent us anything in fourteen years, Pip."
   ],
   [
    "p2",
    "Pip",
-   "So it could be."
+   "That is why it is so exciting."
   ],
   [
    "z1",
    "Zane",
-   "Supply drop! First one in fourteen years!"
+   "Boys. Is that a supply drop?"
   ],
   [
    "j1",
    "Jett",
-   "Dibs."
+   "Mine."
   ],
   [
    "b1",
    "Brick",
-   "You can't dibs a war."
-  ],
-  [
-   "r3",
-   "Ryze",
-   "This crate landed on the Knack side of the rock."
+   "It landed on their side."
   ],
   [
    "z2",
    "Zane",
-   "The rock doesn't have sides. It's a rock."
+   "Their side is our side if we run fast enough."
   ],
   [
-   "r4",
+   "r3",
    "Ryze",
-   "Everything has sides, son. That's what a war is."
-  ],
-  [
-   "f3",
-   "Fitz",
-   "Can somebody just open it?"
-  ],
-  [
-   "p3",
-   "Pip",
-   "There is a letter. It says, to the families of the deceased."
-  ],
-  [
-   "j2",
-   "Jett",
-   "Whose families?"
-  ],
-  [
-   "p4",
-   "Pip",
-   "Ours. It says we have all been dead for nine years. They are very sorry. They have stopped sending money."
+   "Step away from the crate, son. That's Knack property."
   ],
   [
    "z3",
    "Zane",
-   "We're dead? I don't feel fuckin' dead."
+   "Says who?"
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Says the label. To the brave men at the rock."
+  ],
+  [
+   "j2",
+   "Jett",
+   "We're the brave men at the rock."
+  ],
+  [
+   "f3",
+   "Fitz",
+   "We're all the brave men at the rock. There's six of us."
   ],
   [
    "b2",
    "Brick",
-   "Nobody does at first."
+   "Open it."
+  ],
+  [
+   "p3",
+   "Pip",
+   "There is a book. It is called, Feelings, and Where to Put Them."
   ],
   [
    "r5",
+   "Ryze",
+   "Burn it."
+  ],
+  [
+   "p4",
+   "Pip",
+   "And a letter. Dear families. We regret to inform you your soldiers were declared dead nine years ago. Enclosed are their belongings."
+  ],
+  [
+   "z4",
+   "Zane",
+   "Wait. This is our stuff?"
+  ],
+  [
+   "j3",
+   "Jett",
+   "That's my hairbrush."
+  ],
+  [
+   "b3",
+   "Brick",
+   "You don't have hair."
+  ],
+  [
+   "j4",
+   "Jett",
+   "That's why I stopped using it."
+  ],
+  [
+   "r6",
    "Ryze",
    "Dead? I have never been dead a goddamn day in my life!"
   ],
   [
    "f4",
    "Fitz",
-   "Well. That explains why nobody ever came to get us."
+   "They mailed our stuff to our families. At our last known address."
   ],
   [
-   "j3",
-   "Jett",
-   "Wait. If we're legally dead, we don't have to pay taxes."
-  ],
-  [
-   "z4",
+   "z5",
    "Zane",
-   "Jett, we've never paid taxes."
-  ],
-  [
-   "j4",
-   "Jett",
-   "And now we never will."
-  ],
-  [
-   "p5",
-   "Pip",
-   "I knew it. I told you guys. We are ghosts."
+   "Which is here."
   ],
   [
    "f5",
    "Fitz",
-   "We're not ghosts, Pip."
+   "Which is here."
+  ],
+  [
+   "p5",
+   "Pip",
+   "I will write back. Dear Army. We are not dead. Please send more stuff. Love, Pip."
+  ],
+  [
+   "z6",
+   "Zane",
+   "Where are you gonna mail that?"
   ],
   [
    "p6",
    "Pip",
-   "Then why does nobody visit?"
-  ],
-  [
-   "r6",
-   "Ryze",
-   "Back to your bunkers. War's still on."
+   "Last known address."
   ]
  ],
  "takes": 3,
