@@ -1,0 +1,88 @@
+<!doctype html><html><body style="margin:0"><script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+const Q=new URLSearchParams(location.search);const NAME=Q.get('n');
+const L=new GLTFLoader();
+const sol=await L.loadAsync('Soldier.glb');const S=sol.scene;S.updateMatrixWorld(true);
+const bones={};S.traverse(o=>{if(o.isBone)bones[o.name.replace(/^mixamorig:?/,'')]=o;});
+const rest=new Map();S.traverse(o=>{if(o.isBone)rest.set(o,[o.position.clone(),o.quaternion.clone(),o.scale.clone()]);});
+let skel;S.traverse(o=>{if(o.isSkinnedMesh&&!skel)skel=o.skeleton;});
+// pose: idle frame 0 (arms relaxed at the sides)
+const mixer=new THREE.AnimationMixer(S);const idle=sol.animations.find(a=>a.name==='Idle');mixer.clipAction(idle).play();mixer.setTime(1.2);S.updateMatrixWorld(true);
+// arms/spine as in a settled idle frame; hips and legs straight from the rest pose (Idle's legs are mid-shuffle)
+{const snap=new Map();S.traverse(o=>{if(o.isBone)snap.set(o,[o.position.clone(),o.quaternion.clone()]);});mixer.stopAllAction();
+ for(const [o,[p,q]] of snap){o.position.copy(p);o.quaternion.copy(q);}
+ for(const b of ['Hips','LeftUpLeg','LeftLeg','LeftFoot','LeftToeBase','RightUpLeg','RightLeg','RightFoot','RightToeBase']){const [p,q]=rest.get(bones[b]);bones[b].position.copy(p);bones[b].quaternion.copy(q);}S.updateMatrixWorld(true);}
+const wp=b=>bones[b].getWorldPosition(new THREE.Vector3());
+// character mesh: feet at 0, facing -z like the soldier, same height as the soldier's helmet top
+const ch=(await L.loadAsync('chars/raw/'+NAME+'_lo.glb')).scene;let mesh;ch.traverse(o=>{if(o.isMesh&&!mesh)mesh=o;});ch.updateMatrixWorld(true);
+const geo=mesh.geometry.clone();geo.applyMatrix4(mesh.matrixWorld);geo.rotateY(Math.PI);
+geo.computeBoundingBox();let bb=geo.boundingBox;
+let sm0;S.traverse(o=>{if(o.isSkinnedMesh&&!sm0)sm0=o;});const sb=new THREE.Box3().setFromObject(sm0,true);const Hs=sb.max.y-sb.min.y; // soldier's posed height
+const k=Hs/(bb.max.y-bb.min.y);const c=bb.getCenter(new THREE.Vector3());
+geo.translate(-c.x,-bb.min.y,-c.z);geo.scale(k,k,k);
+const hipsS=wp('Hips');geo.translate(hipsS.x,sb.min.y,hipsS.z);
+geo.computeBoundingBox();bb=geo.boundingBox;const H=bb.max.y-bb.min.y;const Y0=bb.min.y;
+const P=geo.attributes.position,N=P.count,v=new THREE.Vector3();
+// locate the mesh's hands and feet, then swing the soldier's arms/legs onto them
+function centroid(f){const s=new THREE.Vector3();let n=0;for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);if(f(v)){s.add(v);n++;}}return n?s.divideScalar(n):null;}
+const out={};
+for(const side of [1,-1]){ // +x / -x
+  const xs=[];for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);if(v.y-Y0>0.33*H&&v.y-Y0<0.58*H&&v.x*side>0)xs.push(v.x*side);}xs.sort((a,b)=>a-b);const xmax=xs[Math.floor(xs.length*0.995)];
+  const hand=centroid(p=>p.y-Y0>0.33*H&&p.y-Y0<0.58*H&&p.x*side>xmax-0.09*H);
+    const foot=centroid(p=>p.y-Y0<0.06*H&&p.x*side>0.02*H);
+  out[side]={hand,foot};
+}
+// which soldier side is +x?
+const sideOf=b=>Math.sign(wp(b).x);
+function swing(boneName,endName,target){ // rotate bone so that its end points at target (world)
+  const b=bones[boneName];const o=wp(boneName),e=wp(endName);
+  const cur=e.clone().sub(o).normalize(),want=target.clone().sub(o).normalize();
+  const qw=new THREE.Quaternion().setFromUnitVectors(cur,want);
+  const pq=b.parent.getWorldQuaternion(new THREE.Quaternion()),bq=b.getWorldQuaternion(new THREE.Quaternion());
+  const nw=qw.multiply(bq);b.quaternion.copy(pq.invert().multiply(nw));S.updateMatrixWorld(true);
+}
+const idleLocal={};for(const L2 of ['Left','Right'])idleLocal[L2+'UpLeg']=bones[L2+'UpLeg'].quaternion.clone();
+for(const L2 of ['Left','Right']){const sd=sideOf(L2+'Hand');const t=out[sd];
+  if(t.foot){console.log('before',L2,wp(L2+'UpLeg').toArray(),wp(L2+'Foot').toArray(),'target',t.foot.toArray());swing(L2+'UpLeg',L2+'Foot',new THREE.Vector3(t.foot.x,wp(L2+'Foot').y,wp(L2+'Foot').z));}}
+for(const L2 of ['Left','Right'])console.log('after',L2,wp(L2+'Foot').toArray(),wp(L2+'Leg').toArray());const CORR={};for(const b of Object.keys(idleLocal))CORR[bones[b].name]=idleLocal[b].clone().invert().multiply(bones[b].quaternion).toArray();S.userData.corr=CORR;
+if(Q.get('armswing'))for(const L2 of ['Left','Right']){const sd=sideOf(L2+'Hand');const t=out[sd];
+  if(t.hand){swing(L2+'Arm',L2+'Hand',t.hand.clone().add(new THREE.Vector3(0,0.03*H,0)));}
+  }
+// bone segments
+const segs=[['Hips','Spine'],['Spine','Spine1'],['Spine1','Spine2'],['Spine2','Neck'],['Neck','Head'],['Head','HeadTop_End']];
+for(const s of ['Left','Right'])segs.push([s+'Shoulder',s+'Arm'],[s+'Arm',s+'ForeArm'],[s+'ForeArm',s+'Hand'],[s+'Hand',s+'HandMiddle1'],[s+'UpLeg',s+'Leg'],[s+'Leg',s+'Foot'],[s+'Foot',s+'ToeBase'],[s+'ToeBase',s+'Toe_End']);
+const ext=(a,b,f)=>{const A=wp(a),B=wp(b);return B.sub(A).multiplyScalar(f).add(wp(b));};
+const SG=segs.filter(([a,b])=>bones[a]&&(bones[b]||b==='HeadTop_End'||b==='Toe_End')).map(([a,b])=>{const A=wp(a);let B;if(b==='HeadTop_End')B=ext('Neck','Head',1.6);else if(b==='Toe_End')B=ext(a.replace('ToeBase','Foot'),a,0.7);else{B=wp(b);if(b.endsWith('Middle1'))B.sub(A).multiplyScalar(1.6).add(A);}return {bone:a,idx:skel.bones.indexOf(bones[a]),A,B,arm:/Arm|Hand/.test(a)&&!/Shoulder/.test(a)};});
+const mid=wp('Hips').x;
+const si=new Uint16Array(N*4),sw=new Float32Array(N*4);const tmp=new THREE.Vector3(),ab=new THREE.Vector3();
+for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);
+  const ds=SG.map(s=>{ab.subVectors(s.B,s.A);const t=Math.max(0,Math.min(1,tmp.subVectors(v,s.A).dot(ab)/ab.lengthSq()));const p=s.A.clone().addScaledVector(ab,t);let d=v.distanceTo(p);
+    if(s.arm){const inner=Math.abs(p.x-mid)-Math.abs(v.x-mid);if(inner>0.02*H)d+=(inner-0.02*H)*3;}
+    return [d,s.idx];}).sort((a,b)=>a[0]-b[0]).slice(0,3);
+  let tot=0;const w=ds.map(([d])=>{const x=1/Math.pow(d+0.01*H,4);tot+=x;return x;});
+  for(let j=0;j<4;j++){si[i*4+j]=j<3?ds[j][1]:0;sw[i*4+j]=j<3?w[j]/tot:0;}
+}
+geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));geo.computeVertexNormals();
+// bind at the fitted pose
+S.updateMatrixWorld(true);
+const mat=mesh.material;mat.name=NAME;
+const sm=new THREE.SkinnedMesh(geo,mat);sm.name=NAME+'_body';
+const sk=new THREE.Skeleton(skel.bones.slice());sk.calculateInverses();
+S.traverse(o=>{if(o.isSkinnedMesh)o.visible=false;});const olds=[];S.traverse(o=>{if(o.isSkinnedMesh)olds.push(o);});olds.forEach(o=>o.parent.remove(o));
+S.add(sm);sm.bind(sk,new THREE.Matrix4());
+const fitQ=new Map();S.traverse(o=>{if(o.isBone)fitQ.set(o,[o.position.clone(),o.quaternion.clone()]);});mixer.stopAllAction();
+window.check=async(t,clip)=>{ // render a pose to check deformation
+  const r=window.R||(window.R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}));r.setSize(1600,900);document.body.appendChild(r.domElement);
+  const sc=new THREE.Scene();sc.background=new THREE.Color(0xa8cfe8);sc.add(new THREE.HemisphereLight(0xffffff,0x8a7a60,2));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(2,4,-4);sc.add(dl);
+  if(mat.isMeshStandardMaterial){mat.metalness=0.15;mat.roughness=0.5;}mat.metalnessMap=null;mat.roughnessMap=null;
+  const cam=new THREE.PerspectiveCamera(30,16/9,0.1,100);cam.position.set(0,Y0+H*0.55,-H*3.4);cam.lookAt(0,Y0+H*0.5,0);
+  sc.add(S);const out=[];
+  for(const [cn,tt,x,ang] of t){if(ang!==undefined){cam.position.set(Math.sin(ang)*H*3.4,Y0+H*0.55,-Math.cos(ang)*H*3.4);cam.lookAt(0,Y0+H*0.5,0);}const m2=new THREE.AnimationMixer(S);if(cn==='bind'){for(const [b,[p,q]] of fitQ){b.position.copy(p);b.quaternion.copy(q);}}else{m2.clipAction(sol.animations.find(a=>a.name===cn)).play();m2.setTime(tt);for(const [bn,q] of Object.entries(CORR)){const b=S.getObjectByName(bn);b.quaternion.multiply(new THREE.Quaternion().fromArray(q));}}
+    S.position.x=x;S.updateMatrixWorld(true);r.render(sc,cam);out.push(r.domElement.toDataURL('image/jpeg',0.85));}
+  return out;};
+window.exportGLB=async()=>{for(const [b,[p,q,s]] of rest){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(s);}S.position.set(0,0,0);S.updateMatrixWorld(true);
+  const ex=new GLTFExporter();const buf=await ex.parseAsync(S,{binary:true,animations:sol.animations});return btoa(new Uint8Array(buf).reduce((s,c)=>s+String.fromCharCode(c),''));};
+window.dbgColor=()=>{const cols=new Float32Array(N*3);const c=new THREE.Color();for(let i=0;i<N;i++){c.setHSL((si[i*4]*0.137)%1,0.8,0.5);cols.set([c.r,c.g,c.b],i*3);}geo.setAttribute('color',new THREE.BufferAttribute(cols,3));sm.material=new THREE.MeshLambertMaterial({vertexColors:true});mat.metalness=0;};
+window.info={segs:SG.filter(g=>/Foot|Toe|Leg/.test(g.bone)).map(g=>[g.bone,g.idx,g.A.toArray().map(x=>+x.toFixed(2)),g.B.toArray().map(x=>+x.toFixed(2))]),footDom:[1,-1].map(sd=>{const c={};for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);if(v.y-Y0<0.06*H&&v.x*sd>0){const b=skel.bones[si[i*4]].name;c[b]=(c[b]||0)+1;}}return c;}),bonesW:Object.fromEntries(['Hips','LeftUpLeg','LeftLeg','LeftFoot','LeftToeBase','RightUpLeg','RightLeg','RightFoot','Head'].map(b=>[b,wp(b).toArray().map(x=>+x.toFixed(3))])),meshBB:[bb.min.toArray().map(x=>+x.toFixed(3)),bb.max.toArray().map(x=>+x.toFixed(3))],feetZ:[centroid(p=>p.y-Y0<0.05*H&&p.x>0).toArray().map(x=>+x.toFixed(3)),centroid(p=>p.y-Y0<0.05*H&&p.x<0).toArray().map(x=>+x.toFixed(3))],H,N,k,hands:out,anims:sol.animations.map(a=>a.name)};window.done=1;
+</script></body></html>

@@ -35,7 +35,7 @@ module.exports = {
   voiceDir: 'voices_ep4/lines',
   speakers: {z1: 'Zane', p1: 'Pip', j1: 'Jett', b1: 'Brick', p2: 'Pip', z2: 'Zane', z3: 'Zane', r1: 'Ryze', f1: 'Fitz', r2: 'Ryze', f2: 'Fitz', z4: 'Zane',
     p3: 'Pip', z5: 'Zane', j2: 'Jett', z6: 'Zane', r3: 'Ryze', z7: 'Zane', r4: 'Ryze', b2: 'Brick', r5: 'Ryze', p4: 'Pip', b3: 'Brick', z8: 'Zane', r6: 'Ryze'},
-  title: {sub: 'Episode 4 - Leverage'},
+  title: {sub: 'Episode 3 - Leverage'},
   stages: {
     captive: {...captive, ...knackRoof},
     yell: {...yell, ...knackRoof},

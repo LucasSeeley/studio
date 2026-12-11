@@ -245,6 +245,8 @@ const props = {};
 // ---------- soldiers ----------
 const gltf = await gl.loadAsync('Soldier.glb');
 const clips = Object.fromEntries(gltf.animations.map(a => [a.name, a]));
+// the real soldiers: 3D models made from Lucas's concept sheets, re-rigged onto the same skeleton
+const NEWC = {}; if (Q.get('chars') !== 'old') for (const n of ['Ryze', 'Pip', 'Fitz', 'Zane', 'Brick', 'Jett']) { try { NEWC[n] = await gl.loadAsync('chars/s_' + n.toLowerCase() + '.glb'); } catch (e) {} }
 const CAST = {
   // Knack: olive/khaki armor, gold visors. Bolt: hazard yellow / gunmetal / white, steel-blue visors.
   // polished, saturated toy colours (look v3)
@@ -279,9 +281,10 @@ function armorPaint(m, c) {
   m.customProgramCacheKey = () => 'armor6';
 }
 for (const [name, c] of Object.entries(CAST)) {
-  const root = new THREE.Group(); const body = SkeletonUtils.clone(gltf.scene); root.add(body); scene.add(root);
+  const src = NEWC[name]; const root = new THREE.Group(); const body = SkeletonUtils.clone((src || gltf).scene); root.add(body); scene.add(root);
   body.traverse(o => {
     if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+    if (src) { const m0 = o.material; o.material = new THREE.MeshPhysicalMaterial({map: m0.map, roughness: 0.42, metalness: 0.05, clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 0.9}); return; } // painted armor straight from the concept
     { const m0 = o.material; o.material = new THREE.MeshPhysicalMaterial({name: m0.name, map: m0.map, normalMap: m0.normalMap, clearcoat: 0.8, clearcoatRoughness: 0.12}); } // polished, clear-coated paint
     if (/visor/i.test(o.material.name)) { // reflective tinted glass, Halo-style
       o.material.map = null; o.material.normalMap = null; o.material.color.set(c.visor).multiplyScalar(0.55); o.material.metalness = 0.6; o.material.roughness = 0.06; o.material.envMapIntensity = 1.6; o.material.clearcoat = 1;
@@ -294,7 +297,8 @@ for (const [name, c] of Object.entries(CAST)) {
   });
   const mixer = new THREE.AnimationMixer(body); const idle = mixer.clipAction(clips.Idle); idle.play(); const walk = mixer.clipAction(clips.Walk); walk.play();
   const bones = {}; body.traverse(o => { if (o.isBone) bones[o.name.replace(/^mixamorig:?/, "")] = o; });
-  actors[name] = {name, root, body, mixer, idle, walk, bones, phase: Object.keys(actors).length * 1.37, yaw: 0, look: new THREE.Vector3(), headYaw: 0, headPitch: 0};
+  const corr = src ? Object.entries(src.scene.userData.corr || {}).map(([bn, qa]) => [body.getObjectByName(bn), new THREE.Quaternion().fromArray(qa)]).filter(([b]) => b) : []; // keeps each model's own stance
+  actors[name] = {name, fresh: !!src, corr, root, body, mixer, idle, walk, bones, phase: Object.keys(actors).length * 1.37, yaw: 0, look: new THREE.Vector3(), headYaw: 0, headPitch: 0};
 }
 actors.Ryze.mixer.setTime(0); actors.Ryze.body.updateMatrixWorld(true);
 // ---------- per-character gear so each soldier has his own silhouette (bone space is ~cm; x = his left, y = up, z = forward) ----------
@@ -386,6 +390,7 @@ function spartanHelmet(name) {
       add(RB(3.4, 12, 15, 1.6), shell, [sx * 12.4, 4.5, 3], [0, sx * -0.18, 0]);                                                   // cheek plates
       add(RB(1.2, 6, 8, 0.4), trim, [sx * 14.2, 4.5, 3], [0, sx * -0.18, 0]);                                                      // trim on the cheeks
     }
+  }
   g.scale.setScalar(96); g.position.set(0, -1, 0); actors[name].helmet = g; actors[name].bones.Head.add(g);
 }
 function angularHelmet(name) {
@@ -404,9 +409,10 @@ function angularHelmet(name) {
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   g.scale.setScalar(96); g.position.set(0, -1, 0); actors[name].helmet = g; actors[name].bones.Head.add(g);
 }
-for (const n of Object.keys(CAST)) { if (HELMET === 'stock') { actors[n].helmet = new THREE.Group(); actors[n].bones.Head.add(actors[n].helmet); } else helmet(n); for (const m of actors[n].headGear || []) actors[n].helmet.add(m); }
+for (const n of Object.keys(CAST)) { if (actors[n].fresh) { actors[n].helmet = new THREE.Group(); actors[n].bones.Head.add(actors[n].helmet); continue; } if (HELMET === 'stock') { actors[n].helmet = new THREE.Group(); actors[n].bones.Head.add(actors[n].helmet); } else helmet(n); for (const m of actors[n].headGear || []) actors[n].helmet.add(m); }
 const BULK = {Pip: 1.1, Brick: 1.18, Jett: 0.93}; // chest width; the neck is scaled back so heads stay the same size
-const SCALE = 1.64 / actors.Ryze.bones.Head.getWorldPosition(new THREE.Vector3()).y; // head joint sits ~0.16 m below the helmet top for (const a of Object.values(actors)) a.body.scale.multiplyScalar(SCALE);
+const SCALE = 1.64 / actors.Ryze.bones.Head.getWorldPosition(new THREE.Vector3()).y; // head joint sits ~0.16 m below the helmet top
+// (characters stay at model scale: every camera was framed for that)
 
 // ---------- per-frame posing ----------
 const q = new THREE.Quaternion(), e = new THREE.Euler();
@@ -442,9 +448,9 @@ window.film = {
       const a = actors[name]; a.root.visible = !!s;
       if (!s) continue;
       const w = s.walk || 0; a.idle.setEffectiveWeight(1 - w); a.walk.setEffectiveWeight(w);
-      a.mixer.setTime(st.t * (w ? 1 : 0.8) + a.phase);
-      if (HELMET !== 'stock') a.bones.Head.scale.setScalar(0.01); else a.bones.Head.scale.set(1.22, 1.14, 1.2); // chunkier helmets
-      const bk = BULK[name]; if (bk) { a.bones.Spine2.scale.set(bk, 1, bk); a.bones.Neck.scale.set(1 / bk, 1, 1 / bk); }
+      a.mixer.setTime(st.t * (w ? 1 : 0.8) + a.phase); for (const [bn, cq] of a.corr) bn.quaternion.multiply(cq);
+      if (a.fresh) {} else if (HELMET !== 'stock') a.bones.Head.scale.setScalar(0.01); else a.bones.Head.scale.set(1.22, 1.14, 1.2); // chunkier helmets
+      const bk = !a.fresh && BULK[name]; if (bk) { a.bones.Spine2.scale.set(bk, 1, bk); a.bones.Neck.scale.set(1 / bk, 1, 1 / bk); }
       a.root.position.set(s.pos[0], s.pos[1] ?? groundY(s.pos[0], s.pos[2]), s.pos[2]); a.root.rotation.set(0, s.yaw + Math.PI, 0); // the model faces -z; yaw 0 means facing +z
       a.root.updateMatrixWorld(true); // fresh head position for the look-at below (the last frame's is stale after a cut)
       const B = a.bones, talk = s.talk || 0;
