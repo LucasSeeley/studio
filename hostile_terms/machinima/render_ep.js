@@ -62,7 +62,13 @@ function state(t, prevBeat) {
     const s = actors[name] = {...(actors[name] || {}), ...a};
     if (a.poseAt !== undefined) { s.poseT = (lt - a.poseAt) / (a.poseDur || 0.7); if (s.poseT < 0 && !a.poseBefore) delete s.pose; }
   }
-  for (const s of Object.values(actors)) for (const k of Object.keys(s)) if (typeof s[k] === 'function') s[k] = s[k](lt, b); // stage or beat values that move over time
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  for (const s of Object.values(actors)) {
+    // anyone moving faces the way he's going (feet first, never moonwalking or sidling)
+    if (typeof s.pos === 'function' && !s.pose) { const p1 = s.pos(lt, b), p2 = s.pos(lt + 0.2, b), dx = p2[0] - p1[0], dz = p2[2] - p1[2]; if (Math.hypot(dx, dz) > 0.03) s.moveYaw = Math.atan2(dx, dz); }
+    for (const k of Object.keys(s)) if (typeof s[k] === 'function') s[k] = s[k](lt, b); // stage or beat values that move over time
+    if (s.moveYaw !== undefined) s.yaw = s.moveYaw;
+  }
   // who is talking
   if (b.line) { const li = L[b.line], k = Math.floor((t - b.lineStart) * FPS); if (k >= 0 && k < li.env.length && actors[li.spk]) actors[li.spk].talk = li.env[k]; }
   // look targets: actor names resolve to heads; default = current speaker
@@ -72,21 +78,55 @@ function state(t, prevBeat) {
     if (Array.isArray(target) && Array.isArray(target[0])) { /* timed list: [[t, target], ...] */ target = [...target].reverse().find(x => lt >= x[0])?.[1] ?? target[0][1]; }
     if (target === undefined || target === 'speaker') target = spk && spk !== name && actors[spk] ? spk : s.idleLook;
     const v = typeof target === 'string' ? headOf(target, actors) : target;
+    // turn the body toward whoever he's looking at once the head alone can't get there (no owl necks)
+    if (v && !s.pose && s.moveYaw === undefined && s.pos) { const want = Math.atan2(v[0] - s.pos[0], v[2] - s.pos[2]), d = wrap(want - s.yaw);
+      if (Math.hypot(v[0] - s.pos[0], v[2] - s.pos[2]) > 0.4 && Math.abs(d) > 0.75) s.yaw += d - Math.sign(d) * 0.4; }
     const sm = smooth[name] ||= {look: v, yaw: s.yaw, beat: -1};
     if (sm.beat !== b.run.start) { sm.cut = true; sm.beat = b.run.start; }
     const rate = s.slowLook ? 0.05 : 0.22;
     if (v) sm.look = sm.cut || !sm.look ? v : lerp(sm.look, v, rate);
-    sm.yaw = sm.cut ? s.yaw : sm.yaw + (s.yaw - sm.yaw) * 0.18; sm.cut = false;
+    sm.yaw = sm.cut ? s.yaw : sm.yaw + wrap(s.yaw - sm.yaw) * 0.16; sm.cut = false;
     s.look = sm.look; s.yaw = sm.yaw;
   }
   // camera
-  const c = CAMS[b.shot];
+  const c = b.vcam || CAMS[b.shot];
   let cam = null;
   if (c) { const k = ss((t - b.run.start) / (b.run.end - b.run.start)); cam = {pos: lerp(c.pos, c.pos2 || c.pos, k), look: lerp(c.look, c.look2 || c.look, k), fov: c.fov || 40}; if (VERT && !NATIVE.has(b.shot)) cam.fov = vertFov(cam.fov); }
   if (cam && c.follow && actors[c.follow]) { const h = headOf(c.follow, actors); cam.look = [h[0], h[1] - 0.45, h[2]]; } // a hand-set pan that walks with one person
   const props = {};
   for (const [k, p] of Object.entries({...(stage.props || {}), ...(b.props || {})})) { props[k] = {...p}; for (const f of Object.keys(p)) if (typeof p[f] === 'function') props[k][f] = p[f](lt, b); }
   return {t, cam, actors, props};
+}
+
+// ---- phone cut: a close-up must show the speaker's face, with nobody in the way. If the hand-set angle sees the back of
+// his helmet or someone's body blocks him, swing the camera round him (same distance, same height) until both are fine.
+const camFixes = [];
+if (VERT) {
+  const rot = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)], norm = v => { const n = Math.hypot(...v) || 1; return [v[0] / n, v[1] / n]; };
+  for (const [i, b] of ep.beats.entries()) {
+    if (!b.line || !CAMS[b.shot]) continue;
+    const c = CAMS[b.shot], spk = L[b.line].spk, st = state(b.lineStart + L[b.line].dur * 0.5), s = st.actors[spk];
+    if (!s || s.pose) continue;
+    const S = headOf(spk, st.actors);
+    if (Math.hypot(c.look[0] - S[0], c.look[2] - S[2]) > 0.9) continue; // a group shot, not a shot of the speaker
+    const body = [Math.sin(s.yaw), Math.cos(s.yaw)], face = s.look ? norm([s.look[0] - S[0], s.look[2] - S[2]]) : body;
+    const facing = norm([face[0] + body[0], face[1] + body[1]]);          // the helmet points between body and gaze
+    const v0 = [c.pos[0] - S[0], c.pos[2] - S[2]];
+    const ok = v => { const u = norm(v); if (Math.acos(Math.max(-1, Math.min(1, u[0] * facing[0] + u[1] * facing[1])) ) > 62 * Math.PI / 180) return false;
+      const P = [S[0] + v[0], c.pos[1], S[2] + v[1]];
+      return Object.entries(st.actors).every(([n, a]) => { if (n === spk || !a || !a.pos) return true;
+        const ax = a.pos[0] - P[0], az = a.pos[2] - P[2], dx = S[0] - P[0], dz = S[2] - P[2], L2 = dx * dx + dz * dz, t = (ax * dx + az * dz) / L2;
+        if (t < 0.03 || t > 0.97) return true;
+        const y = P[1] + (S[1] - P[1]) * t, base = a.pos[1] ?? 0;
+        return Math.hypot(P[0] + dx * t - a.pos[0], P[2] + dz * t - a.pos[2]) > 0.42 || y > base + 2.0 || y < base; }); };
+    let best = null;
+    for (let k = 0; k <= 12 && !best; k++) for (const sg of k ? [1, -1] : [1]) { const v = rot(v0, sg * k * 15 * Math.PI / 180); if (ok(v)) { best = {v, deg: sg * k * 15}; break; } }
+    if (!best || !best.deg) continue;
+    b.vcam = {...c, pos: [S[0] + best.v[0], c.pos[1], S[2] + best.v[1]], pos2: undefined, look: c.look2 ? c.look : c.look};
+    camFixes.push(`${i} ${b.shot} ${b.line}: swung ${best.deg} deg`);
+  }
+  for (const k of Object.keys(smooth)) delete smooth[k]; // the checks above ran the clock; start the real render fresh
+  if (camFixes.length) console.log('camera fixes:\n  ' + camFixes.join('\n  '));
 }
 
 // ---- soundtrack: voices on the clock + desert wind + impact thuds ----
@@ -146,7 +186,9 @@ function soundtrack() {
   }
   if (STILLS) { // one frame from the middle of every beat, to check staging
     for (const f of fs.readdirSync(OUT)) if (f.startsWith('still_')) fs.unlinkSync(path.join(OUT, f));
+    const ONLY = process.env.ONLY ? process.env.ONLY.split(',').map(Number) : null; // ONLY=0,5,9: just those beats
     for (const [i, b] of ep.beats.entries()) {
+      if (ONLY && !ONLY.includes(i)) continue;
       const t = b.start + b.len * (b.stillAt ?? 0.6), d = await p.evaluate(s => film.render(s), state(t));
       fs.writeFileSync(path.join(OUT, `still_${String(i).padStart(2, '0')}_${b.shot}.jpg`), Buffer.from(d.split(',')[1], 'base64'));
     }
