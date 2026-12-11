@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--allow-file-access-from-files']});const p=await b.newPage();p.on('console',m=>{if(/before|after/.test(m.text()))console.log(m.text())});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('file://'+__dirname+'/web/rig.html?n='+process.argv[2]);await p.waitForFunction('window.done',null,{timeout:300000});const i=await p.evaluate(()=>window.info);delete i.hands;console.log(JSON.stringify(i,null,0));await b.close();})();

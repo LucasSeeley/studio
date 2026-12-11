@@ -42,10 +42,14 @@ function swing(boneName,endName,target){ // rotate bone so that its end points a
   const pq=b.parent.getWorldQuaternion(new THREE.Quaternion()),bq=b.getWorldQuaternion(new THREE.Quaternion());
   const nw=qw.multiply(bq);b.quaternion.copy(pq.invert().multiply(nw));S.updateMatrixWorld(true);
 }
-const idleLocal={};for(const L2 of ['Left','Right'])idleLocal[L2+'UpLeg']=bones[L2+'UpLeg'].quaternion.clone();
+const idleLocal={};for(const L2 of ['Left','Right']){idleLocal[L2+'UpLeg']=bones[L2+'UpLeg'].quaternion.clone();idleLocal[L2+'Arm']=bones[L2+'Arm'].quaternion.clone();}
+for(const L2 of ['Left','Right']){const t=out[sideOf(L2+'Hand')];if(t.hand)swing(L2+'Arm',L2+'Hand',t.hand.clone());}
 for(const L2 of ['Left','Right']){const sd=sideOf(L2+'Hand');const t=out[sd];
   if(t.foot){console.log('before',L2,wp(L2+'UpLeg').toArray(),wp(L2+'Foot').toArray(),'target',t.foot.toArray());swing(L2+'UpLeg',L2+'Foot',new THREE.Vector3(t.foot.x,wp(L2+'Foot').y,wp(L2+'Foot').z));}}
 for(const L2 of ['Left','Right'])console.log('after',L2,wp(L2+'Foot').toArray(),wp(L2+'Leg').toArray());const CORR={};for(const b of Object.keys(idleLocal))CORR[bones[b].name]=idleLocal[b].clone().invert().multiply(bones[b].quaternion).toArray();S.userData.corr=CORR;
+const OUT=+(Q.get('out')||0.12);const PRE={};for(const L2 of ['Left','Right']){const b=bones[L2+'Arm'];const sd=sideOf(L2+'Hand');const pw=b.parent.getWorldQuaternion(new THREE.Quaternion());
+  const R=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),sd*OUT); // swing the hand away from the body (about the front axis)
+  PRE[b.name]=pw.clone().invert().multiply(R).multiply(pw).toArray();}S.userData.pre=PRE;
 if(Q.get('armswing'))for(const L2 of ['Left','Right']){const sd=sideOf(L2+'Hand');const t=out[sd];
   if(t.hand){swing(L2+'Arm',L2+'Hand',t.hand.clone().add(new THREE.Vector3(0,0.03*H,0)));}
   }
@@ -55,14 +59,87 @@ for(const s of ['Left','Right'])segs.push([s+'Shoulder',s+'Arm'],[s+'Arm',s+'For
 const ext=(a,b,f)=>{const A=wp(a),B=wp(b);return B.sub(A).multiplyScalar(f).add(wp(b));};
 const SG=segs.filter(([a,b])=>bones[a]&&(bones[b]||b==='HeadTop_End'||b==='Toe_End')).map(([a,b])=>{const A=wp(a);let B;if(b==='HeadTop_End')B=ext('Neck','Head',1.6);else if(b==='Toe_End')B=ext(a.replace('ToeBase','Foot'),a,0.7);else{B=wp(b);if(b.endsWith('Middle1'))B.sub(A).multiplyScalar(1.6).add(A);}return {bone:a,idx:skel.bones.indexOf(bones[a]),A,B,arm:/Arm|Hand/.test(a)&&!/Shoulder/.test(a)};});
 const mid=wp('Hips').x;
-const si=new Uint16Array(N*4),sw=new Float32Array(N*4);const tmp=new THREE.Vector3(),ab=new THREE.Vector3();
-for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);
-  const ds=SG.map(s=>{ab.subVectors(s.B,s.A);const t=Math.max(0,Math.min(1,tmp.subVectors(v,s.A).dot(ab)/ab.lengthSq()));const p=s.A.clone().addScaledVector(ab,t);let d=v.distanceTo(p);
-    if(s.arm){const inner=Math.abs(p.x-mid)-Math.abs(v.x-mid);if(inner>0.02*H)d+=(inner-0.02*H)*3;}
-    return [d,s.idx];}).sort((a,b)=>a[0]-b[0]).slice(0,3);
+let si=new Uint16Array(N*4),sw=new Float32Array(N*4);const tmp=new THREE.Vector3(),ab=new THREE.Vector3();
+// euclidean distance of every vertex to every bone segment
+const NB=SG.length,E=new Float32Array(N*NB);
+for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);SG.forEach((s,j)=>{ab.subVectors(s.B,s.A);const t=Math.max(0,Math.min(1,tmp.subVectors(v,s.A).dot(ab)/ab.lengthSq()));const p=s.A.clone().addScaledVector(ab,t);let d=v.distanceTo(p);
+  if(s.arm){const inner=Math.abs(p.x-mid)-Math.abs(v.x-mid);if(inner>0.02*H)d+=(inner-0.02*H)*3;}E[i*NB+j]=d;});}
+console.log('STAGE E done',performance.memory?performance.memory.usedJSHeapSize:0);
+// geodesic (along the surface) distance from each bone's core, so a fist touching a thigh stays with the arm
+const nbr=Array.from({length:N},()=>[]);const ix=geo.index.array;const pv=new THREE.Vector3();
+for(let f=0;f<ix.length;f+=3)for(const [x,y] of [[ix[f],ix[f+1]],[ix[f+1],ix[f+2]],[ix[f+2],ix[f]]]){v.fromBufferAttribute(P,x);pv.fromBufferAttribute(P,y);const l=v.distanceTo(pv);nbr[x].push(y,l);nbr[y].push(x,l);}
+const G=new Float32Array(N*NB).fill(1e9);
+const HD=new Float64Array(64*N),HI=new Int32Array(64*N);
+for(let j=0;j<NB;j++){ // Dijkstra with a typed-array binary heap
+  let hn=0;const push=(d,i)=>{if(hn>=HD.length||!(d<1e9))return;let k=hn++;HD[k]=d;HI[k]=i;while(k>0){const p=(k-1)>>1;if(HD[p]<=HD[k])break;let t=HD[p];HD[p]=HD[k];HD[k]=t;t=HI[p];HI[p]=HI[k];HI[k]=t;k=p;}};
+  const pop=()=>{const d=HD[0],i=HI[0];hn--;if(hn>0){HD[0]=HD[hn];HI[0]=HI[hn];let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<hn&&HD[l]<HD[m])m=l;if(r<hn&&HD[r]<HD[m])m=r;if(m===k)break;let t=HD[m];HD[m]=HD[k];HD[k]=t;t=HI[m];HI[m]=HI[k];HI[k]=t;k=m;}}return [d,i];};
+  for(let i=0;i<N;i++){let best=1e9,bj=-1;for(let q=0;q<NB;q++)if(E[i*NB+q]<best){best=E[i*NB+q];bj=q;}if(bj===j){G[i*NB+j]=E[i*NB+j];push(E[i*NB+j],i);}}
+  while(hn>0){const [d,i]=pop();if(d>G[i*NB+j])continue;const nb=nbr[i];for(let k=0;k<nb.length;k+=2){const u=nb[k],nd=d+nb[k+1];if(nd<G[u*NB+j]){G[u*NB+j]=nd;push(nd,u);}}}
+}
+console.log('STAGE dijkstra done',performance.memory?performance.memory.usedJSHeapSize:0);
+for(let i=0;i<N;i++){
+  let ds=SG.map((s,j)=>[G[i*NB+j]<1e8?Math.max(G[i*NB+j],E[i*NB+j]):E[i*NB+j]*3,s.idx]).sort((a,b)=>a[0]-b[0]);
+  {const top=skel.bones[ds[0][1]];const ok=new Set([ds[0][1]]);if(top.parent&&top.parent.isBone)ok.add(skel.bones.indexOf(top.parent));for(const c of top.children)if(c.isBone)ok.add(skel.bones.indexOf(c));
+   ds=ds.filter(x=>ok.has(x[1])).slice(0,3);while(ds.length<3)ds.push([1e3,ds[0][1]]);}
   let tot=0;const w=ds.map(([d])=>{const x=1/Math.pow(d+0.01*H,4);tot+=x;return x;});
   for(let j=0;j<4;j++){si[i*4+j]=j<3?ds[j][1]:0;sw[i*4+j]=j<3?w[j]/tot:0;}
 }
+console.log('STAGE weights done',performance.memory?performance.memory.usedJSHeapSize:0);
+// cut webbing the generator left between a fist and the thigh it rests on: drop triangles that join an arm to a leg/hip
+{const grp=i=>{const n=skel.bones[si[i*4]].name;return /Arm|Hand/.test(n)&&!/Shoulder/.test(n)?'arm':/Hips|UpLeg|Leg|Foot|Toe/.test(n)?'leg':'body';};
+ const g=new Array(N);for(let i=0;i<N;i++)g[i]=grp(i);const keep=[];const ix=geo.index.array;let cut=0;
+ for(let f=0;f<ix.length;f+=3){const a=g[ix[f]],b=g[ix[f+1]],c=g[ix[f+2]];const set=new Set([a,b,c]);if(set.has('arm')&&set.has('leg')){cut++;continue;}keep.push(ix[f],ix[f+1],ix[f+2]);}
+ {const par=new Int32Array(N).map((_,i)=>i);const fnd=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x];}return x;};const uni=(a,b)=>{a=fnd(a);b=fnd(b);if(a!==b)par[a]=b;};
+  for(let f=0;f<keep.length;f+=3){uni(keep[f],keep[f+1]);uni(keep[f],keep[f+2]);}
+  const pk=new Map();for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);const k=Math.round(v.x*2e4)+','+Math.round(v.y*2e4)+','+Math.round(v.z*2e4);if(pk.has(k))uni(i,pk.get(k));else pk.set(k,i);}
+  const cnt=new Map();for(let f=0;f<keep.length;f+=3){const r=fnd(keep[f]);cnt.set(r,(cnt.get(r)||0)+1);}
+  const k2=[];for(let f=0;f<keep.length;f+=3)if(cnt.get(fnd(keep[f]))>=150)k2.push(keep[f],keep[f+1],keep[f+2]);window.crumbs=(keep.length-k2.length)/3;keep.length=0;for(const x of k2)keep.push(x);} // drop loose crumbs
+ geo.setIndex(keep);window.cutTris=cut;
+console.log('STAGE cut done',performance.memory?performance.memory.usedJSHeapSize:0);
+ // smooth the weights along the surface so no stray vertex follows a different bone than its neighbours (those made the specks)
+ const NBN=skel.bones.length,D=new Float32Array(N*NBN);for(let i=0;i<N;i++)for(let j=0;j<4;j++)D[i*NBN+si[i*4+j]]+=sw[i*4+j];
+ const adj=Array.from({length:N},()=>new Set());for(let f=0;f<keep.length;f+=3){const [a,b,c]=[keep[f],keep[f+1],keep[f+2]];adj[a].add(b).add(c);adj[b].add(a).add(c);adj[c].add(a).add(b);}
+ {const key=new Map();for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);const k=Math.round(v.x*2e4)+','+Math.round(v.y*2e4)+','+Math.round(v.z*2e4);if(!key.has(k))key.set(k,[]);key.get(k).push(i);}
+  window.twins=[...key.values()].filter(g=>g.length>1);for(const g of window.twins)for(const a of g)for(const b of g)if(a!==b)adj[a].add(b);} // seam twins share weights, so the UV seams never crack open
+ for(let it=0;it<4;it++){const D2=new Float32Array(D);for(let i=0;i<N;i++){const nb=adj[i];if(!nb.size)continue;for(let k=0;k<NBN;k++){let a=0;for(const u of nb)a+=D[u*NBN+k];D2[i*NBN+k]=0.5*D[i*NBN+k]+0.5*a/nb.size;}}D.set(D2);}
+ for(const g of window.twins){const acc=new Float32Array(NBN);for(const i of g)for(let k=0;k<NBN;k++)acc[k]+=D[i*NBN+k]/g.length;for(const i of g)D.set(acc,i*NBN);}
+ for(let i=0;i<N;i++){const top=[];for(let k=0;k<NBN;k++){const w=D[i*NBN+k];if(w>0)top.push([w,k]);}top.sort((a,b)=>b[0]-a[0]);const t4=top.slice(0,4);const tt=t4.reduce((a,x)=>a+x[0],0)||1;
+  for(let j=0;j<4;j++){si[i*4+j]=t4[j]?t4[j][1]:0;sw[i*4+j]=t4[j]?t4[j][0]/tt:0;}}}
+console.log('STAGE smooth done',performance.memory?performance.memory.usedJSHeapSize:0);
+{ // armor plates are rigid like a game character's: a vertex that mostly belongs to one bone belongs to it alone; only the narrow band at each joint blends two bones
+ for(let i=0;i<N;i++){const t=[0,1,2,3].map(j=>[sw[i*4+j],si[i*4+j]]).sort((a,b)=>b[0]-a[0]);
+  if(t[0][0]>0.62){si.set([t[0][1],0,0,0],i*4);sw.set([1,0,0,0],i*4);}
+  else{const tt=t[0][0]+t[1][0];si.set([t[0][1],t[1][1],0,0],i*4);sw.set([t[0][0]/tt,t[1][0]/tt,0,0],i*4);}}}
+{ // the helmet is one hard shell: everything above the collar follows the Head bone alone (no stretching when he nods)
+ const hb=skel.bones.indexOf(bones.Head), nk=wp('Neck'), hd=wp('Head'), cut=nk.y+(hd.y-nk.y)*0.55;
+ for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);if(v.y<cut)continue;let hs=0;for(let j=0;j<4;j++){const n=skel.bones[si[i*4+j]].name;if(/Head|Neck/.test(n))hs+=sw[i*4+j];}
+  if(hs>0.5){si.set([hb,0,0,0],i*4);sw.set([1,0,0,0],i*4);}}
+ // collar band just below: blend Neck->Head smoothly so the seam doesn't tear
+ window.helmetCut=cut;}
+{ // second pass on the final weights: any triangle still joining an arm piece to a leg piece goes, then loose crumbs go
+ const share=(i,re)=>{let a=0;for(let j=0;j<4;j++){const n=skel.bones[si[i*4+j]].name;if(re.test(n))a+=sw[i*4+j];}return a;};
+ const AR=/(Arm|Hand)/,LG=/(UpLeg|Leg$|Foot|Toe|Hips)/;const ix=geo.index.array;const k=[];
+ for(let f=0;f<ix.length;f+=3){const t=[ix[f],ix[f+1],ix[f+2]];const ar=t.map(i=>share(i,AR)),lg=t.map(i=>share(i,LG));if(Math.max(...ar)>0.3&&Math.max(...lg)>0.3&&Math.max(...ar)-Math.min(...ar)>0.3)continue;
+   if(t.some(i=>{if(share(i,LG)<0.5)return false;v.fromBufferAttribute(P,i);return [out[1],out[-1]].some(o=>o.hand&&v.distanceTo(o.hand)<0.075*H);}))continue; // leg bits fused into the fist
+   k.push(...t);}
+ const par=new Int32Array(N).map((_,i)=>i);const fnd=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x];}return x;};const uni=(a,b)=>{a=fnd(a);b=fnd(b);if(a!==b)par[a]=b;};
+ for(let f=0;f<k.length;f+=3){uni(k[f],k[f+1]);uni(k[f],k[f+2]);}for(const g of window.twins)for(const x of g)uni(x,g[0]);
+ const cnt=new Map();for(let f=0;f<k.length;f+=3){const r=fnd(k[f]);cnt.set(r,(cnt.get(r)||0)+1);}
+ const k2=[];for(let f=0;f<k.length;f+=3)if(cnt.get(fnd(k[f]))>=150)k2.push(k[f],k[f+1],k[f+2]);window.cut2=(ix.length-k2.length)/3;
+ // close every hole those cuts left (Fortnite-style: armor pieces are closed shells, never open seams): cap each open loop with a fan
+ const cano=new Int32Array(N).map((_,i)=>i);for(const g of window.twins)for(const x of g)cano[x]=g[0]; // UV-seam twins are one point on the surface
+ const em=new Map();const key=(a,b)=>a+'_'+b;for(let f=0;f<k2.length;f+=3){const t=[cano[k2[f]],cano[k2[f+1]],cano[k2[f+2]]];for(const [a,b] of [[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]])em.set(key(a,b),(em.get(key(a,b))||0)+1);}
+ const nxt=new Map();for(const [kk] of em){const [a,b]=kk.split('_').map(Number);if(!em.has(key(b,a)))nxt.set(a,b);} // open edge a->b
+ const PA=geo.attributes.position,UA=geo.attributes.uv,pos=[],uvA=UA?[]:null;for(let i=0;i<PA.count;i++){pos.push(PA.getX(i),PA.getY(i),PA.getZ(i));if(UA)uvA.push(UA.getX(i),UA.getY(i));}const SI=[...si],SW=[...sw];let nv=N,caps=0;const seen=new Set();
+ for(const st of nxt.keys()){if(seen.has(st))continue;const loop=[];let c=st;while(c!==undefined&&!seen.has(c)){seen.add(c);loop.push(c);c=nxt.get(c);}
+  if(c!==st||loop.length<3||loop.length>400)continue;
+  const cen=[0,0,0],acc=new Map();for(const i of loop){for(let q=0;q<3;q++)cen[q]+=pos[i*3+q]/loop.length;for(let j=0;j<4;j++)acc.set(SI[i*4+j],(acc.get(SI[i*4+j])||0)+SW[i*4+j]/loop.length);}
+  const top=[...acc].sort((a,b)=>b[1]-a[1]).slice(0,4),tt=top.reduce((a,x)=>a+x[1],0);
+  pos.push(...cen);if(uvA)uvA.push(uvA[loop[0]*2],uvA[loop[0]*2+1]);for(let j=0;j<4;j++){SI.push(top[j]?top[j][0]:0);SW.push(top[j]?top[j][1]/tt:0);}
+  for(let q=0;q<loop.length;q++)k2.push(loop[(q+1)%loop.length],loop[q],nv);nv++;caps++;}
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uvA)geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvA,2));
+ si=new Uint16Array(SI);sw=new Float32Array(SW);geo.setIndex(k2);geo.computeVertexNormals();window.caps=caps;}
+console.log('STAGE pass2 done',performance.memory?performance.memory.usedJSHeapSize:0);
 geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));geo.computeVertexNormals();
 // bind at the fitted pose
 S.updateMatrixWorld(true);
@@ -75,14 +152,14 @@ const fitQ=new Map();S.traverse(o=>{if(o.isBone)fitQ.set(o,[o.position.clone(),o
 window.check=async(t,clip)=>{ // render a pose to check deformation
   const r=window.R||(window.R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}));r.setSize(1600,900);document.body.appendChild(r.domElement);
   const sc=new THREE.Scene();sc.background=new THREE.Color(0xa8cfe8);sc.add(new THREE.HemisphereLight(0xffffff,0x8a7a60,2));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(2,4,-4);sc.add(dl);
-  if(mat.isMeshStandardMaterial){mat.metalness=0.15;mat.roughness=0.5;}mat.metalnessMap=null;mat.roughnessMap=null;
+  if(mat.isMeshStandardMaterial){mat.metalness=0.15;mat.roughness=0.5;}mat.side=THREE.DoubleSide;mat.metalnessMap=null;mat.roughnessMap=null;
   const cam=new THREE.PerspectiveCamera(30,16/9,0.1,100);cam.position.set(0,Y0+H*0.55,-H*3.4);cam.lookAt(0,Y0+H*0.5,0);
   sc.add(S);const out=[];
-  for(const [cn,tt,x,ang] of t){if(ang!==undefined){cam.position.set(Math.sin(ang)*H*3.4,Y0+H*0.55,-Math.cos(ang)*H*3.4);cam.lookAt(0,Y0+H*0.5,0);}const m2=new THREE.AnimationMixer(S);if(cn==='bind'){for(const [b,[p,q]] of fitQ){b.position.copy(p);b.quaternion.copy(q);}}else{m2.clipAction(sol.animations.find(a=>a.name===cn)).play();m2.setTime(tt);for(const [bn,q] of Object.entries(CORR)){const b=S.getObjectByName(bn);b.quaternion.multiply(new THREE.Quaternion().fromArray(q));}}
+  for(const [cn,tt,x,ang] of t){if(ang!==undefined){cam.position.set(Math.sin(ang)*H*3.4,Y0+H*0.55,-Math.cos(ang)*H*3.4);cam.lookAt(0,Y0+H*0.5,0);}const m2=new THREE.AnimationMixer(S);if(cn==='bind'){for(const [b,[p,q]] of fitQ){b.position.copy(p);b.quaternion.copy(q);}}else if(cn==='nod'){for(const [b,[p,q]] of fitQ){b.position.copy(p);b.quaternion.copy(q);}const e=new THREE.Quaternion().setFromEuler(new THREE.Euler(tt,0,0));bones.Head.quaternion.multiply(e);bones.Neck.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(tt*0.4,0,0)));}else{m2.clipAction(sol.animations.find(a=>a.name===cn)).play();m2.setTime(tt);for(const [bn,q] of Object.entries(CORR)){const b=S.getObjectByName(bn);b.quaternion.multiply(new THREE.Quaternion().fromArray(q));}for(const [bn,q] of Object.entries(PRE)){const b=S.getObjectByName(bn);b.quaternion.premultiply(new THREE.Quaternion().fromArray(q));}}
     S.position.x=x;S.updateMatrixWorld(true);r.render(sc,cam);out.push(r.domElement.toDataURL('image/jpeg',0.85));}
   return out;};
 window.exportGLB=async()=>{for(const [b,[p,q,s]] of rest){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(s);}S.position.set(0,0,0);S.updateMatrixWorld(true);
   const ex=new GLTFExporter();const buf=await ex.parseAsync(S,{binary:true,animations:sol.animations});return btoa(new Uint8Array(buf).reduce((s,c)=>s+String.fromCharCode(c),''));};
 window.dbgColor=()=>{const cols=new Float32Array(N*3);const c=new THREE.Color();for(let i=0;i<N;i++){c.setHSL((si[i*4]*0.137)%1,0.8,0.5);cols.set([c.r,c.g,c.b],i*3);}geo.setAttribute('color',new THREE.BufferAttribute(cols,3));sm.material=new THREE.MeshLambertMaterial({vertexColors:true});mat.metalness=0;};
-window.info={segs:SG.filter(g=>/Foot|Toe|Leg/.test(g.bone)).map(g=>[g.bone,g.idx,g.A.toArray().map(x=>+x.toFixed(2)),g.B.toArray().map(x=>+x.toFixed(2))]),footDom:[1,-1].map(sd=>{const c={};for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);if(v.y-Y0<0.06*H&&v.x*sd>0){const b=skel.bones[si[i*4]].name;c[b]=(c[b]||0)+1;}}return c;}),bonesW:Object.fromEntries(['Hips','LeftUpLeg','LeftLeg','LeftFoot','LeftToeBase','RightUpLeg','RightLeg','RightFoot','Head'].map(b=>[b,wp(b).toArray().map(x=>+x.toFixed(3))])),meshBB:[bb.min.toArray().map(x=>+x.toFixed(3)),bb.max.toArray().map(x=>+x.toFixed(3))],feetZ:[centroid(p=>p.y-Y0<0.05*H&&p.x>0).toArray().map(x=>+x.toFixed(3)),centroid(p=>p.y-Y0<0.05*H&&p.x<0).toArray().map(x=>+x.toFixed(3))],H,N,k,hands:out,anims:sol.animations.map(a=>a.name)};window.done=1;
+window.info={dbgSkin:(()=>{const a=geo.attributes.skinIndex,w=geo.attributes.skinWeight;let mx=0,bad=0;for(let i=0;i<a.count*4;i++){mx=Math.max(mx,a.array[i]);if(!(w.array[i]>=0))bad++;}return [a.count,geo.attributes.position.count,mx,bad,skel.bones.length,a.array.constructor.name];})(),caps:window.caps,cut2:window.cut2,crumbs:window.crumbs,cut:window.cutTris,segs:SG.filter(g=>/Foot|Toe|Leg/.test(g.bone)).map(g=>[g.bone,g.idx,g.A.toArray().map(x=>+x.toFixed(2)),g.B.toArray().map(x=>+x.toFixed(2))]),footDom:[1,-1].map(sd=>{const c={};for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);if(v.y-Y0<0.06*H&&v.x*sd>0){const b=skel.bones[si[i*4]].name;c[b]=(c[b]||0)+1;}}return c;}),bonesW:Object.fromEntries(['Hips','LeftUpLeg','LeftLeg','LeftFoot','LeftToeBase','RightUpLeg','RightLeg','RightFoot','Head'].map(b=>[b,wp(b).toArray().map(x=>+x.toFixed(3))])),meshBB:[bb.min.toArray().map(x=>+x.toFixed(3)),bb.max.toArray().map(x=>+x.toFixed(3))],feetZ:[centroid(p=>p.y-Y0<0.05*H&&p.x>0).toArray().map(x=>+x.toFixed(3)),centroid(p=>p.y-Y0<0.05*H&&p.x<0).toArray().map(x=>+x.toFixed(3))],H,N,k,hands:out,anims:sol.animations.map(a=>a.name)};window.done=1;
 </script></body></html>

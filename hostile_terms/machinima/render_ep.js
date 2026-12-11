@@ -70,7 +70,7 @@ function state(t, prevBeat) {
     if (s.moveYaw !== undefined) s.yaw = s.moveYaw;
   }
   // who is talking
-  if (b.line) { const li = L[b.line], k = Math.floor((t - b.lineStart) * FPS); if (k >= 0 && k < li.env.length && actors[li.spk]) actors[li.spk].talk = li.env[k]; }
+  if (b.line) { const li = L[b.line], k = Math.floor((t - b.lineStart) * FPS); if (k >= 0 && k < li.env.length && actors[li.spk]) { let a = 0, n = 0; for (let j = k - 1; j <= k + 1; j++) if (j >= 0 && j < li.env.length) { a += li.env[j]; n++; } actors[li.spk].talk = a / n; } } // lightly smoothed: the head bobs syllable by syllable, Red vs Blue style
   // look targets: actor names resolve to heads; default = current speaker
   const spk = b.line && L[b.line].spk;
   for (const [name, s] of Object.entries(actors)) {
@@ -79,11 +79,10 @@ function state(t, prevBeat) {
     if (target === undefined || target === 'speaker') target = spk && spk !== name && actors[spk] ? spk : s.idleLook;
     const v = typeof target === 'string' ? headOf(target, actors) : target;
     // turn the body toward whoever he's looking at once the head alone can't get there (no owl necks)
-    if (v && !s.pose && s.moveYaw === undefined && s.pos) { const want = Math.atan2(v[0] - s.pos[0], v[2] - s.pos[2]), d = wrap(want - s.yaw);
-      if (Math.hypot(v[0] - s.pos[0], v[2] - s.pos[2]) > 0.4 && Math.abs(d) > 0.75) s.yaw += d - Math.sign(d) * 0.4; }
+    // (no automatic body turns: people stay planted where they were staged and only turn their heads)
     const sm = smooth[name] ||= {look: v, yaw: s.yaw, beat: -1};
     if (sm.beat !== b.run.start) { sm.cut = true; sm.beat = b.run.start; }
-    const rate = s.slowLook ? 0.05 : 0.22;
+    const rate = s.slowLook ? 0.04 : 0.09; // unhurried head turns
     if (v) sm.look = sm.cut || !sm.look ? v : lerp(sm.look, v, rate);
     sm.yaw = sm.cut ? s.yaw : sm.yaw + wrap(s.yaw - sm.yaw) * 0.16; sm.cut = false;
     s.look = sm.look; s.yaw = sm.yaw;
@@ -202,6 +201,10 @@ function soundtrack() {
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-i', audio,
     '-vf', vf, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart',
     path.join(OUT, `${ep.file}${VERT ? ' - Vertical' : ''}.mp4`)], {stdio: ['pipe', 'inherit', 'inherit']});
+  const PATCH = process.env.PATCH && process.env.PATCH.split(',').map(Number); // PATCH=a,b: re-render just frames a..b-1 as JPEGs into out/<id>/patch (spliced in afterwards)
+  if (PATCH) { ff.kill(); const pd = path.join(OUT, 'patch'); fs.rmSync(pd, {recursive: true, force: true}); fs.mkdirSync(pd);
+    for (let i = PATCH[0]; i < PATCH[1]; i++) fs.writeFileSync(path.join(pd, `f${String(i).padStart(5, '0')}.jpg`), Buffer.from((await p.evaluate(s => film.render(s), state(i / FPS))).split(',')[1], 'base64'));
+    await br.close(); console.log('patch done', pd); return; }
   const t0 = Date.now();
   for (let i = 0; i < N; i++) {
     const d = await p.evaluate(s => film.render(s), state(i / FPS));

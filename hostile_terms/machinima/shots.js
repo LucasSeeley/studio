@@ -24,6 +24,13 @@ function two(a, b, side, {ang = 38, fov = 50, pad = 0.7, drop = 0.35, y = 0} = {
   const cx = -dx * Math.cos(r) + px * Math.sin(r), cz = -dz * Math.cos(r) + pz * Math.sin(r); // looking from a's end of the line
   return {pos: at(m, cx * d, cz * d, m[1] + y), look: [m[0], m[1] - drop, m[2]], fov};
 }
+// everyone in `ps` in one tall frame, seen from direction `from` (a point the camera sits toward); knees-up for 2-3 people, full body for more
+function group(ps, from, {fov = 52, pad = 0.6, y = 0.2, drop = 0.55} = {}) {
+  const H = ps.map(head), m = [0, 1, 2].map(i => H.reduce((a, h) => a + h[i], 0) / H.length);
+  const [dx, dz] = flat(m, from), half = Math.max(...H.map(h => Math.abs((h[0] - m[0]) * -dz + (h[2] - m[2]) * dx))) + pad;
+  const hf = Math.atan(Math.tan(fov * Math.PI / 360) * 9 / 16), d = Math.max(half / Math.tan(hf), 3.2);
+  return {pos: [m[0] + dx * d, m[1] + y, m[2] + dz * d], look: [m[0], m[1] - drop, m[2]], fov};
+}
 const axis = (A, B, side) => ({
   on: (who, o) => who === A ? single(A, B, side, o) : single(B, A, -side, o),
   ots: (who, o) => who === A ? ots(A, B, side, o) : ots(B, A, -side, o),
@@ -31,7 +38,7 @@ const axis = (A, B, side) => ({
 });
 // an episode's existing close-up kept where it is, re-lensed for the tall frame: ~1.8 m of frame height at the subject
 const tall = (c, h = 1.8) => ({pos: c.pos, look: [c.look[0], c.look[1] - 0.2, c.look[2]], fov: 2 * Math.atan(h / 2 / Math.hypot(c.pos[0] - c.look[0], c.pos[2] - c.look[2])) * 180 / Math.PI});
-module.exports = {single, ots, two, axis, head, tall};
+module.exports = {single, ots, two, group, axis, head, tall};
 
 if (require.main === module) { // self-check: a single sits off the eyeline on the asked side, and both axis singles share a side of the line
   const A = [0, null, 0], B = [4, null, 0], x = axis(A, B, 1), s1 = x.on(A), s2 = x.on(B);
