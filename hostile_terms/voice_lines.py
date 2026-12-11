@@ -13,16 +13,18 @@ key = os.environ["GEMINI_API_KEY"]
 # Lucas's voice picks (Dec 10): each pair always uses the same model, so every character sounds the same in every episode.
 # "old" = the generateContent multi-speaker call; "new" = the interactions call with per-line style. Never swap in another model:
 # if the locked one is out of quota, that pair fails and gets retried later.
-LOCK = {"Ryze_Pip": ("old", "gemini-3.1-flash-tts-preview"), "Fitz_Zane": ("new", "gemini-3.8-flash-tts"), "Brick_Jett": ("new", "gemini-3.8-flash-tts")}
+LOCK = {"Ryze_Pip": ("old", "gemini-3.1-flash-tts-preview"), "Pip": ("old", "gemini-3.1-flash-tts-preview"), "Fitz_Zane": ("new", "gemini-3.8-flash-tts"), "Brick_Jett": ("new", "gemini-3.8-flash-tts")}
 
 
 def voice_old(turns, hosts, model):
     direction = "; ".join(f"{s}: {cfg['style'][s]}" for s in hosts)
     text = (f"Read this scene as a deadpan comedy with a clear pause between lines. Voices - {direction}\n\n"
-            + "\n".join(f"{t['speaker']}: {t['text']}" for t in turns))
+            + "\n".join((f"{t['speaker']}: " if len(hosts) > 1 else "") + t['text'] for t in turns))
     body = {"contents": [{"parts": [{"text": text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
                 {"speaker": s, "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}} for s, v in hosts.items()]}}}}
+    if len(hosts) == 1:  # a character recorded alone (Pip without Ryze, so Ryze's accent can't rub off on him)
+        body["generationConfig"]["speechConfig"] = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": next(iter(hosts.values()))}}}
     resp = me.gemini(f"models/{model}:generateContent", body, key)
     return base64.b64decode(resp["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
 
