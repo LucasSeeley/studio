@@ -16,7 +16,7 @@ for lid, spk, txt in cfg['lines']:
     w = wave.open(tmp); raw = w.readframes(w.getnframes()); x = np.frombuffer(raw, np.int16).astype(float)
     d = Decoder(samprate=16000, bestpath=False, beam=1e-80, wbeam=1e-80, pbeam=1e-80)
     try:
-        d.set_align_text(norm(txt)); d.start_utt(); d.process_raw(raw, full_utt=True); d.end_utt()
+        d.set_align_text(norm(txt).replace("hairbrush", "hair brush")); d.start_utt(); d.process_raw(raw, full_utt=True); d.end_utt()
         segs = [s for s in d.seg() if s.word not in ('<s>', '</s>', '<sil>', '(NULL)')]
         a, b = segs[0].start_frame / 100, segs[-1].end_frame / 100
     except Exception as e:

@@ -1,6 +1,6 @@
 // HOSTILE TERMS — Episode 11 "Returns Policy" (Pip and Jett get traded back)
 const PI = Math.PI;
-const {tall} = require('../shots');
+const {single} = require('../shots');
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const clamp = k => Math.max(0, Math.min(1, k));
 const path = (from, to, t0, dur) => lt => { const v = lerp(from, to, clamp((lt - t0) / dur)); v[1] = null; return v; };
@@ -9,7 +9,7 @@ const n = [-u[1], u[0]];
 const C = [0, -8.5];
 const at = (a, b, y = null) => [C[0] + u[0] * a + n[0] * b, y, C[1] + u[1] * a + n[1] * b];
 const FACE_U = Math.atan2(u[0], u[1]), FACE_BACK = FACE_U - PI;
-const camFor = (a, b, side) => ({pos: at(a + side * 2.8, b + 0.6, 1.74), look: at(a, b, 1.5), fov: 23});
+const camFor = (a, b, side) => single(at(a, b), at(-a, b), side, {dist: 2.6, drop: 0.62, fov: 40}); // Red vs Blue singles: from across the gap, on the camera side of the line, waist up
 const yawTo = (p, q) => Math.atan2(q[0] - p[0], q[2] - p[2]);
 
 // start: where episode 10 left them (Jett on Knack, Pip on Bolt)
@@ -90,4 +90,4 @@ module.exports = {
 };
 
 // phone cut: the close-ups kept where they are, re-lensed for the tall frame; wides and huddles use the wide framing
-module.exports.vcams = Object.fromEntries(Object.keys(module.exports.cams).filter(k => k.endsWith('_cu') || k === 'pip_home').map(k => ['v_' + k, tall(module.exports.cams[k])]));
+module.exports.vcams = module.exports.cams;

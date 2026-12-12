@@ -1,6 +1,6 @@
 // HOSTILE TERMS — Episode 7 "Salvage Rights"
 const PI = Math.PI;
-const {tall} = require('../shots');
+const {single} = require('../shots');
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const clamp = k => Math.max(0, Math.min(1, k));
 const path = (from, to, at, dur) => lt => { const v = lerp(from, to, clamp((lt - at) / dur)); v[1] = null; return v; };
@@ -12,7 +12,7 @@ const C = [TANK[0] + n[0] * 5.5, TANK[1] + n[1] * 5.5];
 const at = (a, b, y = null) => [C[0] + u[0] * a + n[0] * b, y, C[1] + u[1] * a + n[1] * b];
 const FACE_U = Math.atan2(u[0], u[1]), FACE_BACK = FACE_U - PI;
 const head = (a, b) => at(a, b, 1.5);
-const camFor = (a, b, side) => ({pos: at(a + side * 2.8, b + 0.6, 1.74), look: at(a, b, 1.5), fov: 23}); // from the other team's side, on the camera side of the line
+const camFor = (a, b, side) => single(at(a, b), at(-a, b), side, {dist: 2.6, drop: 0.62, fov: 40}); // Red vs Blue singles: from across the gap, on the camera side of the line, waist up
 
 // each team stands side by side facing the other team, 4.4m apart
 const SPOT = {Pip: [-2.2, -0.9], Ryze: [-2.2, 0], Fitz: [-2.2, 0.9], Brick: [2.2, -0.9], Zane: [2.2, 0], Jett: [2.2, 0.9]};
@@ -65,7 +65,7 @@ module.exports = {
     {shot: 'pip_cu', stage: 'talk', line: 'p1', pre: 0.4, acts: {Pip: {look: 'Ryze'}}},
     {shot: 'ryze_cu', stage: 'talk', line: 'r3', pre: 0.5, post: 0.6, acts: {Ryze: {look: 'Pip'}}},
     {shot: 'bolt_walk', stage: 'boltin', dur: 3.6},
-    {shot: 'wide', stage: 'standoff', v: 'v_zane_cu', line: 'z1', pre: 0.2, acts: {Zane: {look: 'Ryze', arm: lt => lt > 1.2 ? 0.7 : 0}}},
+    {shot: 'zane_cu', stage: 'standoff', line: 'z1', pre: 0.2, acts: {Zane: {look: 'Ryze', arm: lt => lt > 1.2 ? 0.7 : 0}}},
     {shot: 'fitz_cu', stage: 'standoff', line: 'f2', acts: {Fitz: {look: 'Zane'}}},
     {shot: 'jett_cu', stage: 'standoff', line: 'j1', acts: {Jett: {look: 'Fitz'}}},
     {shot: 'ryze_cu', stage: 'standoff', line: 'r4', pre: 0.3, acts: {Ryze: {look: 'Zane', arm: lt => lt > 2.0 ? 0.6 : 0}}},
@@ -94,4 +94,4 @@ module.exports = {
 };
 
 // phone cut: the close-ups kept where they are, re-lensed for the tall frame; wides use the wide framing
-module.exports.vcams = Object.fromEntries(['ryze_cu', 'pip_cu', 'fitz_cu', 'zane_cu', 'jett_cu', 'brick_cu'].map(k => ['v_' + k, tall(module.exports.cams[k])]));
+module.exports.vcams = module.exports.cams;

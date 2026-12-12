@@ -20,6 +20,15 @@ for pair in cfg['pairs']:
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{VD}/raw_{name}.wav', '-ar', '16000', '-ac', '1', tmp], check=True)
     words = [norm(l[2]).split() for l in lines]
     d = Decoder(samprate=16000, bestpath=False, beam=1e-80, wbeam=1e-80, pbeam=1e-80)  # wide beams: default ones give up on some takes
+    def known(w):
+        try: return d.lookup_word(w) is not None
+        except Exception: return False
+    def fix(w):  # a word the dictionary lacks: split a compound into two words it knows (hairbrush -> hair brush)
+        if known(w): return [w]
+        for k in range(2, len(w) - 1):
+            if known(w[:k]) and known(w[k:]): return [w[:k], w[k:]]
+        return [w]
+    words = [[p for w in ws for p in fix(w)] for ws in words]
     d.set_align_text(' '.join(w for ws in words for w in ws))
     wv = wave.open(tmp); d.start_utt(); d.process_raw(wv.readframes(wv.getnframes()), full_utt=True); d.end_utt()
     segs = [s for s in d.seg() if s.word not in ('<s>', '</s>', '<sil>', '(NULL)')]

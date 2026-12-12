@@ -53,8 +53,8 @@ const cams = {
   zane_b: S(Z, [8, null, -0.7], -1), jett_b: S(J, [8, null, 2.2], 1), brick_b: S(B, [8, null, 0.9], 1),
   // round the crate
   crate_wide: {pos: [-6.4, 3.0, 21.0], look: [-6.4, 1.0, 7.4], fov: 46},
-  ryze_zane: S(Rc, Zc, 1), zane_ryze: S(Zc, Rc, -1), jett_ryze: S(Jc, Rc, -1), fitz_jett: S(Fc, Jc, 1), brick_pip: S(Bc, Pc, 1),
-  pip_read: {pos: [-4.4, 2.3, 4.9], look: [-7.5, 1.05, 9.3], fov: 38},            // across the open crate onto Pip
+  ryze_zane: S(Rc, Zc, 1), zane_ryze: S(Zc, Rc, -1), jett_ryze: S(Jc, Rc, 1), fitz_jett: S(Fc, Jc, -1), brick_pip: S(Bc, Pc, 1),
+  pip_read: single(Pc, CRATE, 1, {dist: 4.6, ang: 14, up: 0.55, drop: 0.55, fov: 40}),   // from beyond the crate, high enough to see over the open lid            // across the open crate onto Pip
   ryze_pip: S(Rc, Pc, -1), zane_pip: S(Zc, Pc, -1), jett_pip: S(Jc, Pc, -1), brick_jett: ots(Bc, Jc, 1, {back: 1.2, wide: 0.45, fov: 42}), jett_brick: ots(Jc, Bc, -1, {back: 1.2, wide: 0.45, fov: 42}),
   fitz_ryze: S(Fc, Rc, 1), zane_fitz: S(Zc, Fc, -1), fitz_zane: S(Fc, Zc, -1), pip_ryze: S(Pc, Rc, 1), pip_zane: S(Pc, Zc, -1),
   end_wide: {pos: [-6.4, 5.5, 19.5], pos2: [-6.4, 7.5, 23.0], look: [-6.4, 0.9, 7.2], fov: 46},

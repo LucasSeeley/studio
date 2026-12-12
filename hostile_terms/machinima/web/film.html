@@ -243,7 +243,7 @@ const tint = (o, color) => { o.traverse(c => { if (c.isMesh) c.material = M(colo
   // cacti and dead trees out on the flats, away from the playing area (x -26..26, z -12..12)
   for (const [x, z, h] of [[-14, -18, 3.2], [9, -19, 2.6], [22, 15, 3.6], [-20, 16, 2.8], [3, 21, 3.0], [31, -6, 2.4], [-33, 5, 3.4], [-6, -26, 2.2], [17, -24, 3.1], [-27, -16, 2.5]])
     put(['Cactus', 'Cactus2', 'Cactus3'][Math.floor(R() * 3)], x, z, R() * 6.28, h);
-  for (const [x, z] of [[-11, -15], [26, -13], [-29, 13]]) put(['DeadTree_1', 'DeadTree_2'][Math.floor(R() * 2)], x, z, R() * 6.28, 4.2);
+  for (const [x, z] of [[-46, -30], [46, -30], [-38, 26]]) put(['DeadTree_1', 'DeadTree_2'][Math.floor(R() * 2)], x, z, R() * 6.28, 4.2);
   put('Skull', 6.2, -5.6, 0.7, 0.35); put('Bones', 5.5, -6.2, 1.9, 0.25); put('Skull', -17.5, 9.5, 2.4, 0.35);
   for (let i = 0; i < 18; i++) { const a = R() * 6.28, d = 30 + R() * 30; put('Bush_Common', Math.cos(a) * d, Math.sin(a) * d, R() * 6.28, 0.6 + R() * 0.5); }
   for (let i = 0; i < 14; i++) { const a = R() * 6.28, d = 34 + R() * 30; const n = ['Boulder3', 'Boulder4', 'Boulder5'][Math.floor(R() * 3)], rr = R() * 6.28, hh = 1 + R() * 2; put(n, Math.cos(a) * d, Math.sin(a) * d, rr, hh * 1.2); } // real scanned boulders, not low-poly lumps

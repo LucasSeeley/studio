@@ -1,12 +1,12 @@
 // HOSTILE TERMS — Episode 10 "Arms Race" (Jett on Knack, Pip on Bolt)
 const PI = Math.PI;
-const {tall} = require('../shots');
+const {single} = require('../shots');
 const u = [-1, 0];
 const n = [-u[1], u[0]];
 const C = [0, -8.5];
 const at = (a, b, y = null) => [C[0] + u[0] * a + n[0] * b, y, C[1] + u[1] * a + n[1] * b];
 const FACE_U = Math.atan2(u[0], u[1]), FACE_BACK = FACE_U - PI;
-const camFor = (a, b, side) => ({pos: at(a + side * 2.8, b + 0.6, 1.74), look: at(a, b, 1.5), fov: 23});
+const camFor = (a, b, side) => single(at(a, b), at(-a, b), side, {dist: 2.6, drop: 0.62, fov: 40}); // Red vs Blue singles: from across the gap, on the camera side of the line, waist up
 
 // same spots as the end of episode 8
 const SPOT = {Jett: [-2.2, -0.9], Ryze: [-2.2, 0], Fitz: [-2.2, 0.9], Brick: [2.2, -0.9], Zane: [2.2, 0], Pip: [2.2, 0.9]};
@@ -74,4 +74,4 @@ module.exports = {
 };
 
 // phone cut: the close-ups kept where they are, re-lensed for the tall frame; wides and huddles use the wide framing
-module.exports.vcams = Object.fromEntries(Object.keys(module.exports.cams).filter(k => k.endsWith('_cu') || k === 'pip_home').map(k => ['v_' + k, tall(module.exports.cams[k])]));
+module.exports.vcams = module.exports.cams;

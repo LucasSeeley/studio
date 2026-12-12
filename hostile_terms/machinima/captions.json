@@ -1,6 +1,6 @@
 {
  "_tags": "\n\n#hostileterms #animation #comedy #machinima #series",
- "_slots": "Ep 3 (Leverage, episodes/ep4.js) POSTED Fri Dec 11 ~19:08. Ep 4 Mail Call = new script, episodes/ep3.js, voices pending",
+ "_slots": "Ep 3 Leverage posted Dec 11 ~19:08; Ep 4 Mail Call (new look) posted Dec 12 ~08:23. Next: Ep 5 Group Therapy — Lucas wants new AND old look versions, he picks.",
  "ep3": {
   "title": "Hostile Terms - Ep 3: Leverage",
   "text": "Ep 3: Leverage. Bolt takes a prisoner. The prisoner wants a hat. 🪖",
@@ -12,7 +12,8 @@
   "title": "Hostile Terms - Ep 4: Mail Call",
   "text": "Ep 4: Mail Call. A crate falls from the sky. Ryze assumes it's an attack. 📦",
   "at": null,
-  "file": "ep3"
+  "file": "ep3",
+  "posted": "2026-12-12T08:23-05:00 via Buffer post 6b1d4ab2eb81417f370ecddf (new look; old-look version also rendered)"
  },
  "ep5": {
   "title": "Hostile Terms - Ep 5: Group Therapy",

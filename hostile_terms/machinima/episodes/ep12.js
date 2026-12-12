@@ -1,13 +1,13 @@
 // HOSTILE TERMS — Episode 12 "Talent Show" (back in original teams, at the broken tank)
 const PI = Math.PI;
-const {tall} = require('../shots');
+const {single} = require('../shots');
 const TANK = [12, 5];
 const u = [-Math.cos(2.3), Math.sin(2.3)];
 const n = [-u[1], u[0]];
 const C = [TANK[0] + n[0] * 5.5, TANK[1] + n[1] * 5.5];
 const at = (a, b, y = null) => [C[0] + u[0] * a + n[0] * b, y, C[1] + u[1] * a + n[1] * b];
 const FACE_U = Math.atan2(u[0], u[1]), FACE_BACK = FACE_U - PI;
-const camFor = (a, b, side) => ({pos: at(a + side * 2.8, b + 0.6, 1.74), look: at(a, b, 1.5), fov: 23});
+const camFor = (a, b, side) => single(at(a, b), at(-a, b), side, {dist: 2.6, drop: 0.62, fov: 40}); // Red vs Blue singles: from across the gap, on the camera side of the line, waist up
 
 const SPOT = {Pip: [-2.2, -0.9], Ryze: [-2.2, 0], Fitz: [-2.2, 0.9], Brick: [2.2, -0.9], Zane: [2.2, 0], Jett: [2.2, 0.9]};
 const stand = (name, yaw) => ({pos: at(...SPOT[name]), yaw, idleLook: 'speaker'});
@@ -48,7 +48,7 @@ module.exports = {
     {shot: 'brick_cu', stage: 'all', line: 'b2', pre: 0.1, post: 0.4, acts: {Brick: {look: 'Jett'}}},
     {shot: 'ryze_cu', stage: 'all', line: 'r2', pre: 0.4, acts: {Ryze: {look: 'Pip'}}},
     {shot: 'pip_cu', stage: 'all', line: 'p1', pre: 0.5, post: 0.3, acts: {Pip: {look: 'Brick'}}},
-    {shot: 'quiet_wide', stage: 'all', dur: 3.2, acts: lookPip},
+    {shot: 'pip_cu', stage: 'all', dur: 3.2, acts: lookPip},
     {shot: 'pip_cu', stage: 'all', dur: 1.4, acts: lookPip},
     {shot: 'zane_cu', stage: 'all', line: 'z4', pre: 0.2, acts: {...lookPip, Zane: {look: 'Fitz'}}},
     {shot: 'fitz_cu', stage: 'all', line: 'f3', pre: 0.4, acts: {...lookPip, Fitz: {look: 'Zane'}}},
@@ -70,4 +70,4 @@ module.exports = {
 };
 
 // phone cut: the close-ups kept where they are, re-lensed for the tall frame; wides and huddles use the wide framing
-module.exports.vcams = Object.fromEntries(Object.keys(module.exports.cams).filter(k => k.endsWith('_cu') || k === 'pip_home').map(k => ['v_' + k, tall(module.exports.cams[k])]));
+module.exports.vcams = module.exports.cams;

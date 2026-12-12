@@ -1,30 +1,22 @@
 // HOSTILE TERMS — Episode 6 "Happy Birthday, Pip"
 const PI = Math.PI;
-const {tall} = require('../shots');
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const clamp = k => Math.max(0, Math.min(1, k));
 const path = (from, to, at, dur) => lt => { const v = lerp(from, to, clamp((lt - at) / dur)); v[1] = null; return v; };
-const CAKE = {pos: [-13.4, null, 2.0]};
-const knack = {
-  Pip: {pos: [-14.6, null, 1.6], yaw: -2.16, idleLook: 'speaker'},
-  Fitz: {pos: [-15.8, null, 0.8], yaw: 0.98, idleLook: 'speaker'},
-  Ryze: {pos: [-16.4, null, 2.6], yaw: 2.08, idleLook: 'speaker'},
-};
-const knackEast = {
-  Pip: {pos: [-14.6, null, 1.6], yaw: PI / 2, idleLook: 'speaker'},
-  Fitz: {pos: [-15.8, null, 0.8], yaw: PI / 2 - 0.3, idleLook: 'speaker'},
-  Ryze: {pos: [-16.4, null, 2.6], yaw: PI / 2 + 0.2, idleLook: 'speaker'},
-};
-const bolt = {
-  Zane: {pos: [-12.2, null, 1.0], yaw: -PI / 2, idleLook: 'speaker'},
-  Brick: {pos: [-11.7, null, 2.5], yaw: -PI / 2, idleLook: 'speaker'},
-  Jett: {pos: [-12.4, null, 3.7], yaw: -PI / 2 - 0.3, idleLook: 'speaker'},
-};
-const walkers = { // they come round the rock (clear of it and the ledge), then stop
-  Zane: {pos: path([-6.4, 0, 0.6], [-9.0, 0, 0.9], 0, 2.0), yaw: -PI / 2, walk: lt => lt < 2.0 ? 1 : 0, idleLook: [-15, 1.6, 1.5]},
-  Brick: {pos: path([-5.9, 0, 2.2], [-8.1, 0, 2.4], 0, 1.7), yaw: -PI / 2, walk: lt => lt < 1.7 ? 1 : 0, idleLook: [-15, 1.6, 1.5]},
-  Jett: {pos: path([-6.1, 0, 3.6], [-8.7, 0, 3.8], 0, 2.0), yaw: -PI / 2, walk: lt => lt < 2.0 ? 1 : 0, idleLook: [-15, 1.6, 1.5]},
-};
+const {single} = require('../shots');
+const yawTo = (a, b) => Math.atan2(b[0] - a[0], b[2] - a[2]);
+// Red vs Blue staging: Knack stand in a loose triangle out front of their base; Bolt walk all the way over and stop facing them across the cake
+const PP = [-13.4, null, 1.4], FF = [-15.9, null, 0.0], RR = [-16.6, null, 3.2];
+const ZZ = [-10.4, null, 0.2], BB = [-9.9, null, 1.9], JJ = [-10.3, null, 3.6];
+const CAKE = {pos: [-11.9, null, 1.8]};
+const tri = {Pip: {pos: PP, yaw: yawTo(PP, [-15.6, 0, 1.4]), idleLook: 'speaker'}, Fitz: {pos: FF, yaw: yawTo(FF, [-14.9, 0, 2.0]), idleLook: 'speaker'}, Ryze: {pos: RR, yaw: yawTo(RR, [-14.6, 0, 1.4]), idleLook: 'speaker'}};
+const east = {Pip: {pos: PP, yaw: PI / 2, idleLook: 'speaker'}, Fitz: {pos: FF, yaw: PI / 2 - 0.25, idleLook: 'speaker'}, Ryze: {pos: RR, yaw: PI / 2 + 0.25, idleLook: 'speaker'}};
+const knack = tri, knackEast = east;
+const bolt = {Zane: {pos: ZZ, yaw: -PI / 2, idleLook: 'speaker'}, Brick: {pos: BB, yaw: -PI / 2, idleLook: 'speaker'}, Jett: {pos: JJ, yaw: -PI / 2 - 0.2, idleLook: 'speaker'}};
+const ease = k => k * k * (3 - 2 * k);
+const go = (from, to, dur) => ({pos: lt => { const v = lerp(from, to, ease(clamp(lt / dur))); v[1] = null; return v; }, yaw: yawTo(from, to), walk: lt => lt < dur ? 1 : 0, idleLook: [-15, 1.6, 1.5]});
+const walkers = {Zane: go([-1.6, 0, 6.4], ZZ, 6.2), Brick: go([-1.2, 0, 7.8], BB, 6.0), Jett: go([-1.8, 0, 9.2], JJ, 6.2)};   // the long walk over, south of the rock
+const M = {dist: 2.4, drop: 0.62, fov: 40}, S = (a, b, side) => single(a, b, side, M);
 
 module.exports = {
   id: 'ep6', file: 'Hostile Terms - Ep 6 - Happy Birthday Pip',
@@ -40,52 +32,46 @@ module.exports = {
   },
   cams: {
     est: {pos: [-4, 4.5, 12], pos2: [-6, 3.8, 10], look: [-15, 1.0, 1.5], fov: 44},
-    two_pf: {pos: [-12.9, 1.75, -1.4], pos2: [-13.2, 1.72, -1.1], look: [-15.2, 1.4, 1.2], fov: 40},
-    pip_cu: {pos: [-17.4, 1.74, 1.05], look: [-14.6, 1.5, 1.6], fov: 32},
-    fitz_cu: {pos: [-14.2, 1.74, 3.17], look: [-15.8, 1.5, 0.8], fov: 32},
-    ryze_cu: {pos: [-14.4, 1.75, 3.7], look: [-16.4, 1.55, 2.6], fov: 36},
-    knack_wide: {pos: [-12.0, 2.1, 5.6], look: [-15.4, 1.0, 1.6], fov: 42},
-    bolt_walk: {pos: [-7.0, 1.6, 7.5], pos2: [-8.5, 1.6, 7.5], look: [-4.5, 1.1, 2.2], look2: [-8.5, 1.1, 2.2], fov: 42},
-    party_wide: {pos: [-13.8, 2.4, 7.8], pos2: [-13.8, 2.3, 7.2], look: [-13.8, 0.8, 1.9], fov: 46},
-    zane_cu: {pos: [-14.5, 1.75, 0.2], look: [-12.2, 1.55, 1.0], fov: 36},
-    jett_cu: {pos: [-14.6, 1.75, 4.4], look: [-12.4, 1.55, 3.7], fov: 36},
-    brick_cu: {pos: [-14.4, 1.75, 2.9], look: [-11.7, 1.55, 2.5], fov: 36},
-    cake_cu: {pos: [-12.6, 0.95, 3.4], look: [-13.4, 0.3, 2.0], fov: 40},
-    pip_east: {pos: [-12.9, 1.72, 2.2], look: [-14.6, 1.55, 1.6], fov: 36},
-    fitz_east: {pos: [-13.7, 1.72, 0.2], look: [-15.8, 1.55, 0.8], fov: 36},
-    ryze_east: {pos: [-14.2, 1.75, 3.4], look: [-16.4, 1.55, 2.6], fov: 36},
-    end_wide: {pos: [-10, 5, 13], pos2: [-9, 7, 17], look: [-14, 0.8, 2], fov: 42},
+    knack_wide: {pos: [-12.4, 2.2, 10.6], look: [-15.6, 1.0, 1.4], fov: 50},
+    pip_fitz: S(PP, FF, 1), fitz_pip: S(FF, PP, -1), ryze_pip: S(RR, PP, 1), pip_ryze: S(PP, RR, -1), fitz_ryze: S(FF, RR, 1),
+    bolt_walk: {pos: [-5.2, 1.7, 12.6], look: [-7.0, 1.1, 4.0], fov: 52},
+    party_wide: {pos: [-13.1, 2.6, 15.0], look: [-13.1, 1.1, 1.8], fov: 56},
+    cake_cu: {pos: [-11.2, 1.1, 3.4], look: [-11.9, 0.3, 1.8], fov: 40},
+    zane_pip: S(ZZ, PP, 1), jett_pip: S(JJ, PP, -1), brick_pip: S(BB, PP, -1), zane_jett: S(ZZ, JJ, 1), jett_zane: S(JJ, ZZ, -1), zane_ryze: S(ZZ, RR, 1),
+    pip_e: S(PP, BB, -1), fitz_e: S(FF, ZZ, 1), ryze_e: S(RR, ZZ, -1), fitz_pe: S(FF, PP, -1),
+    end_wide: {pos: [-10, 5, 13], pos2: [-9, 7, 17], look: [-13.6, 0.8, 2], fov: 46},
   },
+  vcams: null,
   beats: [
     {shot: 'est', stage: 'knack', dur: 3.0},
-    {shot: 'two_pf', stage: 'knack', line: 'p1', pre: 0.3},
-    {shot: 'fitz_cu', stage: 'knack', line: 'f1', pre: 0.4},
-    {shot: 'pip_cu', stage: 'knack', line: 'p2', pre: 0.3},
-    {shot: 'fitz_cu', stage: 'knack', line: 'f2', pre: 0.3},
-    {shot: 'pip_cu', stage: 'knack', line: 'p3'},
+    {shot: 'knack_wide', stage: 'knack', line: 'p1', pre: 0.3},
+    {shot: 'fitz_pip', stage: 'knack', line: 'f1', pre: 0.4},
+    {shot: 'pip_fitz', stage: 'knack', line: 'p2', pre: 0.3},
+    {shot: 'fitz_pip', stage: 'knack', line: 'f2', pre: 0.3},
+    {shot: 'pip_fitz', stage: 'knack', line: 'p3'},
     {shot: 'knack_wide', stage: 'knack', line: 'r1', pre: 0.5, acts: {Pip: {look: 'Ryze'}, Fitz: {look: 'Ryze'}}},
-    {shot: 'fitz_cu', stage: 'knack', line: 'f3', acts: {Fitz: {look: 'Ryze'}}},
-    {shot: 'ryze_cu', stage: 'knack', line: 'r2', acts: {Ryze: {look: 'Pip', arm: lt => lt > 3.2 ? 0.8 : 0}}},
-    {shot: 'pip_cu', stage: 'knack', line: 'p4', pre: 0.5, acts: {Pip: {look: 'Ryze'}}},
-    {shot: 'ryze_cu', stage: 'knack', line: 'r3', pre: 0.4, post: 0.6, acts: {Ryze: {look: 'Pip'}}},
-    {shot: 'bolt_walk', stage: 'walk', dur: 4.2},
+    {shot: 'fitz_ryze', stage: 'knack', line: 'f3', acts: {Fitz: {look: 'Ryze'}}},
+    {shot: 'ryze_pip', stage: 'knack', line: 'r2', acts: {Ryze: {look: 'Pip', arm: lt => lt > 3.2 ? 0.8 : 0}}},
+    {shot: 'pip_ryze', stage: 'knack', line: 'p4', pre: 0.5, acts: {Pip: {look: 'Ryze'}}},
+    {shot: 'ryze_pip', stage: 'knack', line: 'r3', pre: 0.4, post: 0.6, acts: {Ryze: {look: 'Pip'}}},
+    {shot: 'bolt_walk', stage: 'walk', dur: 6.4},
     {shot: 'party_wide', stage: 'party', line: 'z1', pre: 0.3, acts: {Zane: {arm: lt => lt > 1.6 ? 0.7 : 0}}},
     {shot: 'cake_cu', stage: 'party', dur: 1.3},
-    {shot: 'jett_cu', stage: 'party', line: 'j1', pre: 0.2, acts: {Jett: {look: [-13.4, 0.3, 2.0]}}},
-    {shot: 'brick_cu', stage: 'party', line: 'b1', pre: 0.4, acts: {Brick: {look: [-13.4, 0.3, 2.0]}}},
-    {shot: 'zane_cu', stage: 'party', line: 'z2', acts: {Zane: {look: 'Jett'}}},
-    {shot: 'jett_cu', stage: 'party', line: 'j2', acts: {Jett: {look: 'Zane'}}},
-    {shot: 'fitz_east', stage: 'party', line: 'f4', pre: 0.4, acts: {Fitz: {look: [[0, 'Zane'], [2.0, 'Pip']]}}},
-    {shot: 'pip_east', stage: 'party', line: 'p5', pre: 0.5, acts: {Pip: {look: [-13.4, 0.3, 2.0]}}},
-    {shot: 'fitz_east', stage: 'party', line: 'f5', pre: 0.2, acts: {Fitz: {look: 'Pip'}}},
-    {shot: 'party_wide', stage: 'after', v: 'v_pip_east', line: 'p6', pre: 0.8, post: 1.0, acts: {Pip: {look: [-12, 1.7, 7]}}},
-    {shot: 'brick_cu', stage: 'after', line: 'b2', pre: 0.3, post: 0.4, acts: {Brick: {look: 'Pip'}}},
-    {shot: 'pip_east', stage: 'after', line: 'p7', pre: 0.4, acts: {Pip: {look: [[0, 'Fitz'], [2.0, 'Ryze']]}}},
-    {shot: 'fitz_east', stage: 'after', line: 'f6', acts: {Fitz: {look: 'Pip'}}},
-    {shot: 'pip_east', stage: 'after', line: 'p8', post: 0.6, acts: {Pip: {look: 'Fitz'}}},
-    {shot: 'ryze_east', stage: 'after', line: 'r4', pre: 0.4, acts: {Ryze: {look: 'Zane'}}},
-    {shot: 'zane_cu', stage: 'after', line: 'z3', acts: {Zane: {look: 'Ryze'}}},
-    {shot: 'ryze_east', stage: 'after', line: 'r5', post: 0.5, acts: {Ryze: {look: 'Zane', arm: lt => lt > 0.5 ? 0.9 : 0}}},
+    {shot: 'jett_pip', stage: 'party', line: 'j1', pre: 0.2, acts: {Jett: {look: [-11.9, 0.3, 1.8]}}},
+    {shot: 'brick_pip', stage: 'party', line: 'b1', pre: 0.4, acts: {Brick: {look: [-11.9, 0.3, 1.8]}}},
+    {shot: 'zane_jett', stage: 'party', line: 'z2', acts: {Zane: {look: 'Jett'}}},
+    {shot: 'jett_zane', stage: 'party', line: 'j2', acts: {Jett: {look: 'Zane'}}},
+    {shot: 'fitz_e', stage: 'party', line: 'f4', pre: 0.4, acts: {Fitz: {look: [[0, 'Zane'], [2.0, 'Pip']]}}},
+    {shot: 'pip_e', stage: 'party', line: 'p5', pre: 0.5, acts: {Pip: {look: [-11.9, 0.3, 1.8]}}},
+    {shot: 'fitz_pe', stage: 'party', line: 'f5', pre: 0.2, acts: {Fitz: {look: 'Pip'}}},
+    {shot: 'pip_e', stage: 'after', line: 'p6', pre: 0.8, post: 1.0, acts: {Pip: {look: [-12, 1.7, 7]}}},
+    {shot: 'brick_pip', stage: 'after', line: 'b2', pre: 0.3, post: 0.4, acts: {Brick: {look: 'Pip'}}},
+    {shot: 'pip_e', stage: 'after', line: 'p7', pre: 0.4, acts: {Pip: {look: [[0, 'Fitz'], [2.0, 'Ryze']]}}},
+    {shot: 'fitz_pe', stage: 'after', line: 'f6', acts: {Fitz: {look: 'Pip'}}},
+    {shot: 'pip_e', stage: 'after', line: 'p8', post: 0.6, acts: {Pip: {look: 'Fitz'}}},
+    {shot: 'ryze_e', stage: 'after', line: 'r4', pre: 0.4, acts: {Ryze: {look: 'Zane'}}},
+    {shot: 'zane_ryze', stage: 'after', line: 'z3', acts: {Zane: {look: 'Ryze'}}},
+    {shot: 'ryze_e', stage: 'after', line: 'r5', post: 0.5, acts: {Ryze: {look: 'Zane', arm: lt => lt > 0.5 ? 0.9 : 0}}},
     {shot: 'end_wide', stage: 'after', dur: 2.6},
     {shot: 'black', dur: 0.6},
     {shot: 'title', dur: 3.2},
@@ -93,5 +79,4 @@ module.exports = {
 };
 
 // phone cut: every close-up kept where it is, re-lensed for the tall frame; wides and two-shots use the wide framing
-module.exports.vcams = Object.fromEntries(['pip_cu', 'fitz_cu', 'ryze_cu', 'zane_cu', 'jett_cu', 'brick_cu', 'cake_cu', 'pip_east', 'fitz_east', 'ryze_east']
-  .map(k => ['v_' + k, tall(module.exports.cams[k], k === 'cake_cu' ? 1.2 : 1.8)]));
+module.exports.vcams = module.exports.cams;
