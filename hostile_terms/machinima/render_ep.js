@@ -23,7 +23,11 @@ for (const [id, spk] of Object.entries(ep.speakers)) {
   for (let i = 0; i + hop <= s.length; i += hop) { let e = 0; for (let j = 0; j < hop; j++) e += s[Math.floor(i + j)] ** 2; env.push(Math.sqrt(e / hop)); }
   const peak = [...env].sort((a, b) => a - b)[Math.floor(env.length * 0.95)] || 1;
   let v = 0; const sm = env.map(x => { const t = Math.min(1, x / peak); v += (t - v) * (t > v ? 0.6 : 0.25); return v; });
-  L[id] = {file: f, spk, dur: s.length / rate, env: sm};
+  // Red vs Blue talking: the helmet dips with each stressed word and comes back up in the gaps, in time with the voice.
+  // loudness minus its own slow average = the rhythm of the speech (a held-down head never comes out of it)
+  let slow = 0, l1 = 0, l2 = 0; const rh = sm.map(x => { slow += (x - slow) * 0.1; const h = Math.max(0, x - slow * 0.9); l1 += (h - l1) * 0.5; l2 += (l1 - l2) * 0.5; return l2; });
+  const rp = [...rh].sort((a, b) => a - b)[Math.floor(rh.length * 0.95)] || 1, nod = rh.map(x => Math.min(1, x / rp));
+  L[id] = {file: f, spk, dur: s.length / rate, env: nod};
 }
 
 // ---- lay the beats out on the clock ----
@@ -70,7 +74,7 @@ function state(t, prevBeat) {
     if (s.moveYaw !== undefined) s.yaw = s.moveYaw;
   }
   // who is talking
-  if (b.line) { const li = L[b.line], k = Math.floor((t - b.lineStart) * FPS); if (k >= 0 && k < li.env.length && actors[li.spk]) { let a = 0, n = 0; for (let j = k - 1; j <= k + 1; j++) if (j >= 0 && j < li.env.length) { a += li.env[j]; n++; } actors[li.spk].talk = a / n; } } // lightly smoothed: the head bobs syllable by syllable, Red vs Blue style
+  if (b.line) { const li = L[b.line], k = Math.floor((t - b.lineStart) * FPS); if (k >= 0 && k < li.env.length && actors[li.spk]) { actors[li.spk].talk = li.env[k]; } } // lightly smoothed: the head bobs syllable by syllable, Red vs Blue style
   // look targets: actor names resolve to heads; default = current speaker
   const spk = b.line && L[b.line].spk;
   for (const [name, s] of Object.entries(actors)) {

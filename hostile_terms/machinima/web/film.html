@@ -446,6 +446,23 @@ function angularHelmet(name) {
   g.scale.setScalar(96); g.position.set(0, -1, 0); actors[name].helmet = g; actors[name].bones.Head.add(g);
 }
 for (const n of Object.keys(CAST)) { if (actors[n].fresh) { actors[n].helmet = new THREE.Group(); actors[n].bones.Head.add(actors[n].helmet); continue; } if (HELMET === 'stock') { actors[n].helmet = new THREE.Group(); actors[n].bones.Head.add(actors[n].helmet); } else helmet(n); for (const m of actors[n].headGear || []) actors[n].helmet.add(m); }
+// real models: the helmet is one rigid piece on the Head bone. Nods pivot on the helmet's back-bottom rim (like a real head on its neck),
+// so the back of the helmet never lifts off the collar; the chin tucks in behind the chest plate instead
+for (const n of Object.keys(CAST)) { const a = actors[n]; if (!a.fresh) continue;
+  let sm; a.body.traverse(o => { if (o.isSkinnedMesh) sm = o; }); const sk = sm.skeleton, hi = sk.bones.indexOf(a.bones.Head);
+  const g = sm.geometry, P = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, v = new THREE.Vector3(), hv = []; let minY = 1e9;
+  for (let i = 0; i < P.count; i++) if (si.getX(i) === hi && sw.getX(i) > 0.99) { v.fromBufferAttribute(P, i); hv.push(v.clone()); minY = Math.min(minY, v.y); }
+  const ring = hv.filter(p => p.y < minY + 0.04), best = ring.reduce((c, p) => c.add(p), new THREE.Vector3()).divideScalar(ring.length); // centre of the helmet's opening
+  let rr = 0; for (const p of ring) rr += Math.hypot(p.x - best.x, p.z - best.z) / ring.length;
+  a.headPivot = best.clone().applyMatrix4(sm.bindMatrix).applyMatrix4(sk.boneInverses[hi]); a.headPos0 = a.bones.Head.position.clone();
+  // the helmet is a separate shell; a dark under-suit neck fills the gap between it and the collar (Halo-style)
+  a.body.updateMatrixWorld(true); const pw = a.headPivot.clone().applyMatrix4(a.bones.Head.matrixWorld);
+  const R = rr * 0.55, neck = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 1.15, 0.14, 20), new THREE.MeshStandardMaterial({color: 0x1d1d20, roughness: 0.7, metalness: 0.1}));
+  neck.position.copy(pw).add(new THREE.Vector3(0, -0.055, R * 0.25)); /* stays below the helmet opening and a touch back: never pokes through the chin or visor on a nod */ neck.castShadow = true; scene.add(neck); a.bones.Neck.attach(neck); a.neck = neck; a.neckR = R; }
+const _w0 = new THREE.Vector3(), _w1 = new THREE.Vector3(), _mi = new THREE.Matrix4();
+function nodAboutRim(a, pitch) { const H = a.bones.Head; H.updateWorldMatrix(true, false); _w0.copy(a.headPivot).applyMatrix4(H.matrixWorld);
+  addRotH(H, pitch, 0, 0); H.updateWorldMatrix(false, false); _w1.copy(a.headPivot).applyMatrix4(H.matrixWorld);
+  _mi.copy(H.parent.matrixWorld).invert(); _w0.applyMatrix4(_mi); _w1.applyMatrix4(_mi); H.position.add(_w0.sub(_w1)); }
 const BULK = {Pip: 1.1, Brick: 1.18, Jett: 0.93}; // chest width; the neck is scaled back so heads stay the same size
 const SCALE = 1.64 / actors.Ryze.bones.Head.getWorldPosition(new THREE.Vector3()).y; // head joint sits ~0.16 m below the helmet top
 // (characters stay at model scale: every camera was framed for that)
@@ -497,12 +514,19 @@ window.film = {
         let yy = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yy = Math.max(-0.95, Math.min(0.95, yy));
         const pitch = Math.max(-0.3, Math.min(0.2, -Math.atan2(d.y, Math.hypot(d.x, d.z)))); // small range: bigger nods sink the helmet into the collar
 
-        addRotH(B.Neck, pitch * 0.4, yy * 0.45, 0); addRotH(B.Head, pitch * 0.6, yy * 0.55, 0);
-      }
+        if (a.fresh) { B.Head.position.copy(a.headPos0); addRotH(B.Head, 0, yy, 0); a.lookPitch = pitch; } // whole turn on the helmet alone: the collar never twists
+        else { addRotH(B.Neck, pitch * 0.4, yy * 0.45, 0); addRotH(B.Head, pitch * 0.6, yy * 0.55, 0); }
+      } else if (a.fresh) { B.Head.position.copy(a.headPos0); a.lookPitch = 0; }
       // Red vs Blue style talking: helmet bobs on the stresses of the line
       if (talk) { // Red vs Blue talking: the helmet bobs on every syllable (a nod down on the stress, back up between words); body and arms stay put
-        addRotH(B.Neck, talk * 0.1, 0, 0); addRotH(B.Head, talk * 0.26 - 0.04, 0, 0);
+        if (!a.fresh) { addRotH(B.Neck, talk * 0.1, 0, 0); addRotH(B.Head, talk * 0.26 - 0.04, 0, 0); }
       }
+      if (a.fresh) { // talk is a train of per-syllable pulses (render_ep.js); a soft spring turns them into the easy, rolling head bob of Red vs Blue
+        const k = 420, c = 2 * Math.sqrt(k), dt = 1 / 30; a.np = a.np || 0; a.nv = a.nv || 0;
+        for (let i = 0; i < 4; i++) { a.nv += (k * (talk - a.np) - c * a.nv) * dt / 4; a.np += a.nv * dt / 4; }
+        const bob = Math.max(-0.1, a.np);
+        if (bob > 0.01) addRotH(B.Head, 0, bob * 0.07 * Math.sin(st.t * 2.7 + a.phase), 0); // a little side-to-side as he talks
+        nodAboutRim(a, (a.lookPitch || 0) + bob * 0.2); }
       if (DBG.length) addRot(B[DBG_BONE], DBG[0], DBG[1], DBG[2]);
       if (s.shake) addRotH(B.Head, 0, Math.sin(st.t * 13) * 0.3 * s.shake, 0);
       if (false && a.fresh && (s.arm || s.fist)) { // real models: point the right arm at whatever he's looking at (or punch the fist up), elbow straightened

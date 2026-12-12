@@ -45,12 +45,12 @@ const cams = {
   bolt_wide: {pos: [9.8, 2.2, -3.4], look: [15.6, 1.1, -1.4], fov: 54},            // Pip wanders in; the three of them watch
   zane_m: ots(Z, P, 1, {back: 1.2, wide: 0.45, fov: 42}),                          // over Pip's shoulder onto Zane
   pip_m: ots(P, Z, -1, {back: 1.2, wide: 0.45, fov: 42}),                          // over Zane's shoulder onto Pip
-  jett_m: single(J, P, 1, M), brick_m: single(B, P, -1, {dist: 3.5, drop: 0.5, fov: 40}), pip_mc: single(P, B, 1, MC),
+  jett_m: single(J, P, 1, M), brick_m: single(B, P, -1, {dist: 3.5, drop: 0.5, fov: 40}), pip_mc: single(P, B, 1, M),
   bolt_three: {pos: [14.0, 1.9, -3.4], look: [17.5, 1.15, 0.6], fov: 50},          // Zane and his team, Pip in the foreground edge
   zane_yell: single(Zy, [5, null, -6], -1, {dist: 3.4, up: -0.7, drop: 0.55, fov: 44}),   // from the canyon side, looking up at him yelling
   pip_ots_zane: ots(P, Zy, 1, {back: 1.2, wide: 0.45, fov: 42}),
   zane_ots_pip: ots(Zy, P, -1, {back: 1.2, wide: 0.45, fov: 42}),
-  jett_zane: single(J, Zy, 1, MC),
+  jett_zane: single(J, Zy, 1, M),
   // Knack roof, seen from out front (the Bolt side)
   knack_wide: {pos: [-13.6, 1.7, 3.0], look: [-20.6, 4.2, 0.2], fov: 50},          // from the ground: both of them up on the roof
   knack_two: {pos: [-14.6, 5.0, 0.3], look: [-20.75, 4.5, 0.25], fov: 40},
@@ -58,9 +58,9 @@ const cams = {
   fitz_roof: single(F, E(F), -1, {dist: 2.6, up: -0.5, drop: 0.45, fov: 42}),
   // the trade
   meet_wide: {pos: [-11.5, 2.3, 14.2], look: [0.5, 1.0, 8.8], fov: 44},           // from the side: Knack walk away from us, Bolt walk toward us                  // both teams walk into frame from the sides
-  brick_mm: single(Bm, Rm, -1, M), ryze_mm: single(Rm, Bm, 1, M), ryze_mc: single(Rm, Zm, 1, MC),
-  pip_walk: {pos: [-0.6, 1.65, 13.9], look: [0.0, 1.15, 7.4], follow: 'Pip', fov: 44},
-  brick_zane: single(Bm, Zm, -1, MC), zane_mm: single(Zm, Rm, -1, M),
+  brick_mm: single(Bm, Rm, -1, M), ryze_mm: single(Rm, Bm, 1, M), ryze_mc: single(Rm, Zm, 1, M),
+  pip_walk: {pos: [-1.6, 1.7, 15.4], look: [0.0, 1.15, 7.4], follow: 'Pip', fov: 44},
+  brick_zane: single(Bm, Zm, -1, M), zane_mm: single(Zm, Rm, -1, M),
   meet_end: {pos: [7.5, 3.0, 16.5], pos2: [9.5, 5.5, 19.5], look: [0, 0.9, 9.0], fov: 44},
 };
 

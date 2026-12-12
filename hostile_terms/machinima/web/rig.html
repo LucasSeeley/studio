@@ -112,14 +112,27 @@ console.log('STAGE smooth done',performance.memory?performance.memory.usedJSHeap
   else{const tt=t[0][0]+t[1][0];si.set([t[0][1],t[1][1],0,0],i*4);sw.set([t[0][0]/tt,t[1][0]/tt,0,0],i*4);}}}
 { // the helmet is one hard shell: everything above the collar follows the Head bone alone (no stretching when he nods)
  const hb=skel.bones.indexOf(bones.Head), nk=wp('Neck'), hd=wp('Head'), cut=nk.y+(hd.y-nk.y)*0.55;
- for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);if(v.y<cut)continue;let hs=0;for(let j=0;j<4;j++){const n=skel.bones[si[i*4+j]].name;if(/Head|Neck/.test(n))hs+=sw[i*4+j];}
-  if(hs>0.5){si.set([hb,0,0,0],i*4);sw.set([1,0,0,0],i*4);}}
+ // the whole helmet (brim, chin, back rim) is found as an ellipsoid fitted to the helmet, widened forward/down for the chin and outward above for brims; it is Head-only.
+ // anything else still on the Head bone (collar, backpack top) goes to Neck so it stays with the body
+ let top=-1e9;for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);top=Math.max(top,v.y);}
+ const bot=nk.y, cy=(top+bot)/2;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+ for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);if(Math.abs(v.y-cy)<H*0.01){x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);z0=Math.min(z0,v.z);z1=Math.max(z1,v.z);}}
+ const cx=(x0+x1)/2, cz=(z0+z1)/2, rx=(x1-x0)/2*1.05, ry=(top-bot)/2*1.05, rz=(z1-z0)/2*1.05, nb=skel.bones.indexOf(bones.Neck);
+ window.helmetE=[cx,cy,cz,rx,ry,rz];
+ for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);
+  const fz=v.z<cz?rz*1.2:rz, fy=(v.y<cy&&v.z<cz)?ry*1.08:ry;
+  const e=((v.x-cx)/rx)**2+((v.y-cy)/fy)**2+((v.z-cz)/fz)**2;
+  const up=v.y>cy+ry*0.15&&((v.x-cx)/(rx*1.5))**2+((v.z-cz)/(rz*1.5))**2<1;
+  if(e<1||up){si.set([hb,0,0,0],i*4);sw.set([1,0,0,0],i*4);}
+  else for(let j=0;j<4;j++)if(si[i*4+j]===hb&&sw[i*4+j]>0)si[i*4+j]=nb;}
  // collar band just below: blend Neck->Head smoothly so the seam doesn't tear
  window.helmetCut=cut;}
 { // second pass on the final weights: any triangle still joining an arm piece to a leg piece goes, then loose crumbs go
  const share=(i,re)=>{let a=0;for(let j=0;j<4;j++){const n=skel.bones[si[i*4+j]].name;if(re.test(n))a+=sw[i*4+j];}return a;};
  const AR=/(Arm|Hand)/,LG=/(UpLeg|Leg$|Foot|Toe|Hips)/;const ix=geo.index.array;const k=[];
- for(let f=0;f<ix.length;f+=3){const t=[ix[f],ix[f+1],ix[f+2]];const ar=t.map(i=>share(i,AR)),lg=t.map(i=>share(i,LG));if(Math.max(...ar)>0.3&&Math.max(...lg)>0.3&&Math.max(...ar)-Math.min(...ar)>0.3)continue;
+ const HB=skel.bones.indexOf(bones.Head),isH=i=>si[i*4]===HB&&sw[i*4]>0.999;window.helmetCutTris=0;
+ for(let f=0;f<ix.length;f+=3){const t=[ix[f],ix[f+1],ix[f+2]];const nh=t.filter(isH).length;if(nh>0&&nh<3){window.helmetCutTris++;continue;} // the helmet is its own closed shell, like a game model: no skin joins it to the collar
+  const ar=t.map(i=>share(i,AR)),lg=t.map(i=>share(i,LG));if(Math.max(...ar)>0.3&&Math.max(...lg)>0.3&&Math.max(...ar)-Math.min(...ar)>0.3)continue;
    if(t.some(i=>{if(share(i,LG)<0.5)return false;v.fromBufferAttribute(P,i);return [out[1],out[-1]].some(o=>o.hand&&v.distanceTo(o.hand)<0.075*H);}))continue; // leg bits fused into the fist
    k.push(...t);}
  const par=new Int32Array(N).map((_,i)=>i);const fnd=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x];}return x;};const uni=(a,b)=>{a=fnd(a);b=fnd(b);if(a!==b)par[a]=b;};
@@ -161,5 +174,5 @@ window.check=async(t,clip)=>{ // render a pose to check deformation
 window.exportGLB=async()=>{for(const [b,[p,q,s]] of rest){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(s);}S.position.set(0,0,0);S.updateMatrixWorld(true);
   const ex=new GLTFExporter();const buf=await ex.parseAsync(S,{binary:true,animations:sol.animations});return btoa(new Uint8Array(buf).reduce((s,c)=>s+String.fromCharCode(c),''));};
 window.dbgColor=()=>{const cols=new Float32Array(N*3);const c=new THREE.Color();for(let i=0;i<N;i++){c.setHSL((si[i*4]*0.137)%1,0.8,0.5);cols.set([c.r,c.g,c.b],i*3);}geo.setAttribute('color',new THREE.BufferAttribute(cols,3));sm.material=new THREE.MeshLambertMaterial({vertexColors:true});mat.metalness=0;};
-window.info={dbgSkin:(()=>{const a=geo.attributes.skinIndex,w=geo.attributes.skinWeight;let mx=0,bad=0;for(let i=0;i<a.count*4;i++){mx=Math.max(mx,a.array[i]);if(!(w.array[i]>=0))bad++;}return [a.count,geo.attributes.position.count,mx,bad,skel.bones.length,a.array.constructor.name];})(),caps:window.caps,cut2:window.cut2,crumbs:window.crumbs,cut:window.cutTris,segs:SG.filter(g=>/Foot|Toe|Leg/.test(g.bone)).map(g=>[g.bone,g.idx,g.A.toArray().map(x=>+x.toFixed(2)),g.B.toArray().map(x=>+x.toFixed(2))]),footDom:[1,-1].map(sd=>{const c={};for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);if(v.y-Y0<0.06*H&&v.x*sd>0){const b=skel.bones[si[i*4]].name;c[b]=(c[b]||0)+1;}}return c;}),bonesW:Object.fromEntries(['Hips','LeftUpLeg','LeftLeg','LeftFoot','LeftToeBase','RightUpLeg','RightLeg','RightFoot','Head'].map(b=>[b,wp(b).toArray().map(x=>+x.toFixed(3))])),meshBB:[bb.min.toArray().map(x=>+x.toFixed(3)),bb.max.toArray().map(x=>+x.toFixed(3))],feetZ:[centroid(p=>p.y-Y0<0.05*H&&p.x>0).toArray().map(x=>+x.toFixed(3)),centroid(p=>p.y-Y0<0.05*H&&p.x<0).toArray().map(x=>+x.toFixed(3))],H,N,k,hands:out,anims:sol.animations.map(a=>a.name)};window.done=1;
+window.info={dbgSkin:(()=>{const a=geo.attributes.skinIndex,w=geo.attributes.skinWeight;let mx=0,bad=0;for(let i=0;i<a.count*4;i++){mx=Math.max(mx,a.array[i]);if(!(w.array[i]>=0))bad++;}return [a.count,geo.attributes.position.count,mx,bad,skel.bones.length,a.array.constructor.name];})(),caps:window.caps,cut2:window.cut2,crumbs:window.crumbs,cut:window.cutTris,helmetCut:window.helmetCutTris,segs:SG.filter(g=>/Foot|Toe|Leg/.test(g.bone)).map(g=>[g.bone,g.idx,g.A.toArray().map(x=>+x.toFixed(2)),g.B.toArray().map(x=>+x.toFixed(2))]),footDom:[1,-1].map(sd=>{const c={};for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);if(v.y-Y0<0.06*H&&v.x*sd>0){const b=skel.bones[si[i*4]].name;c[b]=(c[b]||0)+1;}}return c;}),bonesW:Object.fromEntries(['Hips','LeftUpLeg','LeftLeg','LeftFoot','LeftToeBase','RightUpLeg','RightLeg','RightFoot','Head'].map(b=>[b,wp(b).toArray().map(x=>+x.toFixed(3))])),meshBB:[bb.min.toArray().map(x=>+x.toFixed(3)),bb.max.toArray().map(x=>+x.toFixed(3))],feetZ:[centroid(p=>p.y-Y0<0.05*H&&p.x>0).toArray().map(x=>+x.toFixed(3)),centroid(p=>p.y-Y0<0.05*H&&p.x<0).toArray().map(x=>+x.toFixed(3))],H,N,k,hands:out,anims:sol.animations.map(a=>a.name)};window.done=1;
 </script></body></html>

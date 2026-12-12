@@ -1,56 +1,57 @@
 {
-  "_tags": "\n\n#hostileterms #animation #comedy #machinima #series",
-  "_slots": "PAUSED for the new look. Ep 3 (Leverage, rendered from episodes/ep4.js) Fri Dec 11 19:00 after Lucas OKs it; Ep 4 Mail Call = new script, episodes/ep3.js, voices pending",
-  "ep3": {
-    "title": "Hostile Terms - Ep 3: Leverage",
-    "text": "Ep 3: Leverage. Bolt takes a prisoner. The prisoner wants a hat. 🪖",
-    "at": "2026-12-11T19:00:00-05:00",
-    "file": "ep4"
-  },
-  "ep4": {
-    "title": "Hostile Terms - Ep 4: Mail Call",
-    "text": "Ep 4: Mail Call. A crate falls from the sky. Ryze assumes it's an attack. 📦",
-    "at": null,
-    "file": "ep3"
-  },
-  "ep5": {
-    "title": "Hostile Terms - Ep 5: Group Therapy",
-    "text": "Ep 5: Group Therapy. Fitz found a book about feelings. Ryze's feelings are classified. 🪖",
-    "at": "2026-12-12T10:30:00-05:00"
-  },
-  "ep6": {
-    "title": "Hostile Terms - Ep 6: Happy Birthday Pip",
-    "text": "Ep 6: Happy Birthday Pip. Pip decided his birthday is today. 🎂",
-    "at": "2026-12-12T19:00:00-05:00"
-  },
-  "ep7": {
-    "title": "Hostile Terms - Ep 7: Salvage Rights",
-    "text": "Ep 7: Salvage Rights. The tank has been there the whole time. Today, someone claims it. 🪖",
-    "at": "2026-12-13T10:30:00-05:00"
-  },
-  "ep8": {
-    "title": "Hostile Terms - Ep 8: Trade Deadline",
-    "text": "Ep 8: Trade Deadline. There is no league. There is a trade deadline. 🪖",
-    "at": "2026-12-13T19:00:00-05:00"
-  },
-  "ep9": {
-    "title": "Hostile Terms - Ep 9: Mole Hunt",
-    "text": "Ep 9: Mole Hunt. Day two with Knack. Jett is a suspect. 🪖",
-    "at": "2026-12-14T10:30:00-05:00"
-  },
-  "ep10": {
-    "title": "Hostile Terms - Ep 10: Arms Race",
-    "text": "Ep 10: Arms Race. Knack reveals the arsenal. It's one bullet. 🪖",
-    "at": "2026-12-14T19:00:00-05:00"
-  },
-  "ep11": {
-    "title": "Hostile Terms - Ep 11: Returns Policy",
-    "text": "Ep 11: Returns Policy. Strengths: hugging. Weaknesses: hugging. 🪖",
-    "at": "2026-12-15T10:30:00-05:00"
-  },
-  "ep12": {
-    "title": "Hostile Terms - Ep 12: Talent Show",
-    "text": "Ep 12: Talent Show. Season finale. The war gets settled with a talent show. 🪖",
-    "at": "2026-12-15T19:00:00-05:00"
-  }
+ "_tags": "\n\n#hostileterms #animation #comedy #machinima #series",
+ "_slots": "Ep 3 (Leverage, episodes/ep4.js) POSTED Fri Dec 11 ~19:08. Ep 4 Mail Call = new script, episodes/ep3.js, voices pending",
+ "ep3": {
+  "title": "Hostile Terms - Ep 3: Leverage",
+  "text": "Ep 3: Leverage. Bolt takes a prisoner. The prisoner wants a hat. 🪖",
+  "at": "2026-12-11T19:00:00-05:00",
+  "file": "ep4",
+  "posted": "2026-12-11T19:08-05:00 via Buffer post 6b1c907cbc9ba00e3238fafd (new soldiers)"
+ },
+ "ep4": {
+  "title": "Hostile Terms - Ep 4: Mail Call",
+  "text": "Ep 4: Mail Call. A crate falls from the sky. Ryze assumes it's an attack. 📦",
+  "at": null,
+  "file": "ep3"
+ },
+ "ep5": {
+  "title": "Hostile Terms - Ep 5: Group Therapy",
+  "text": "Ep 5: Group Therapy. Fitz found a book about feelings. Ryze's feelings are classified. 🪖",
+  "at": "2026-12-12T10:30:00-05:00"
+ },
+ "ep6": {
+  "title": "Hostile Terms - Ep 6: Happy Birthday Pip",
+  "text": "Ep 6: Happy Birthday Pip. Pip decided his birthday is today. 🎂",
+  "at": "2026-12-12T19:00:00-05:00"
+ },
+ "ep7": {
+  "title": "Hostile Terms - Ep 7: Salvage Rights",
+  "text": "Ep 7: Salvage Rights. The tank has been there the whole time. Today, someone claims it. 🪖",
+  "at": "2026-12-13T10:30:00-05:00"
+ },
+ "ep8": {
+  "title": "Hostile Terms - Ep 8: Trade Deadline",
+  "text": "Ep 8: Trade Deadline. There is no league. There is a trade deadline. 🪖",
+  "at": "2026-12-13T19:00:00-05:00"
+ },
+ "ep9": {
+  "title": "Hostile Terms - Ep 9: Mole Hunt",
+  "text": "Ep 9: Mole Hunt. Day two with Knack. Jett is a suspect. 🪖",
+  "at": "2026-12-14T10:30:00-05:00"
+ },
+ "ep10": {
+  "title": "Hostile Terms - Ep 10: Arms Race",
+  "text": "Ep 10: Arms Race. Knack reveals the arsenal. It's one bullet. 🪖",
+  "at": "2026-12-14T19:00:00-05:00"
+ },
+ "ep11": {
+  "title": "Hostile Terms - Ep 11: Returns Policy",
+  "text": "Ep 11: Returns Policy. Strengths: hugging. Weaknesses: hugging. 🪖",
+  "at": "2026-12-15T10:30:00-05:00"
+ },
+ "ep12": {
+  "title": "Hostile Terms - Ep 12: Talent Show",
+  "text": "Ep 12: Talent Show. Season finale. The war gets settled with a talent show. 🪖",
+  "at": "2026-12-15T19:00:00-05:00"
+ }
 }
