@@ -1,0 +1,90 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "raspy, gravelly old Southern drill sergeant with a growly pirate edge; proud, theatrical, dead serious about tradition; loud only when excited, otherwise a slow drawl",
+  "Pip": "gentle, simple, childlike young man with a soft medium-pitched voice, slightly nasal and airy; slow, dreamy and completely sincere, with odd happy little pauses; sweet and a little confused, a big friendly kid who means every word; never deep, gruff, raspy or squeaky",
+  "Fitz": "dry, flat, exhausted deadpan; the only sane man, done with everyone; quick and unimpressed",
+  "Zane": "gleeful, cocky trash-talking soldier who thinks he's a genius; gets rattled when things go wrong",
+  "Brick": "deep, calm, totally serious, few words",
+  "Jett": "the cocky swagger guy: low, smooth, laid-back confident man who thinks he's the coolest one here; smug, unbothered, a little lazy with his words, never whiny or high"
+ },
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ]
+ ],
+ "lines": [
+  [
+   "r1",
+   "Ryze",
+   "Incoming! Everybody down!"
+  ],
+  [
+   "r2",
+   "Ryze",
+   "Bolt's gotten clever."
+  ],
+  [
+   "p1",
+   "Pip",
+   "Fitz. Somebody sent us a present."
+  ],
+  [
+   "p2",
+   "Pip",
+   "That is why it is so exciting."
+  ],
+  [
+   "r3",
+   "Ryze",
+   "Step away from the crate, son. That's Knack property."
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Says the label. To the brave men at the rock."
+  ],
+  [
+   "p3",
+   "Pip",
+   "There is a book. It is called, Feelings, and Where to Put Them."
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Burn it."
+  ],
+  [
+   "p4",
+   "Pip",
+   "And a letter. Dear families. We regret to inform you your soldiers were declared dead nine years ago. Enclosed are their belongings."
+  ],
+  [
+   "r6",
+   "Ryze",
+   "Dead? I have never been dead a goddamn day in my life!"
+  ],
+  [
+   "p5",
+   "Pip",
+   "I will write back. Dear Army. We are not dead. Please send more stuff. Love, Pip."
+  ],
+  [
+   "p6",
+   "Pip",
+   "Last known address."
+  ]
+ ],
+ "takes": 3,
+ "chunk": 3
+}

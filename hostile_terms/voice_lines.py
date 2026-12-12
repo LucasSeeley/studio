@@ -13,7 +13,7 @@ key = os.environ["GEMINI_API_KEY"]
 # Lucas's voice picks (Dec 10): each pair always uses the same model, so every character sounds the same in every episode.
 # "old" = the generateContent multi-speaker call; "new" = the interactions call with per-line style. Never swap in another model:
 # if the locked one is out of quota, that pair fails and gets retried later.
-LOCK = {"Ryze_Pip": ("old", "gemini-3.1-flash-tts-preview"), "Pip": ("old", "gemini-3.1-flash-tts-preview"), "Fitz_Zane": ("new", "gemini-3.8-flash-tts"), "Brick_Jett": ("new", "gemini-3.8-flash-tts")}
+LOCK = {"Ryze_Pip": ("old", "gemini-3.1-flash-tts-preview"), "Pip": ("old", "gemini-3.1-flash-tts-preview"), "Ryze": ("old", "gemini-3.1-flash-tts-preview"), "Fitz_Zane": ("new", "gemini-3.8-flash-tts"), "Brick_Jett": ("new", "gemini-3.8-flash-tts")}
 
 
 def voice_old(turns, hosts, model):
