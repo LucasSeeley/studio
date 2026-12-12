@@ -1,0 +1,460 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "raspy, gravelly old Southern drill sergeant with a growly pirate edge; proud, theatrical, dead serious about tradition; loud only when excited, otherwise a slow drawl",
+  "Pip": "gentle, simple, childlike young man with a soft medium-pitched voice, slightly nasal and airy; slow, dreamy and completely sincere, with odd happy little pauses; sweet and a little confused, a big friendly kid who means every word; never deep, gruff, raspy or squeaky",
+  "Fitz": "dry, flat, exhausted deadpan; the only sane man, done with everyone; quick and unimpressed",
+  "Zane": "gleeful, cocky trash-talking soldier who thinks he's a genius; out of breath and stubborn when he's on the rock",
+  "Brick": "deep, calm, totally serious, few words",
+  "Jett": "the cocky swagger guy: low, smooth, laid-back confident man who thinks he's the coolest one here; smug, unbothered, a little lazy with his words, never whiny or high"
+ },
+ "takes": 3,
+ "chunk": 3,
+ "lines": [
+  [
+   "e5_r1",
+   "Ryze",
+   "Where in the hell did you get a book?"
+  ],
+  [
+   "e5_r2",
+   "Ryze",
+   "My feelings are classified."
+  ],
+  [
+   "e5_p1",
+   "Pip",
+   "Okay. Sometimes at night I look up at the stars and I think, one of those is my mom. And then I remember that she lives in Ohio."
+  ],
+  [
+   "e5_r3",
+   "Ryze",
+   "Damn right it was the rock."
+  ],
+  [
+   "e5_r4",
+   "Ryze",
+   "Who owns it, son."
+  ],
+  [
+   "e5_r5",
+   "Ryze",
+   "Whoever's standing on top of it."
+  ],
+  [
+   "e5_r6",
+   "Ryze",
+   "Like hell you were."
+  ],
+  [
+   "e5_p2",
+   "Pip",
+   "Fitz, I think the therapy is working."
+  ],
+  [
+   "e5_p3",
+   "Pip",
+   "I will take that bet! Wait. Which old man?"
+  ],
+  [
+   "e6_p1",
+   "Pip",
+   "Fitz. Guess what today is."
+  ],
+  [
+   "e6_p2",
+   "Pip",
+   "It is my birthday."
+  ],
+  [
+   "e6_p3",
+   "Pip",
+   "I decided. It is today. I decided this morning."
+  ],
+  [
+   "e6_r1",
+   "Ryze",
+   "A birthday, huh? Well, son, in this unit we celebrate the way soldiers do."
+  ],
+  [
+   "e6_r2",
+   "Ryze",
+   "Exactly. Happy birthday, Private. Your gift is a promotion. Private First Class, Second Class."
+  ],
+  [
+   "e6_p4",
+   "Pip",
+   "Is that higher?"
+  ],
+  [
+   "e6_r3",
+   "Ryze",
+   "It's sideways."
+  ],
+  [
+   "e6_p5",
+   "Pip",
+   "I will put it inside my helmet."
+  ],
+  [
+   "e6_p6",
+   "Pip",
+   "Too late."
+  ],
+  [
+   "e6_p7",
+   "Pip",
+   "This is the best birthday I have ever had."
+  ],
+  [
+   "e6_p8",
+   "Pip",
+   "That is why it is the best."
+  ],
+  [
+   "e6_r4",
+   "Ryze",
+   "Alright, party's over. Back to hating each other."
+  ],
+  [
+   "e6_r5",
+   "Ryze",
+   "Bring a better goddamn cake."
+  ],
+  [
+   "e7_r1",
+   "Ryze",
+   "Gentlemen. Behold. Salvage."
+  ],
+  [
+   "e7_r2",
+   "Ryze",
+   "And today, we claim it. Pip, plant the flag."
+  ],
+  [
+   "e7_p1",
+   "Pip",
+   "I don't have a flag. I have a sock."
+  ],
+  [
+   "e7_r3",
+   "Ryze",
+   "Then plant the sock, son."
+  ],
+  [
+   "e7_r4",
+   "Ryze",
+   "Under the ancient rules of salvage, whoever touches it first, owns it."
+  ],
+  [
+   "e7_p2",
+   "Pip",
+   "I touched it last week. I hugged it, actually."
+  ],
+  [
+   "e7_p3",
+   "Pip",
+   "It looked lonely."
+  ],
+  [
+   "e7_r5",
+   "Ryze",
+   "I once drove a golf cart into a lake. On purpose. For morale."
+  ],
+  [
+   "e7_p4",
+   "Pip",
+   "Can I come over?"
+  ],
+  [
+   "e7_r6",
+   "Ryze",
+   "Pip. Retrieve the sock."
+  ],
+  [
+   "e8_r1",
+   "Ryze",
+   "You want to make a trade? In the middle of a war?"
+  ],
+  [
+   "e8_r2",
+   "Ryze",
+   "What's he good at?"
+  ],
+  [
+   "e8_p1",
+   "Pip",
+   "Can I be traded again? Last time was the best day of my life."
+  ],
+  [
+   "e8_p2",
+   "Pip",
+   "It sounds like a good thing. It means people want you."
+  ],
+  [
+   "e8_r3",
+   "Ryze",
+   "Alright. Pip, for Jett. Straight up."
+  ],
+  [
+   "e8_p3",
+   "Pip",
+   "Bye, Fitz. I'll write."
+  ],
+  [
+   "e8_p4",
+   "Pip",
+   "I'll draw."
+  ],
+  [
+   "e8_p5",
+   "Pip",
+   "I hug things."
+  ],
+  [
+   "e8_r4",
+   "Ryze",
+   "No refunds, son."
+  ],
+  [
+   "e9_r1",
+   "Ryze",
+   "Private Jett. Day two with Knack. Have a seat."
+  ],
+  [
+   "e9_r2",
+   "Ryze",
+   "Then stand there and think about what you did. Are you, or have you ever been, a Bolt spy?"
+  ],
+  [
+   "e9_r3",
+   "Ryze",
+   "That's exactly what a spy would remember."
+  ],
+  [
+   "e9_p1",
+   "Pip",
+   "I am a spy."
+  ],
+  [
+   "e9_p2",
+   "Pip",
+   "I have been a spy my whole life. My mom was also a spy. In Ohio."
+  ],
+  [
+   "e9_p3",
+   "Pip",
+   "It is somewhere safe."
+  ],
+  [
+   "e9_r4",
+   "Ryze",
+   "Pip doesn't know any goddamn secrets!"
+  ],
+  [
+   "e9_r5",
+   "Ryze",
+   "That is a filthy Bolt lie."
+  ],
+  [
+   "e9_r6",
+   "Ryze",
+   "It is a grenade. That lights up. And comforts me."
+  ],
+  [
+   "e9_p4",
+   "Pip",
+   "Also, Fitz cries in the shower."
+  ],
+  [
+   "e9_p5",
+   "Pip",
+   "That is why he cries."
+  ],
+  [
+   "e9_r7",
+   "Ryze",
+   "Jett. I owe you an apology. You're not a spy."
+  ],
+  [
+   "e9_r8",
+   "Ryze",
+   "You're a snitch. Which is worse."
+  ],
+  [
+   "e9_p6",
+   "Pip",
+   "Yes! Which side am I on?"
+  ],
+  [
+   "e10_r1",
+   "Ryze",
+   "Gentlemen. It's time Bolt saw what we're packin'. Fitz. Bring out the arsenal."
+  ],
+  [
+   "e10_r2",
+   "Ryze",
+   "One bullet, son. Do you know what one bullet means?"
+  ],
+  [
+   "e10_r3",
+   "Ryze",
+   "Damn right we have a bullet."
+  ],
+  [
+   "e10_r4",
+   "Ryze",
+   "Then it's official. Knack is the last superpower on Earth."
+  ],
+  [
+   "e10_r5",
+   "Ryze",
+   "Same thing. Fitz. Show 'em the bullet."
+  ],
+  [
+   "e10_r6",
+   "Ryze",
+   "Gone? Who had access to the bullet?"
+  ],
+  [
+   "e10_p1",
+   "Pip",
+   "No."
+  ],
+  [
+   "e10_p2",
+   "Pip",
+   "I ate it. I thought it was a vitamin."
+  ],
+  [
+   "e10_p3",
+   "Pip",
+   "Two years ago. I feel very strong."
+  ],
+  [
+   "e10_r7",
+   "Ryze",
+   "Bolt! You are harboring our entire nuclear arsenal! Send him back!"
+  ],
+  [
+   "e10_p4",
+   "Pip",
+   "Fitz. Do you think it will come out?"
+  ],
+  [
+   "e11_r1",
+   "Ryze",
+   "My guy? He's your guy. Signed, sealed, delivered."
+  ],
+  [
+   "e11_p1",
+   "Pip",
+   "I hugged Brick for nine hours."
+  ],
+  [
+   "e11_r2",
+   "Ryze",
+   "To what?"
+  ],
+  [
+   "e11_p2",
+   "Pip",
+   "Pip's House."
+  ],
+  [
+   "e11_r3",
+   "Ryze",
+   "Son, this is home. That's what a home is. A place you can't leave."
+  ],
+  [
+   "e11_r4",
+   "Ryze",
+   "Prison is just a home with rules."
+  ],
+  [
+   "e11_r5",
+   "Ryze",
+   "Not so fast. A return requires a restocking fee."
+  ],
+  [
+   "e11_r6",
+   "Ryze",
+   "The coffee."
+  ],
+  [
+   "e11_r7",
+   "Ryze",
+   "Then we'll take the wall."
+  ],
+  [
+   "e11_p3",
+   "Pip",
+   "Fitz! I'm home! Did you miss me?"
+  ],
+  [
+   "e11_p4",
+   "Pip",
+   "I know. I drew you every day."
+  ],
+  [
+   "e11_p5",
+   "Pip",
+   "It was you. You were the duck."
+  ],
+  [
+   "e12_r1",
+   "Ryze",
+   "A talent show? Son, wars are settled with blood."
+  ],
+  [
+   "e12_r2",
+   "Ryze",
+   "Knack's turn. Pip. Show 'em what you got."
+  ],
+  [
+   "e12_p1",
+   "Pip",
+   "My talent is, I can be quiet. For one whole minute."
+  ],
+  [
+   "e12_p2",
+   "Pip",
+   "Fitz, how am I doing?"
+  ],
+  [
+   "e12_r3",
+   "Ryze",
+   "Victory! Knack takes the rock!"
+  ],
+  [
+   "e12_r4",
+   "Ryze",
+   "Then what in the hell do we win?"
+  ],
+  [
+   "e12_r5",
+   "Ryze",
+   "Pip! Brag!"
+  ],
+  [
+   "e12_p3",
+   "Pip",
+   "I am very quiet."
+  ]
+ ],
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ]
+ ]
+}
