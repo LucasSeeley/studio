@@ -48,9 +48,9 @@ module.exports = {
     zane_cu: camFor(...SPOT.Zane, -1), pip_cu: camFor(...SPOT.Pip, -1), brick_cu: camFor(...SPOT.Brick, -1),
     pip_home: camFor(...PIP_HOME, 1),
     knack_group: {pos: at(1.2, 1.4, 1.8), pos2: at(1.0, 1.3, 1.78), look: at(-2.2, 0, 1.3), fov: 42},
-    wide: {pos: at(0.3, 11.5, 2.8), pos2: at(-0.3, 11.0, 2.7), look: at(0, 0, 1.0), fov: 48},
-    swap_wide: {pos: at(0, 6.2, 2.4), look: at(0, 0, 1.0), fov: 50},
-    end_wide: {pos: at(-6, 8, 3.5), pos2: at(-10, 13, 8), look: at(0.5, -1, 0.8), fov: 44},
+    wide: {pos: at(0.3, 11.5, 2.8), pos2: at(-0.3, 11.0, 2.7), look: at(0, 0, 1.0), fov: 62},
+    swap_wide: {pos: at(0, 8.5, 2.6), look: at(0, 0, 1.0), fov: 64},
+    end_wide: {pos: at(-6, 8, 3.5), pos2: at(-10, 13, 8), look: at(0.5, -1, 0.8), fov: 56},
   },
   beats: [
     {shot: 'est', stage: 'across', dur: 3.2},

@@ -128,10 +128,10 @@ async function fixCams(p) { if (!VERT) return;
         const ax = a.pos[0] - P[0], az = a.pos[2] - P[2], dx = S[0] - P[0], dz = S[2] - P[2], L2 = dx * dx + dz * dz, t = (ax * dx + az * dz) / L2;
         if (t < 0.03 || t > 0.97) return true;
         const y = P[1] + (S[1] - P[1]) * t, base = a.pos[1] ?? 0;
-        return Math.hypot(P[0] + dx * t - a.pos[0], P[2] + dz * t - a.pos[2]) > 0.42 || y > base + 2.0 || y < base; })
-      && Object.entries(st.actors).every(([n, a]) => { if (n === spk || !a || !a.pos) return true;
+        return Math.hypot(P[0] + dx * t - a.pos[0], P[2] + dz * t - a.pos[2]) > 0.65 || y > base + 2.0 || y < base; })
+      && Object.entries(st.actors).every(([n, a]) => { if ((n === spk && Math.hypot(LK[0] - S[0], LK[2] - S[2]) < 0.3) || !a || !a.pos) return true; // framing his row: he must not be sliced either
         const ax = a.pos[0] - P[0], az = a.pos[2] - P[2], d = Math.hypot(ax, az), vx = LK[0] - P[0], vz = LK[2] - P[2];
-        const ang = Math.abs(Math.atan2(ax * vz - az * vx, ax * vx + az * vz)), w = Math.atan(0.5 / Math.max(d, 0.1));
+        const ang = Math.abs(Math.atan2(ax * vz - az * vx, ax * vx + az * vz)), w = Math.atan(0.6 / Math.max(d, 0.1));
         if (ax * vx + az * vz < 0) return true;                       // behind the camera
         if (d < 1.6) return ang > hf + w;                             // right in front of the lens: must be fully out of frame
         return ang < hf - w || ang > hf + w; }); };
@@ -143,6 +143,7 @@ async function fixCams(p) { if (!VERT) return;
     // standing in a row with his team: frame the whole row (Red vs Blue three-shot) instead of slicing his neighbours
     const mates = Object.entries(st.actors).filter(([, a]) => a && a.pos && Math.hypot(a.pos[0] - s.pos[0], a.pos[2] - s.pos[2]) < 2.0).map(([n]) => headOf(n, st.actors));
     if (mates.length > 1) { const M = [0, 1, 2].map(k => mates.reduce((t, h) => t + h[k], 0) / mates.length); gen(M, [M[0], c.look[1], M[2]], v0, ', framed with his row'); }
+    cand.sort((x, y) => (x.orig ? -1 : 0) - (y.orig ? -1 : 0) || Math.abs(x.deg) - Math.abs(y.deg) || x.sc - y.sc); // smallest swing wins, his whole row counts as much as him alone
     const hit = new Set((await p.evaluate(q => film.hits(q), cand.map((o, j) => [String(j), o.O[0] + o.v[0], c.pos[1], o.O[2] + o.v[1], [0]]))).map(h => +h[0]));
     // sight lines from the lens to his head, chest and boots, and to either side of him: no rock, tank or bunker may sit in front of the shot
     const RAYS = 5, blk = await p.evaluate(q => film.blocked(q), cand.flatMap(o => { const P = [o.O[0] + o.v[0], c.pos[1], o.O[2] + o.v[1]], sd = norm([-(S[2] - P[2]), S[0] - P[0]]);
@@ -241,7 +242,7 @@ function soundtrack() {
 
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-i', audio,
     '-vf', vf, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart',
-    path.join(OUT, `${ep.file}${VERT ? ' - Vertical' : ''}.mp4`)], {stdio: ['pipe', 'inherit', 'inherit']});
+    process.env.PATCH ? path.join(OUT, 'patch_scratch.mp4') : path.join(OUT, `${ep.file}${VERT ? ' - Vertical' : ''}.mp4`)], {stdio: ['pipe', 'inherit', 'inherit']}); // a patch run must never touch the finished episode
   const PATCH = process.env.PATCH && process.env.PATCH.split(',').map(Number); // PATCH=a,b: re-render just frames a..b-1 as JPEGs into out/<id>/patch (spliced in afterwards)
   if (PATCH) { ff.kill(); const pd = path.join(OUT, 'patch'); fs.rmSync(pd, {recursive: true, force: true}); fs.mkdirSync(pd);
     for (let i = PATCH[0]; i < PATCH[1]; i++) fs.writeFileSync(path.join(pd, `f${String(i).padStart(5, '0')}.jpg`), Buffer.from((await p.evaluate(s => film.render(s), state(i / FPS))).split(',')[1], 'base64'));

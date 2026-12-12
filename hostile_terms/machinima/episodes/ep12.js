@@ -30,9 +30,9 @@ module.exports = {
     ryze_cu: camFor(...SPOT.Ryze, 1), pip_cu: camFor(...SPOT.Pip, 1), fitz_cu: camFor(...SPOT.Fitz, 1),
     zane_cu: camFor(...SPOT.Zane, -1), jett_cu: camFor(...SPOT.Jett, -1), brick_cu: camFor(...SPOT.Brick, -1),
     knack_group: {pos: at(1.2, 1.4, 1.8), pos2: at(1.0, 1.3, 1.78), look: at(-2.2, 0, 1.3), fov: 42},
-    wide: {pos: at(0.2, 11.5, 2.8), pos2: at(-0.2, 11.0, 2.7), look: at(0, 0, 1.0), fov: 48},
-    quiet_wide: {pos: at(0, 6.4, 2.2), pos2: at(0, 5.6, 2.0), look: at(0, -0.2, 1.1), fov: 52},
-    end_wide: {pos: at(-4, 8.5, 3.5), pos2: at(-5.5, 13, 7.5), look: at(0.5, -2, 0.8), fov: 44},
+    wide: {pos: at(0.2, 11.5, 2.8), pos2: at(-0.2, 11.0, 2.7), look: at(0, 0, 1.0), fov: 62},
+    quiet_wide: {pos: at(0, 8.8, 2.4), pos2: at(0, 8.0, 2.2), look: at(0, -0.2, 1.1), fov: 64},
+    end_wide: {pos: at(-4, 8.5, 3.5), pos2: at(-5.5, 13, 7.5), look: at(0.5, -2, 0.8), fov: 56},
   },
   beats: [
     {shot: 'est', stage: 'all', dur: 3.4},
