@@ -134,6 +134,7 @@ async function fixCams(p) { if (!VERT) return;
         const ang = Math.abs(Math.atan2(ax * vz - az * vx, ax * vx + az * vz)), w = Math.atan(0.6 / Math.max(d, 0.1));
         if (ax * vx + az * vz < 0) return true;                       // behind the camera
         if (d < 1.6) return ang > hf + w;                             // right in front of the lens: must be fully out of frame
+        if (d < Math.hypot(S[0] - P[0], S[2] - P[2]) - 1.0) return ang > hf + w; // nobody stands between the lens and him: no shooting over the other team
         return ang < hf - w || ang > hf + w; }); };
     let best = null;
     for (const mt of [55, 70, 85]) { if (best) break; maxTurn = mt;
