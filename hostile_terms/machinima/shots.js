@@ -7,6 +7,7 @@ const at = (p, dx, dz, y) => [p[0] + dx, y, p[2] + dz];
 
 // medium close-up on `a` (looking toward `b`), camera swung `ang` degrees off their eyeline toward `side`
 function single(a, b, side, {dist = 2.1, ang = 28, fov = 40, drop = 0.42, up = -0.05} = {}) {
+  dist = Math.max(dist, 4.7); drop = Math.max(drop, 0.72); // Lucas: no close-ups, ever. Red vs Blue singles show the whole soldier, head to boots, with ground around them
   const A = head(a), [dx, dz] = flat(a, b), [px, pz] = [-dz * side, dx * side], r = ang * Math.PI / 180;
   const cx = dx * Math.cos(r) + px * Math.sin(r), cz = dz * Math.cos(r) + pz * Math.sin(r);
   return {pos: at(A, cx * dist, cz * dist, A[1] + up), look: [A[0], A[1] - drop, A[2]], fov};

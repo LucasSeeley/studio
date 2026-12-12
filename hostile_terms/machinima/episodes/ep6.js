@@ -33,9 +33,9 @@ module.exports = {
   cams: {
     est: {pos: [-4, 4.5, 12], pos2: [-6, 3.8, 10], look: [-15, 1.0, 1.5], fov: 44},
     knack_wide: {pos: [-12.4, 2.2, 10.6], look: [-15.6, 1.0, 1.4], fov: 50},
-    pip_fitz: S(PP, FF, 1), fitz_pip: S(FF, PP, -1), ryze_pip: S(RR, PP, 1), pip_ryze: S(PP, RR, -1), fitz_ryze: S(FF, RR, 1),
+    pip_fitz: S(PP, FF, 1), fitz_pip: S(FF, PP, -1), ryze_pip: S(RR, PP, 1), pip_ryze: S(PP, RR, -1), fitz_ryze: S(FF, RR, -1),
     bolt_walk: {pos: [-5.2, 1.7, 12.6], look: [-7.0, 1.1, 4.0], fov: 52},
-    party_wide: {pos: [-13.1, 2.6, 15.0], look: [-13.1, 1.1, 1.8], fov: 56},
+    party_wide: {pos: [-13.6, 4.8, 15.6], look: [-13.3, 0.4, 2.0], fov: 54},
     cake_cu: {pos: [-11.2, 1.1, 3.4], look: [-11.9, 0.3, 1.8], fov: 40},
     zane_pip: S(ZZ, PP, 1), jett_pip: S(JJ, PP, -1), brick_pip: S(BB, PP, -1), zane_jett: S(ZZ, JJ, 1), jett_zane: S(JJ, ZZ, -1), zane_ryze: S(ZZ, RR, 1),
     pip_e: S(PP, BB, -1), fitz_e: S(FF, ZZ, 1), ryze_e: S(RR, ZZ, -1), fitz_pe: S(FF, PP, -1),

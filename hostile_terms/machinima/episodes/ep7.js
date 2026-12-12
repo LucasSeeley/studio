@@ -52,7 +52,7 @@ module.exports = {
     ryze_cu: camFor(...SPOT.Ryze, 1), pip_cu: camFor(...SPOT.Pip, 1), fitz_cu: camFor(...SPOT.Fitz, 1),
     zane_cu: camFor(...SPOT.Zane, -1), jett_cu: camFor(...SPOT.Jett, -1), brick_cu: camFor(...SPOT.Brick, -1),
     bolt_walk: {pos: at(4.5, 5.2, 1.7), pos2: at(3.2, 5.2, 1.7), look: at(6.5, 0.6, 1.1), look2: at(2.4, 0.6, 1.1), fov: 42},
-    wide: {pos: at(-5.6, 6.0, 2.8), pos2: at(-5.2, 5.6, 2.7), look: at(0.8, -1.4, 1.0), fov: 50},
+    wide: {pos: at(0.2, 11.5, 2.8), pos2: at(-0.2, 11.0, 2.7), look: at(0, 0, 1.0), fov: 48},
     brick_wide: {pos: at(0.5, 7.8, 2.4), look: at(3.0, -2.0, 1.0), fov: 50},
     end_wide: {pos: at(-4, 8.5, 3.5), pos2: at(-5.5, 13, 7.5), look: at(0.5, -2, 0.8), fov: 44},
   },

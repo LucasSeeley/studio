@@ -31,7 +31,9 @@ for (const [id, spk] of Object.entries(ep.speakers)) {
 }
 
 // ---- lay the beats out on the clock ----
-if (ep.beats[0].dur && ep.beats[0].dur < 5.2) ep.beats[0].dur = 5.2; // room for the intro theme to land before anyone talks
+// cold open: TikTok viewers left after ~8 s of silent establishing wide, so the episode opens straight on its first line
+while (!ep.beats[0].line && ep.beats[0].shot !== 'title') ep.beats.shift();
+ep.beats[0].pre = 0.15;
 let clock = 0;
 for (const b of ep.beats) {
   b.pre = b.pre ?? 0.12; b.start = clock;
@@ -104,29 +106,55 @@ function state(t, prevBeat) {
 // ---- phone cut: a close-up must show the speaker's face, with nobody in the way. If the hand-set angle sees the back of
 // his helmet or someone's body blocks him, swing the camera round him (same distance, same height) until both are fine.
 const camFixes = [];
-if (VERT) {
+async function fixCams(p) { if (!VERT) return;
   const rot = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)], norm = v => { const n = Math.hypot(...v) || 1; return [v[0] / n, v[1] / n]; };
   for (const [i, b] of ep.beats.entries()) {
-    if (!b.line || !CAMS[b.shot]) continue;
-    const c = CAMS[b.shot], spk = L[b.line].spk, st = state(b.lineStart + L[b.line].dur * 0.5), s = st.actors[spk];
+    if (!CAMS[b.shot]) continue;
+    const who = b.shot.split('_')[0], silent = !b.line && ep.speakers && Object.values(ep.speakers).some(n => n.toLowerCase() === who); // a reaction shot on one person
+    if (!b.line && !silent) continue;
+    const c = CAMS[b.shot], spk = b.line ? L[b.line].spk : who[0].toUpperCase() + who.slice(1), st = state(b.line ? b.lineStart + L[b.line].dur * 0.5 : b.start + b.len * 0.5), s = st.actors[spk];
     if (!s || s.pose) continue;
     const S = headOf(spk, st.actors);
     if (Math.hypot(c.look[0] - S[0], c.look[2] - S[2]) > 0.9) continue; // a group shot, not a shot of the speaker
     const body = [Math.sin(s.yaw), Math.cos(s.yaw)], face = s.look ? norm([s.look[0] - S[0], s.look[2] - S[2]]) : body;
     const facing = norm([face[0] + body[0], face[1] + body[1]]);          // the helmet points between body and gaze
     const v0 = [c.pos[0] - S[0], c.pos[2] - S[2]];
-    const ok = v => { const u = norm(v); if (Math.acos(Math.max(-1, Math.min(1, u[0] * facing[0] + u[1] * facing[1])) ) > 62 * Math.PI / 180) return false;
-      const P = [S[0] + v[0], c.pos[1], S[2] + v[1]];
+    const hf = Math.atan(Math.tan((NATIVE.has(b.shot) ? (c.fov || 40) : vertFov(c.fov || 40)) * rad / 2) * 9 / 16);
+    // ok(v, O, LK): camera at O+v aimed at LK sees the speaker's face, nobody blocks him, nobody is sliced by the frame edge or fills the lens
+    let maxTurn = 55;
+    const ok = (v, O, LK) => { const P = [O[0] + v[0], c.pos[1], O[2] + v[1]], u = norm([P[0] - S[0], P[2] - S[2]]);
+      if (Math.acos(Math.max(-1, Math.min(1, u[0] * facing[0] + u[1] * facing[1]))) > maxTurn * Math.PI / 180) return false;
       return Object.entries(st.actors).every(([n, a]) => { if (n === spk || !a || !a.pos) return true;
         const ax = a.pos[0] - P[0], az = a.pos[2] - P[2], dx = S[0] - P[0], dz = S[2] - P[2], L2 = dx * dx + dz * dz, t = (ax * dx + az * dz) / L2;
         if (t < 0.03 || t > 0.97) return true;
         const y = P[1] + (S[1] - P[1]) * t, base = a.pos[1] ?? 0;
-        return Math.hypot(P[0] + dx * t - a.pos[0], P[2] + dz * t - a.pos[2]) > 0.42 || y > base + 2.0 || y < base; }); };
+        return Math.hypot(P[0] + dx * t - a.pos[0], P[2] + dz * t - a.pos[2]) > 0.42 || y > base + 2.0 || y < base; })
+      && Object.entries(st.actors).every(([n, a]) => { if (n === spk || !a || !a.pos) return true;
+        const ax = a.pos[0] - P[0], az = a.pos[2] - P[2], d = Math.hypot(ax, az), vx = LK[0] - P[0], vz = LK[2] - P[2];
+        const ang = Math.abs(Math.atan2(ax * vz - az * vx, ax * vx + az * vz)), w = Math.atan(0.5 / Math.max(d, 0.1));
+        if (ax * vx + az * vz < 0) return true;                       // behind the camera
+        if (d < 1.6) return ang > hf + w;                             // right in front of the lens: must be fully out of frame
+        return ang < hf - w || ang > hf + w; }); };
     let best = null;
-    for (let k = 0; k <= 12 && !best; k++) for (const sg of k ? [1, -1] : [1]) { const v = rot(v0, sg * k * 15 * Math.PI / 180); if (ok(v)) { best = {v, deg: sg * k * 15}; break; } }
-    if (!best || !best.deg) continue;
-    b.vcam = {...c, pos: [S[0] + best.v[0], c.pos[1], S[2] + best.v[1]], pos2: undefined, look: c.look2 ? c.look : c.look};
-    camFixes.push(`${i} ${b.shot} ${b.line}: swung ${best.deg} deg`);
+    for (const mt of [55, 70, 85]) { if (best) break; maxTurn = mt;
+    const cand = [{v: v0, O: S, LK: c.look, deg: 0, sc: 1, orig: true}];  // the hand-set camera first, then the smallest swing, pulling back before swinging further
+    const gen = (O, LK, base, tag) => { for (let k = 0; k <= 12; k++) for (const sc of [1, 1.3, 1.6, 2.0, 2.4, 3.0]) for (const sg of k ? [1, -1] : [1]) { const v = rot(base, sg * k * 15 * Math.PI / 180).map(x => x * sc); if (ok(v, O, LK)) cand.push({v, O, LK, deg: sg * k * 15, sc, tag}); } };
+    gen(S, c.look, v0, '');
+    // standing in a row with his team: frame the whole row (Red vs Blue three-shot) instead of slicing his neighbours
+    const mates = Object.entries(st.actors).filter(([, a]) => a && a.pos && Math.hypot(a.pos[0] - s.pos[0], a.pos[2] - s.pos[2]) < 2.0).map(([n]) => headOf(n, st.actors));
+    if (mates.length > 1) { const M = [0, 1, 2].map(k => mates.reduce((t, h) => t + h[k], 0) / mates.length); gen(M, [M[0], c.look[1], M[2]], v0, ', framed with his row'); }
+    const hit = new Set((await p.evaluate(q => film.hits(q), cand.map((o, j) => [String(j), o.O[0] + o.v[0], c.pos[1], o.O[2] + o.v[1], [0]]))).map(h => +h[0]));
+    // sight lines from the lens to his head, chest and boots, and to either side of him: no rock, tank or bunker may sit in front of the shot
+    const RAYS = 5, blk = await p.evaluate(q => film.blocked(q), cand.flatMap(o => { const P = [o.O[0] + o.v[0], c.pos[1], o.O[2] + o.v[1]], sd = norm([-(S[2] - P[2]), S[0] - P[0]]);
+      return [[0, 0, 0], [0, -0.8, 0], [0, -1.45, 0], [1.3, -0.9, 0], [-1.3, -0.9, 0]].map(([k, dy]) => [...P, S[0] + sd[0] * k, S[1] + dy, S[2] + sd[1] * k]); }));
+    const vf = NATIVE.has(b.shot) ? (c.fov || 40) : vertFov(c.fov || 40);
+    const fg = await p.evaluate(q => film.foreground(q), cand.map(o => { const P = [o.O[0] + o.v[0], c.pos[1], o.O[2] + o.v[1]]; return [...P, o.LK[0], c.look[1], o.LK[2], vf, Math.max(0.5, Math.hypot(S[0] - P[0], S[2] - P[2]) - 1.2)]; }));
+    best = cand.find((o, j) => !hit.has(j) && !fg[j] && !blk.slice(RAYS * j, RAYS * j + RAYS).some(x => x) && (!o.orig || ok(o.v, o.O, o.LK)));
+    }
+    if (!best) { camFixes.push(`${i} ${b.shot} ${b.line}: NO CLEAN ANGLE, kept as set`); continue; }
+    if (best.orig) continue;
+    b.vcam = {...c, pos: [best.O[0] + best.v[0], c.pos[1], best.O[2] + best.v[1]], pos2: undefined, look: [best.LK[0], c.look[1], best.LK[2]], look2: undefined};
+    camFixes.push(`${i} ${b.shot} ${b.line}: swung ${best.deg} deg${best.sc > 1 ? ', pulled back x' + best.sc : ''}${best.tag || ''}`);
   }
   for (const k of Object.keys(smooth)) delete smooth[k]; // the checks above ran the clock; start the real render fresh
   if (camFixes.length) console.log('camera fixes:\n  ' + camFixes.join('\n  '));
@@ -171,7 +199,8 @@ function soundtrack() {
   const br = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--allow-file-access-from-files', '--enable-unsafe-swiftshader']});
   const p = await br.newPage({viewport: {width: VW, height: VH}});
   p.on('pageerror', e => console.log('PAGE ERROR', e.message));
-  await p.goto((process.env.FILM_URL || 'file://' + path.resolve('web/film.html')) + `?w=${VW}&h=${VH}`); await p.waitForFunction('window.done', null, {timeout: 180000}); // FILM_URL: served over http where the browser blocks file:// loads
+  await p.goto((process.env.FILM_URL || 'file://' + path.resolve('web/film.html')) + `?w=${VW}&h=${VH}${process.env.FILM_Q || ""}`); await p.waitForFunction('window.done', null, {timeout: 180000}); // FILM_URL: served over http where the browser blocks file:// loads
+  await fixCams(p);
   if (process.argv.includes('--dump')) { const i = +process.argv[process.argv.indexOf('--dump') + 1], b = ep.beats[i]; fs.writeFileSync('/tmp/claude-0/s/979662946243/scratchpad/dump.json', JSON.stringify([state(b.start + b.len * 0.6)])); await br.close(); return; }
   if (STILLS || process.argv.includes('--check')) { // nobody may stand or walk inside the rock, a bunker, the tank...
     const seen = new Set();
@@ -201,7 +230,15 @@ function soundtrack() {
   const title = ep.title ? [`drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='HOSTILE TERMS':fontsize=${VERT ? 62 : 92}:fontcolor=white:x=(w-tw)/2:y=(h-th)/2-40:enable='between(t,${ep.title.at},${TOTAL})'`,
     `drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='${ep.title.sub}':fontsize=${VERT ? 30 : 40}:fontcolor=0xd9a91c:x=(w-tw)/2:y=(h-th)/2+60:enable='between(t,${ep.title.at + 0.4},${TOTAL})'`] : [];
   const cards = ep.beats.filter(b => b.text).map(b => `drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='${b.text}':fontsize=54:fontcolor=white:x=(w-tw)/2:y=(h-th)/2:enable='between(t,${b.start.toFixed(2)},${(b.start + b.len).toFixed(2)})'`);
-  const vf = ['vignette=PI/5', 'noise=alls=3:allf=t', ...title, ...cards].join(',');
+  // burned-in captions (most TikTok viewers watch muted): speaker name in gold, the line in white, above the app's buttons
+  const TX = Object.fromEntries(JSON.parse(fs.readFileSync(path.resolve(__dirname, '../studio/hostile_terms', ep.id + '.json'))).lines.map(([id, , tx]) => [id, tx]));
+  const ts = x => { const cs = Math.round(x * 100); return `${Math.floor(cs / 360000)}:${String(Math.floor(cs / 6000) % 60).padStart(2, '0')}:${String(Math.floor(cs / 100) % 60).padStart(2, '0')}.${String(cs % 100).padStart(2, '0')}`; };
+  const assEsc = t => t.replace(/[{}\\]/g, '');
+  const ass = path.join(OUT, 'captions.ass');
+  fs.writeFileSync(ass, `[Script Info]\nScriptType: v4.00+\nPlayResX: ${VW}\nPlayResY: ${VH}\nWrapStyle: 0\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: C,DejaVu Sans,${VERT ? 40 : 44},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,4,1,2,60,60,${VERT ? 300 : 60},1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n` +
+    ep.beats.filter(b => b.line && TX[b.line]).map(b => `Dialogue: 0,${ts(b.lineStart)},${ts(b.lineStart + L[b.line].dur + 0.15)},C,,0,0,0,,{\\c&H1CA9D9&}${L[b.line].spk.toUpperCase()}{\\c&HFFFFFF&}  ${assEsc(TX[b.line])}`).join('\n') + '\n');
+  const vf = [`subtitles=${ass}`, ...title, ...cards].join(','); // no vignette or film grain: the plain frames match re-rendered patches exactly
+
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-i', audio,
     '-vf', vf, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart',
     path.join(OUT, `${ep.file}${VERT ? ' - Vertical' : ''}.mp4`)], {stdio: ['pipe', 'inherit', 'inherit']});

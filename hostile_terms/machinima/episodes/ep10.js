@@ -35,7 +35,7 @@ module.exports = {
     bolt_group: {pos: at(-1.2, 1.4, 1.8), pos2: at(-1.0, 1.3, 1.78), look: at(2.2, 0, 1.3), fov: 42},
     ryze_cu: camFor(...SPOT.Ryze, 1), jett_cu: camFor(...SPOT.Jett, 1), fitz_cu: camFor(...SPOT.Fitz, 1),
     zane_cu: camFor(...SPOT.Zane, -1), pip_cu: camFor(...SPOT.Pip, -1), brick_cu: camFor(...SPOT.Brick, -1),
-    wide: {pos: at(-5.0, 6.0, 2.7), pos2: at(-4.6, 5.6, 2.6), look: at(0.6, -0.3, 1.0), fov: 48},
+    wide: {pos: at(0.3, 11.5, 2.8), pos2: at(-0.3, 11.0, 2.7), look: at(0, 0, 1.0), fov: 48},
     end_wide: {pos: at(-6, 8, 3.5), pos2: at(-10, 13, 8), look: at(0.5, -1, 0.8), fov: 44},
   },
   beats: [

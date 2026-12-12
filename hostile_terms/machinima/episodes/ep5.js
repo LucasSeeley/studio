@@ -34,11 +34,11 @@ const cams = {
   fitz_ryze: S('Fitz', 'Ryze', 1), ryze_fitz: S('Ryze', 'Fitz', -1), fitz_pip: S('Fitz', 'Pip', -1), pip_fitz: S('Pip', 'Fitz', 1),
   bolt_in: {pos: [-15.6, 2.1, 9.0], look: [-8.0, 1.1, 2.6], fov: 46},                                // Bolt walking over from their side
   zane_fitz: S('Zane', 'Fitz', 1), fitz_zane: S('Fitz', 'Zane', -1), jett_zane: S('Jett', 'Zane', 1), brick_ryze: S('Brick', 'Ryze', 1),
-  ryze_brick: S('Ryze', 'Brick', -1), ryze_zane: S('Ryze', 'Zane', 1), jett_ryze: S('Jett', 'Ryze', -1), zane_ryze: S('Zane', 'Ryze', -1),
+  ryze_brick: S('Ryze', 'Brick', -1), ryze_zane: S('Ryze', 'Zane', 1), ryze_zane_b: S('Ryze', 'Zane', -1), jett_ryze: S('Jett', 'Ryze', -1), zane_ryze: S('Zane', 'Ryze', -1),
   run: {pos: [-8.0, 2.2, 11.5], look: [-5.5, 1.4, 1.0], fov: 50},                                    // Ryze and Zane racing for the rock
   rock_wide: {pos: [-13.8, 2.3, 8.6], look: [-2.0, 4.4, 0.6], fov: 50},                              // from behind the circle: the four below, the two on top
   ryze_top: single(ROCKTOP.Ryze, ROCKTOP.Zane, 1, {dist: 2.6, drop: 0.5, fov: 40}), zane_top: single(ROCKTOP.Zane, ROCKTOP.Ryze, -1, {dist: 2.6, drop: 0.5, fov: 40}),
-  pip_up: single(P.Pip, P.Fitz, 1, M), fitz_up: single(P.Fitz, P.Pip, -1, M), brick_up: single(P.Brick, P.Jett, -1, M), jett_up: single(P.Jett, P.Brick, 1, M),
+  pip_up: single(P.Pip, P.Fitz, 1, M), fitz_up: single(P.Fitz, P.Pip, -1, M), brick_up: single(P.Brick, P.Jett, -1, M), jett_up: (() => { const j = P.Jett, d = Math.hypot(j[0], j[2]), ux = -j[0] / d, uz = -j[2] / d; return {pos: [j[0] + ux * 3.3 + uz * 0.6, 1.2, j[2] + uz * 3.3 - ux * 0.6], look: [j[0], 1.2, j[2]], fov: 40}; })(),   // from the rock side: Jett looking up at the two on top
   end_wide: {pos: [-14, 2.6, 13], pos2: [-17, 3.6, 17], look: [-4, 3.2, 1], fov: 48},
 };
 
@@ -56,7 +56,7 @@ module.exports = {
     {shot: 'ryze_fitz', stage: 'knack', line: 'r1', acts: {Ryze: {look: 'Fitz'}}},
     {shot: 'fitz_ryze', stage: 'knack', line: 'f2', acts: {Fitz: {look: 'Ryze'}}},
     {shot: 'ryze_fitz', stage: 'knack', line: 'r2', pre: 0.5, acts: {Ryze: {look: [-20, 1.6, -4]}}},
-    {shot: 'fitz_pip', stage: 'knack', line: 'f3', pre: 0.4, acts: {Fitz: {look: 'Pip'}}},
+    {shot: 'fitz_pip', stage: 'knack', line: 'f3', pre: 0.4, acts: {Fitz: {look: [[0, 'Pip'], [1.4, UP]]}}},
     {shot: 'pip_fitz', stage: 'knack', line: 'p1', pre: 0.4, post: 0.4, acts: {Pip: {look: [[0, [-11, 30, 3]], [6.0, 'Fitz']]}}},
     // Bolt wander over and take the empty places
     {shot: 'bolt_in', stage: 'six', dur: 4.6, acts: {...w('Zane', [-3.6, 0, 8.4], P.Zane, 0.0, 4.2, yawTo([-3.6, 0, 8.4], P.Zane)), ...w('Jett', [-4.4, 0, 7.2], P.Jett, 0.2, 4.2, yawTo([-4.4, 0, 7.2], P.Jett)),
@@ -70,7 +70,7 @@ module.exports = {
     {shot: 'brick_ryze', stage: 'six', line: 'b1', pre: 0.4, acts: {Brick: {look: [0, 3, 0]}}},
     {shot: 'ryze_brick', stage: 'six', line: 'r3', acts: {Ryze: {look: 'Brick'}}},
     {shot: 'fitz_ryze', stage: 'six', line: 'f6', acts: {Fitz: {look: 'Ryze'}}},
-    {shot: 'ryze_zane', stage: 'six', line: 'r4', acts: {Ryze: {look: 'Zane'}}},
+    {shot: 'ryze_zane_b', stage: 'six', line: 'r4', acts: {Ryze: {look: 'Zane'}}},
     {shot: 'jett_ryze', stage: 'six', line: 'j2', acts: {Jett: {look: 'Ryze'}}},
     {shot: 'ryze_zane', stage: 'six', line: 'r5', post: 0.3, acts: {Ryze: {look: [[0, 'Zane'], [1.2, [0, 6, 0]]]}, Zane: {look: [0, 6, 0]}}},
     // the race to the rock
@@ -83,7 +83,7 @@ module.exports = {
     {shot: 'fitz_up', stage: 'top', line: 'f7', acts: {Fitz: {look: [[0, 'Pip'], [1.4, UP]]}}},
     {shot: 'rock_wide', stage: 'top', dur: 1.4},
     {shot: 'brick_up', stage: 'top', line: 'b2', acts: {Brick: {look: 'Jett'}}},
-    {shot: 'jett_up', stage: 'top', line: 'j3', acts: {Jett: {look: 'Brick'}}},
+    {shot: 'jett_up', stage: 'top', line: 'j3', acts: {Jett: {look: [[0, 'Brick'], [0.7, [0, 3.2, 0]]]}}},
     {shot: 'pip_up', stage: 'top', line: 'p3', pre: 0.3, post: 0.5, acts: {Pip: {look: [[0, 'Jett'], [2.2, 'Fitz']]}}},
     {shot: 'end_wide', stage: 'top', dur: 2.6},
     {shot: 'black', dur: 0.6},

@@ -73,7 +73,8 @@ scene.fog = new THREE.Fog(0xe3d2bd, 160, 560);
 // ---------- light: bright cartoon sun, lots of sky fill so nothing goes muddy ----------
 scene.add(new THREE.HemisphereLight(0xdcefff, 0xe0a868, 1.7));
 { const fill = new THREE.DirectionalLight(0xfff4e6, 1.1); fill.position.set(-30, 25, 60); scene.add(fill); const back = new THREE.DirectionalLight(0xffffff, 0.6); back.position.set(10, 20, -60); scene.add(back); } // fill and rim so nobody goes black in shade
-const sun = new THREE.DirectionalLight(0xfff1dc, 2.9); sun.position.copy(sunDir).multiplyScalar(80);
+const sun = new THREE.DirectionalLight(0xfff1dc, 1.4);
+const camKey = new THREE.DirectionalLight(0xfff6ea, 1.9); scene.add(camKey, camKey.target); /* rides with the camera so faces are lit the same in every shot, whichever side of the sun the camera is on */ sun.position.copy(sunDir).multiplyScalar(80);
 sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.04;
 Object.assign(sun.shadow.camera, {left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 220});
 scene.add(sun);
@@ -243,7 +244,7 @@ const tint = (o, color) => { o.traverse(c => { if (c.isMesh) c.material = M(colo
   // cacti and dead trees out on the flats, away from the playing area (x -26..26, z -12..12)
   for (const [x, z, h] of [[-14, -18, 3.2], [9, -19, 2.6], [22, 15, 3.6], [-20, 16, 2.8], [3, 21, 3.0], [31, -6, 2.4], [-33, 5, 3.4], [-6, -26, 2.2], [17, -24, 3.1], [-27, -16, 2.5]])
     put(['Cactus', 'Cactus2', 'Cactus3'][Math.floor(R() * 3)], x, z, R() * 6.28, h);
-  for (const [x, z] of [[-46, -30], [46, -30], [-38, 26]]) put(['DeadTree_1', 'DeadTree_2'][Math.floor(R() * 2)], x, z, R() * 6.28, 4.2);
+  for (let i = 0; i < 3; i++) { R(); R(); } /* the dead trees kept popping up behind heads, so they're gone; the two draws keep every later prop where it was */
   put('Skull', 6.2, -5.6, 0.7, 0.35); put('Bones', 5.5, -6.2, 1.9, 0.25); put('Skull', -17.5, 9.5, 2.4, 0.35);
   for (let i = 0; i < 18; i++) { const a = R() * 6.28, d = 30 + R() * 30; put('Bush_Common', Math.cos(a) * d, Math.sin(a) * d, R() * 6.28, 0.6 + R() * 0.5); }
   for (let i = 0; i < 14; i++) { const a = R() * 6.28, d = 34 + R() * 30; const n = ['Boulder3', 'Boulder4', 'Boulder5'][Math.floor(R() * 3)], rr = R() * 6.28, hh = 1 + R() * 2; put(n, Math.cos(a) * d, Math.sin(a) * d, rr, hh * 1.2); } // real scanned boulders, not low-poly lumps
@@ -310,7 +311,7 @@ function armorPaint(m, c) {
 for (const [name, c] of Object.entries(CAST)) {
   const src = NEWC[name]; const root = new THREE.Group(); const body = SkeletonUtils.clone((src || gltf).scene); root.add(body); scene.add(root);
   body.traverse(o => {
-    if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+    if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = Q.get('selfshadow') !== '0'; o.frustumCulled = false;
     if (src) { const m0 = o.material; o.material = new THREE.MeshPhysicalMaterial({map: m0.map, side: THREE.DoubleSide, roughness: 0.42, metalness: 0.05, clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 0.9}); return; } // painted armor straight from the concept
     { const m0 = o.material; o.material = new THREE.MeshPhysicalMaterial({name: m0.name, map: m0.map, normalMap: m0.normalMap, clearcoat: 0.8, clearcoatRoughness: 0.12}); } // polished, clear-coated paint
     if (/visor/i.test(o.material.name)) { // reflective tinted glass, Halo-style
@@ -569,11 +570,29 @@ window.film = {
     if (!st.cam) { r.setClearColor(0); r.clear(); return r.domElement.toDataURL('image/jpeg', 0.9); }
     const c = st.cam; cam.fov = c.fov || 40; cam.updateProjectionMatrix();
     cam.position.set(...c.pos); cam.lookAt(...c.look);
+    { cam.updateMatrixWorld(); const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0); camKey.position.copy(cam.position).addScaledVector(rt, 2.5).add(new THREE.Vector3(0, 3, 0)); camKey.target.position.set(...c.look); camKey.target.updateMatrixWorld(); }
     if (c.roll) cam.rotateZ(c.roll);
     if (composer) composer.render(); else r.render(scene, cam);
     return r.domElement.toDataURL('image/jpeg', 0.93);
   },
   groundY, ROOF,
+  blocked(rays) { // [[from xyz, to xyz]...] -> true where a rock, the tank, a bunker or any other set piece is in the way
+    scene.updateMatrixWorld(true);
+    const actorRoots = Object.values(actors).map(a => a.root), solids = [];
+    scene.traverse(o => { if (!o.isMesh || o === ground || o === sky) return; for (let p = o; p; p = p.parent) { if (!p.visible || actorRoots.includes(p)) return; } solids.push(o); });
+    const rc = new THREE.Raycaster();
+    return rays.map(([fx, fy, fz, tx, ty, tz]) => { const f = new THREE.Vector3(fx, fy, fz), d = new THREE.Vector3(tx - fx, ty - fy, tz - fz), n = d.length();
+      rc.set(f, d.normalize()); rc.far = Math.max(0, n - 0.4); return rc.intersectObjects(solids, false).length > 0; });
+  },
+  foreground(shots) { // [[cam xyz, look xyz, vfov, near]...] -> how many of a grid of sight lines across the frame hit a set piece closer than `near`
+    scene.updateMatrixWorld(true);
+    const actorRoots = Object.values(actors).map(a => a.root), solids = [];
+    scene.traverse(o => { if (!o.isMesh || o === ground || o === sky) return; for (let p = o; p; p = p.parent) { if (!p.visible || actorRoots.includes(p)) return; } solids.push(o); });
+    const c = new THREE.PerspectiveCamera(40, W / H, 0.05, 500), rc = new THREE.Raycaster(), v = new THREE.Vector2();
+    return shots.map(([px, py, pz, lx, ly, lz, fov, near]) => { c.fov = fov; c.aspect = W / H; c.updateProjectionMatrix(); c.position.set(px, py, pz); c.lookAt(lx, ly, lz); c.updateMatrixWorld(true);
+      let n = 0; for (let x = -0.92; x <= 0.93; x += 0.23) for (let y = -0.95; y <= 0.4; y += 0.27) { v.set(x, y); rc.setFromCamera(v, c); rc.far = near; if (rc.intersectObjects(solids, false).length) n++; }
+      return n; });
+  },
   hits(pts) {
     scene.updateMatrixWorld(true);
     const actorRoots = Object.values(actors).map(a => a.root), solids = [];
