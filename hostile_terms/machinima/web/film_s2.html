@@ -74,7 +74,7 @@ const skyMat = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false
 const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 48, 24), skyMat); scene.add(sky);
 const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(Number(Q.get('sunpolar') || 66)), THREE.MathUtils.degToRad(Number(Q.get('sunaz') || 125)));
 skyMat.uniforms.sunDir.value.copy(sunDir);
-scene.fog = new THREE.Fog(0xe9c9a2, +(Q.get('fog0') || 70), 520); // warm aerial haze: the far canyon falls back
+scene.fog = new THREE.Fog(0xe8c49a, +(Q.get('fog0') || 28), 330); // warm aerial haze: the far canyon falls back
 
 // ---------- light: bright cartoon sun, lots of sky fill so nothing goes muddy ----------
 scene.add(new THREE.HemisphereLight(0xc9e2ff, 0xd8955a, +(Q.get('hemi') || 0.45))); // cool sky above, warm sand bounce below
@@ -90,7 +90,7 @@ scene.add(sun);
   if (Q.get('hdri') !== '0') try { const hdr = await new RGBELoader().loadAsync('assets/hdri/goegap.hdr'); hdr.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pm.fromEquirectangular(hdr).texture; scene.environmentIntensity = +(Q.get('env') || 0.3); scene.environmentRotation = new THREE.Euler(0, 2.2, 0); } catch (e) { console.log('hdri', e); } } // real desert light in the armor reflections
 
 // ---------- dust: fine motes drifting through the light around the action ----------
-const DUST = (() => { const n = 900, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), sd = new Float32Array(n);
+const DUST = (() => { const n = 1600, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), sd = new Float32Array(n);
   let s0 = 99; const rr = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < n; i++) { p[i * 3] = rr() * 40 - 20; p[i * 3 + 1] = rr() * 6; p[i * 3 + 2] = rr() * 40 - 20; sd[i] = rr(); }
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('seed', new THREE.BufferAttribute(sd, 1));
@@ -100,8 +100,8 @@ const DUST = (() => { const n = 900, g = new THREE.BufferGeometry(), p = new Flo
       void main(){ vec3 q = position; q.x += t * (0.55 + seed * 0.4) + sin(t * 0.7 + seed * 40.0) * 0.4; q.y += sin(t * 0.9 + seed * 17.0) * 0.25; q.z += cos(t * 0.5 + seed * 23.0) * 0.3;
         q.xz = mod(q.xz - ctr.xz + 20.0, 40.0) - 20.0 + ctr.xz; q.y = mod(q.y, 6.0) + ctr.y - 1.0;
         vec4 mv = modelViewMatrix * vec4(q, 1.0); gl_Position = projectionMatrix * mv;
-        float d = -mv.z; gl_PointSize = px * (0.8 + seed * 1.4) * 60.0 / d; vA = smoothstep(1.5, 4.0, d) * (1.0 - smoothstep(10.0, 18.0, d)) * (0.12 + seed * 0.18) * (1.0 - smoothstep(2.2, 3.6, q.y - ctr.y + 1.0)); }`,
-    fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(1.0, 0.86, 0.66) * vA * smoothstep(0.5, 0.0, r), 1.0); }`});
+        float d = -mv.z; gl_PointSize = px * (1.1 + seed * 2.0) * 60.0 / d; vA = smoothstep(1.2, 3.0, d) * (1.0 - smoothstep(12.0, 20.0, d)) * (0.2 + seed * 0.26) * (1.0 - smoothstep(2.6, 4.2, q.y - ctr.y + 1.0)); }`,
+    fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(1.0, 0.8, 0.56) * vA * smoothstep(0.5, 0.0, r), 1.0); }`});
   const pts = new THREE.Points(g, m); pts.frustumCulled = false; scene.add(pts); return m; })();
 
 const M = (color, rough = 0.8, extra = {}) => new THREE.MeshStandardMaterial({color, roughness: rough, metalness: 0, ...extra});
@@ -336,7 +336,19 @@ for (const [name, c] of Object.entries(CAST)) {
   const src = NEWC[name]; const root = new THREE.Group(); const body = SkeletonUtils.clone((src || gltf).scene); root.add(body); scene.add(root);
   body.traverse(o => {
     if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = Q.get('selfshadow') !== '0'; o.frustumCulled = false;
-    if (src) { const m0 = o.material; o.material = new THREE.MeshPhysicalMaterial({map: m0.map, side: THREE.DoubleSide, roughness: 0.42, metalness: 0.05, clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 0.9}); return; } // painted armor straight from the concept
+    if (src) { const m0 = o.material; o.material = new THREE.MeshPhysicalMaterial({map: m0.map, side: THREE.DoubleSide, roughness: 0.34, metalness: 0.08, clearcoat: 1.0, clearcoatRoughness: 0.1, envMapIntensity: 1.6}); // glossy clear-coated paint from the concept
+      const g = o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, hi = o.skeleton.bones.findIndex(b => /Head$/.test(b.name));
+      if (!g.attributes.aHead) { const a = new Float32Array(si.count); for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === hi) a[i] += sw.getComponent(i, k); g.setAttribute('aHead', new THREE.BufferAttribute(a, 1)); }
+      const gold = new THREE.Color(c.visor).r > 0.5 ? 1 : 0; // Knack visors are gold, Bolt visors blue: find the visor in the painted texture by its colour, on the helmet only
+      o.material.onBeforeCompile = sh => {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHead; varying float vHead;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHead = aHead;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHead;').replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+          vec3 dc = diffuseColor.rgb; float mx = max(dc.r, max(dc.g, dc.b)) + 1e-4;
+          float vis = ${gold ? 'smoothstep(0.2, 0.35, dc.g / mx) * (1.0 - smoothstep(0.72, 0.85, dc.g / mx)) * (1.0 - smoothstep(0.18, 0.3, dc.b / mx)) * step(0.5, dc.r / mx)' : 'smoothstep(0.08, 0.2, dc.b - max(dc.r, dc.g))'} * smoothstep(0.85, 0.97, vHead);
+          roughnessFactor = mix(roughnessFactor, 0.035, vis); metalnessFactor = mix(metalnessFactor, 0.55, vis);`);
+      };
+      o.material.customProgramCacheKey = () => 'freshS2v' + gold;
+      return; }
     { const m0 = o.material; o.material = new THREE.MeshPhysicalMaterial({name: m0.name, map: m0.map, normalMap: m0.normalMap, clearcoat: 0.8, clearcoatRoughness: 0.12}); } // polished, clear-coated paint
     if (/visor/i.test(o.material.name)) { // reflective tinted glass, Halo-style
       o.material.map = null; o.material.normalMap = null; o.material.color.set(c.visor).multiplyScalar(0.55); o.material.metalness = 0.6; o.material.roughness = 0.06; o.material.envMapIntensity = 1.6; o.material.clearcoat = 1;
@@ -509,7 +521,7 @@ if (Q.get('post') !== '0') {
   composer = new EffectComposer(r); composer.setSize(W, H);
   if (Q.get('grade') === '0') {} const ss = new SSAARenderPass(scene, cam); ss.sampleLevel = +(Q.get('ssaa') ?? 2); ss.unbiased = true; composer.addPass(ss); // several jittered renders averaged: clean edges, no shimmer
   const ao = new GTAOPass(scene, cam, W, H); ao.updateGtaoMaterial({radius: 0.6, distanceFallOff: 1.0, thickness: 1.0, samples: 16}); ao.blendIntensity = 0.85; composer.addPass(ao);
-  if (Q.get('dof') !== '0') { bokeh = new BokehPass(scene, cam, {focus: 8, aperture: +(Q.get('ap') || 0.0016), maxblur: 0.006}); composer.addPass(bokeh); } // soft background, sharp soldiers
+  if (Q.get('dof') !== '0') { bokeh = new BokehPass(scene, cam, {focus: 8, aperture: +(Q.get('ap') || 0.005), maxblur: 0.012}); composer.addPass(bokeh); } // soft background, sharp soldiers
   if (Q.get('bloom') !== '0') composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), +(Q.get('bloomk') || 0.12), 0.4, +(Q.get('bloomt') || 0.96))); // glints on visors and sunlit edges
   composer.addPass(new OutputPass());
   grade = new ShaderPass({uniforms: {tDiffuse: {value: null}, t: {value: 0}, res: {value: new THREE.Vector2(W, H)}}, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -560,12 +572,14 @@ window.film = {
         const k = 420, c = 2 * Math.sqrt(k), dt = 1 / 30; a.np = a.np || 0; a.nv = a.nv || 0;
         for (let i = 0; i < 4; i++) { a.nv += (k * (talk - a.np) - c * a.nv) * dt / 4; a.np += a.nv * dt / 4; }
         const bob = Math.max(-0.1, a.np);
-        if (bob > 0.01) addRotH(B.Head, 0, bob * 0.07 * Math.sin(st.t * 2.7 + a.phase), 0); // a little side-to-side as he talks
-        nodAboutRim(a, (a.lookPitch || 0) + bob * 0.2); }
+        if (bob > 0.01) addRotH(B.Head, 0, bob * 0.12 * Math.sin(st.t * 2.7 + a.phase), 0); // a little side-to-side as he talks
+        nodAboutRim(a, (a.lookPitch || 0) + bob * 0.34); }
       if (a.fresh) { // season 2: a slow breath lifts the chest plate and shoulders, and the torso leans a touch into each stressed word
-        const br = Math.sin(st.t * 1.55 + a.phase * 2.1); addRot(B.Spine1, -br * 0.012, 0, 0); addRot(B.Spine2, -br * 0.01, 0, 0);
-        if (B.LeftShoulder) { addRot(B.LeftShoulder, 0, 0, br * 0.012); addRot(B.RightShoulder, 0, 0, -br * 0.012); }
-        const lean = Math.max(0, a.np || 0); addRot(B.Spine1, lean * 0.035, 0, 0); addRot(B.Spine2, lean * 0.025, lean * 0.02 * Math.sin(st.t * 1.9 + a.phase), 0); }
+        const br = Math.sin(st.t * 1.75 + a.phase * 2.1); addRot(B.Spine1, -br * 0.03, 0, 0); addRot(B.Spine2, -br * 0.025, 0, 0);
+        if (B.LeftShoulder) { addRot(B.LeftShoulder, 0, 0, br * 0.03); addRot(B.RightShoulder, 0, 0, -br * 0.03); }
+        const ws = Math.sin(st.t * 0.42 + a.phase * 3.3) * (s.walk ? 0 : 1); addRot(B.Spine, 0, ws * 0.05, ws * 0.035); addRot(B.Spine2, 0, -ws * 0.02, -ws * 0.015); // (the hips stay put so the feet never slide) // slow weight shift from foot to foot
+        const lean = Math.max(0, a.np || 0), sh = Math.sin(st.t * 2.1 + a.phase); addRot(B.Spine1, lean * 0.1, lean * 0.05 * sh, lean * 0.04 * sh); addRot(B.Spine2, lean * 0.07, lean * 0.04 * sh, 0); // lean into each stressed word, shoulders working
+        if (!talk) addRotH(B.Head, 0, Math.sin(st.t * 0.37 + a.phase * 5.1) * 0.05, 0); }
       if (DBG.length) addRot(B[DBG_BONE], DBG[0], DBG[1], DBG[2]);
       if (s.shake) addRotH(B.Head, 0, Math.sin(st.t * 13) * 0.3 * s.shake, 0);
       if (false && a.fresh && (s.arm || s.fist)) { // real models: point the right arm at whatever he's looking at (or punch the fist up), elbow straightened

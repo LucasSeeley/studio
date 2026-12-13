@@ -97,9 +97,9 @@ function state(t, prevBeat) {
   // camera
   const c = b.vcam || CAMS[b.shot];
   let cam = null;
-  if (c) { const k = ss((t - b.run.start) / (b.run.end - b.run.start)); cam = {pos: lerp(c.pos, c.pos2 || c.pos, k), look: lerp(c.look, c.look2 || c.look, k), fov: c.fov || 40}; if (VERT && !NATIVE.has(b.shot)) cam.fov = vertFov(cam.fov); }
+  if (c) { const k = ss((t - b.run.start) / (b.run.end - b.run.start)); cam = {pos: lerp(c.pos, c.pos2 || c.pos, k), look: lerp(c.look, c.look2 || c.look, k), fov: c.fov || 40, focus: c.focus}; if (VERT && !NATIVE.has(b.shot)) cam.fov = vertFov(cam.fov); }
   if (cam && S2 && !c.locked) { // slow push toward the subject over the shot, plus a breath of handheld drift (never enough to read as shake)
-    const k = ss((t - b.run.start) / (b.run.end - b.run.start)), d = cam.look.map((x, i) => x - cam.pos[i]), push = (c.push ?? 0.07) * k;
+    const k = ss((t - b.run.start) / (b.run.end - b.run.start)), d = cam.look.map((x, i) => x - cam.pos[i]), push = (c.push ?? 0.16) * k;
     cam.pos = cam.pos.map((x, i) => x + d[i] * push);
     const n = (f, ph) => Math.sin(t * f + ph) * 0.6 + Math.sin(t * f * 2.31 + ph * 1.7) * 0.4;
     cam.pos = [cam.pos[0] + n(0.53, 1) * 0.018, cam.pos[1] + n(0.61, 2) * 0.012, cam.pos[2] + n(0.47, 3) * 0.018];
