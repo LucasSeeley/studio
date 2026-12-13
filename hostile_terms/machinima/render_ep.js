@@ -50,7 +50,8 @@ console.log('episode length', TOTAL.toFixed(1), 's,', N, 'frames');
 for (let i = 0; i < ep.beats.length; i++) {
   const b = ep.beats[i]; if (i && ep.beats[i - 1].shot === b.shot) { b.run = ep.beats[i - 1].run; continue; }
   let j = i, end = b.start + b.len; while (j + 1 < ep.beats.length && ep.beats[j + 1].shot === b.shot) end = ep.beats[++j].start + ep.beats[j].len;
-  b.run = {start: b.start, end};
+  const pc = i && CAMS[ep.beats[i - 1].shot], nc = CAMS[b.shot]; // season 2: a shot that picks up exactly where the last one left off is not a cut (heads keep easing, no snap)
+  b.run = {start: b.start, end, cont: !!(S2 && pc && nc && (pc.pos2 || pc.pos).every((x, k) => Math.abs(x - nc.pos[k]) < 1e-6))};
 }
 
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
@@ -88,11 +89,11 @@ function state(t, prevBeat) {
     // turn the body toward whoever he's looking at once the head alone can't get there (no owl necks)
     // (no automatic body turns: people stay planted where they were staged and only turn their heads)
     const sm = smooth[name] ||= {look: v, yaw: s.yaw, beat: -1};
-    if (sm.beat !== b.run.start) { sm.cut = true; sm.beat = b.run.start; }
+    if (sm.beat !== b.run.start) { sm.cut = !b.run.cont; sm.beat = b.run.start; }
     const rate = s.slowLook ? 0.04 : 0.09; // unhurried head turns
     if (v && S2) { // season 2: heads turn on a critically damped spring (~1 s), easing out and in instead of snapping
       if (sm.cut || !sm.look) { sm.look = v; sm.vel = [0, 0, 0]; }
-      else { const kk = s.slowLook ? 6 : 14, cc = 2 * Math.sqrt(kk), dt = 1 / FPS; sm.vel = sm.vel || [0, 0, 0];
+      else { const kk = s.slowLook ? 3.5 : 6.5, cc = 2 * Math.sqrt(kk), dt = 1 / FPS; sm.vel = sm.vel || [0, 0, 0];
         for (let j = 0; j < 3; j++) { sm.vel[j] += (kk * (v[j] - sm.look[j]) - cc * sm.vel[j]) * dt; sm.look[j] += sm.vel[j] * dt; } sm.look = [...sm.look]; } }
     else if (v) sm.look = sm.cut || !sm.look ? v : lerp(sm.look, v, rate);
     sm.yaw = sm.cut ? s.yaw : sm.yaw + wrap(s.yaw - sm.yaw) * 0.16; sm.cut = false;
