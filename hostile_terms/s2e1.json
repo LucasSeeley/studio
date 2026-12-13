@@ -1,0 +1,309 @@
+{
+ "title": "S2 Ep 1: Out of Bounds",
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "Raspy gravelly old Southern drill sergeant. Slow, deliberate drawl. Almost bored but still authoritative. Hits the last word of the line a little harder. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Pip": "Sweet, childlike, and a little weird. Soft and earnest. Slight upward inflection at the end of lines. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Fitz": "Exhausted deadpan. Flat delivery, minimal energy, like he's already done with the conversation. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Zane": "Cocky trash-talker. Confident, a little sharp, but still dry. Not excited. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Brick": "Slow and literal. Simple delivery, small pauses between words if the line allows it. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Jett": "Snitch energy. Slightly higher and quicker, but still controlled and dry. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed."
+ },
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "r1",
+   "Ryze",
+   "Today's orders. Same as yesterday's. Hold position."
+  ],
+  [
+   "f1",
+   "Fitz",
+   "We've been holding it for eleven years."
+  ],
+  [
+   "r2",
+   "Ryze",
+   "And not once has it got away from us."
+  ],
+  [
+   "p1",
+   "Pip",
+   "I held mine all night. I didn't even roll over."
+  ],
+  [
+   "f2",
+   "Fitz",
+   "I have to piss."
+  ],
+  [
+   "r3",
+   "Ryze",
+   "Then piss in position."
+  ],
+  [
+   "f3",
+   "Fitz",
+   "I'm not pissing off the roof again. I'm walking out to the ridge."
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Nobody goes past the ridge, son. That's out of bounds."
+  ],
+  [
+   "f4",
+   "Fitz",
+   "Out of bounds of what?"
+  ],
+  [
+   "r5",
+   "Ryze",
+   "The bounds."
+  ],
+  [
+   "p2",
+   "Pip",
+   "Bye, Fitz! Hold your position!"
+  ],
+  [
+   "j1",
+   "Jett",
+   "Knack's olive one just walked past our bunker."
+  ],
+  [
+   "z1",
+   "Zane",
+   "Where the fuck is he going?"
+  ],
+  [
+   "j2",
+   "Jett",
+   "The ridge."
+  ],
+  [
+   "b1",
+   "Brick",
+   "Nobody goes past the ridge."
+  ],
+  [
+   "z2",
+   "Zane",
+   "Why not?"
+  ],
+  [
+   "b2",
+   "Brick",
+   "Then you'd be past it."
+  ],
+  [
+   "j3",
+   "Jett",
+   "He's past it."
+  ],
+  [
+   "z3",
+   "Zane",
+   "Huh."
+  ],
+  [
+   "j4",
+   "Jett",
+   "Now he's gone."
+  ],
+  [
+   "z4",
+   "Zane",
+   "Write that down."
+  ],
+  [
+   "j5",
+   "Jett",
+   "Already did."
+  ],
+  [
+   "f5",
+   "Fitz",
+   "Okay. Who moved the canyon?"
+  ],
+  [
+   "r6",
+   "Ryze",
+   "Son, you left four seconds ago."
+  ],
+  [
+   "f6",
+   "Fitz",
+   "I walked for an hour. Then I came back."
+  ],
+  [
+   "p3",
+   "Pip",
+   "From that way?"
+  ],
+  [
+   "f7",
+   "Fitz",
+   "From that way."
+  ],
+  [
+   "r7",
+   "Ryze",
+   "You left that way."
+  ],
+  [
+   "f8",
+   "Fitz",
+   "I'm aware."
+  ],
+  [
+   "r8",
+   "Ryze",
+   "You can't leave one way and come back the other. That's not leaving. That's circling."
+  ],
+  [
+   "f9",
+   "Fitz",
+   "I walked in a straight line, Ryze."
+  ],
+  [
+   "r9",
+   "Ryze",
+   "That's what deserters say."
+  ],
+  [
+   "p4",
+   "Pip",
+   "Did you find a bathroom?"
+  ],
+  [
+   "f10",
+   "Fitz",
+   "I found the back of our bunker."
+  ],
+  [
+   "p5",
+   "Pip",
+   "Ooh. Is it nice back there?"
+  ],
+  [
+   "z5",
+   "Zane",
+   "Knack! Your guy walked through our side without asking."
+  ],
+  [
+   "r10",
+   "Ryze",
+   "He didn't come back through your side. He came back from behind ours."
+  ],
+  [
+   "b3",
+   "Brick",
+   "So he went through both sides."
+  ],
+  [
+   "z6",
+   "Zane",
+   "That's trespassing twice."
+  ],
+  [
+   "r11",
+   "Ryze",
+   "If he came back on our side, he never left our side. That's just geography."
+  ],
+  [
+   "z7",
+   "Zane",
+   "He left past our bunker. Jett saw it."
+  ],
+  [
+   "j6",
+   "Jett",
+   "I wrote it down. \"Olive one. Gone.\""
+  ],
+  [
+   "z8",
+   "Zane",
+   "So whose fault is it?"
+  ],
+  [
+   "r12",
+   "Ryze",
+   "It's your ridge."
+  ],
+  [
+   "z9",
+   "Zane",
+   "He came out behind your bunker. That's your fault."
+  ],
+  [
+   "f11",
+   "Fitz",
+   "Can we all just agree I left and came back?"
+  ],
+  [
+   "z10",
+   "Zane",
+   "Sure."
+  ],
+  [
+   "b4",
+   "Brick",
+   "When did he get here?"
+  ],
+  [
+   "f12",
+   "Fitz",
+   "Eleven years ago."
+  ],
+  [
+   "b5",
+   "Brick",
+   "No. I'd remember an olive one."
+  ],
+  [
+   "j7",
+   "Jett",
+   "I've got \"Olive one. Gone.\" I don't have \"Olive one. Here.\""
+  ],
+  [
+   "z11",
+   "Zane",
+   "So he's not back. He's just extra."
+  ],
+  [
+   "r13",
+   "Ryze",
+   "Then who's the one that left?"
+  ],
+  [
+   "p6",
+   "Pip",
+   "...Was it me?"
+  ]
+ ],
+ "takes": 3,
+ "chunk": 4
+}
