@@ -18,7 +18,7 @@ LOCK = {"Ryze_Pip": ("old", "gemini-3.1-flash-tts-preview"), "Pip": ("old", "gem
 
 def voice_old(turns, hosts, model):
     direction = "; ".join(f"{s}: {cfg['style'][s]}" for s in hosts)
-    text = (f"Read this scene as a deadpan comedy with a clear pause between lines. Voices - {direction}\n\n"
+    text = (f"Read this scene as a bone-dry deadpan comedy over helmet radios: deliberate, unhurried, with real weight and a clear pause between lines; plain human timing, no sing-song AI cadence. Voices - {direction}\n\n"
             + "\n".join((f"{t['speaker']}: " if len(hosts) > 1 else "") + t['text'] for t in turns))
     body = {"contents": [{"parts": [{"text": text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
