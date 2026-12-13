@@ -90,7 +90,11 @@ function state(t, prevBeat) {
     const sm = smooth[name] ||= {look: v, yaw: s.yaw, beat: -1};
     if (sm.beat !== b.run.start) { sm.cut = true; sm.beat = b.run.start; }
     const rate = s.slowLook ? 0.04 : 0.09; // unhurried head turns
-    if (v) sm.look = sm.cut || !sm.look ? v : lerp(sm.look, v, rate);
+    if (v && S2) { // season 2: heads turn on a critically damped spring (~1 s), easing out and in instead of snapping
+      if (sm.cut || !sm.look) { sm.look = v; sm.vel = [0, 0, 0]; }
+      else { const kk = s.slowLook ? 6 : 14, cc = 2 * Math.sqrt(kk), dt = 1 / FPS; sm.vel = sm.vel || [0, 0, 0];
+        for (let j = 0; j < 3; j++) { sm.vel[j] += (kk * (v[j] - sm.look[j]) - cc * sm.vel[j]) * dt; sm.look[j] += sm.vel[j] * dt; } sm.look = [...sm.look]; } }
+    else if (v) sm.look = sm.cut || !sm.look ? v : lerp(sm.look, v, rate);
     sm.yaw = sm.cut ? s.yaw : sm.yaw + wrap(s.yaw - sm.yaw) * 0.16; sm.cut = false;
     s.look = sm.look; s.yaw = sm.yaw;
   }

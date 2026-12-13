@@ -521,7 +521,7 @@ if (Q.get('post') !== '0') {
   composer = new EffectComposer(r); composer.setSize(W, H);
   if (Q.get('grade') === '0') {} const ss = new SSAARenderPass(scene, cam); ss.sampleLevel = +(Q.get('ssaa') ?? 2); ss.unbiased = true; composer.addPass(ss); // several jittered renders averaged: clean edges, no shimmer
   const ao = new GTAOPass(scene, cam, W, H); ao.updateGtaoMaterial({radius: 0.6, distanceFallOff: 1.0, thickness: 1.0, samples: 16}); ao.blendIntensity = 0.85; composer.addPass(ao);
-  if (Q.get('dof') !== '0') { bokeh = new BokehPass(scene, cam, {focus: 8, aperture: +(Q.get('ap') || 0.005), maxblur: 0.012}); composer.addPass(bokeh); } // soft background, sharp soldiers
+  if (Q.get('dof') !== '0') { bokeh = new BokehPass(scene, cam, {focus: 8, aperture: +(Q.get('ap') || 0.005), maxblur: 0.012}); bokeh.materialBokeh.fragmentShader = bokeh.materialBokeh.fragmentShader.replace('float factor = ( focus + viewZ );', 'float factor = min( 0.0, focus + viewZ );'); composer.addPass(bokeh); } // soft background, sharp soldiers
   if (Q.get('bloom') !== '0') composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), +(Q.get('bloomk') || 0.12), 0.4, +(Q.get('bloomt') || 0.96))); // glints on visors and sunlit edges
   composer.addPass(new OutputPass());
   grade = new ShaderPass({uniforms: {tDiffuse: {value: null}, t: {value: 0}, res: {value: new THREE.Vector2(W, H)}}, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -569,11 +569,11 @@ window.film = {
         if (!a.fresh) { addRotH(B.Neck, talk * 0.1, 0, 0); addRotH(B.Head, talk * 0.26 - 0.04, 0, 0); }
       }
       if (a.fresh) { // talk is a train of per-syllable pulses (render_ep.js); a soft spring turns them into the easy, rolling head bob of Red vs Blue
-        const k = 420, c = 2 * Math.sqrt(k), dt = 1 / 30; a.np = a.np || 0; a.nv = a.nv || 0;
+        const k = 160, c = 2 * Math.sqrt(k), dt = 1 / 30; a.np = a.np || 0; a.nv = a.nv || 0;
         for (let i = 0; i < 4; i++) { a.nv += (k * (talk - a.np) - c * a.nv) * dt / 4; a.np += a.nv * dt / 4; }
         const bob = Math.max(-0.1, a.np);
         if (bob > 0.01) addRotH(B.Head, 0, bob * 0.12 * Math.sin(st.t * 2.7 + a.phase), 0); // a little side-to-side as he talks
-        nodAboutRim(a, (a.lookPitch || 0) + bob * 0.34); }
+        nodAboutRim(a, (a.lookPitch || 0) + 0.11 + bob * 0.4); } // 0.11: helmets sit level / a touch down, never staring at the sky
       if (a.fresh) { // season 2: a slow breath lifts the chest plate and shoulders, and the torso leans a touch into each stressed word
         const br = Math.sin(st.t * 1.75 + a.phase * 2.1); addRot(B.Spine1, -br * 0.03, 0, 0); addRot(B.Spine2, -br * 0.025, 0, 0);
         if (B.LeftShoulder) { addRot(B.LeftShoulder, 0, 0, br * 0.03); addRot(B.RightShoulder, 0, 0, -br * 0.03); }
@@ -625,7 +625,9 @@ window.film = {
     { cam.updateMatrixWorld(); const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0); camKey.position.copy(cam.position).addScaledVector(rt, 2.5).add(new THREE.Vector3(0, 3, 0)); camKey.target.position.set(...c.look); camKey.target.updateMatrixWorld(); }
     { const lk = new THREE.Vector3(...c.look), back = lk.clone().sub(cam.position).setY(0).normalize(); rim.position.copy(lk).addScaledVector(back, 20).add(new THREE.Vector3(0, 14, 0)); rim.target.position.copy(lk); rim.target.updateMatrixWorld();
       DUST.uniforms.t.value = st.t; DUST.uniforms.ctr.value.copy(lk);
-      if (bokeh) bokeh.uniforms.focus.value = c.focus ?? cam.position.distanceTo(lk); if (grade) grade.uniforms.t.value = st.t; }
+      if (bokeh) { const fw = lk.clone().sub(cam.position).normalize(); let far = 0; // farthest soldier in front of the lens
+        for (const a of Object.values(actors)) if (a.root.visible) { const d = a.root.position.clone().sub(cam.position); const z = d.dot(fw); if (z > 0.5 && d.length() < 40 && Math.acos(Math.min(1, z / d.length())) < 0.75) far = Math.max(far, d.length()); }
+        bokeh.uniforms.focus.value = (far || cam.position.distanceTo(lk)) + 1.5; } if (grade) grade.uniforms.t.value = st.t; }
     if (c.roll) cam.rotateZ(c.roll);
     if (composer) composer.render(); else r.render(scene, cam);
     return r.domElement.toDataURL('image/jpeg', 0.93);
