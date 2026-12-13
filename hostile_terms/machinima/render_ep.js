@@ -43,8 +43,9 @@ for (const b of ep.beats) {
   clock += b.len;
 }
 const TOTAL = clock, N = Math.round(TOTAL * FPS);
+if (process.argv.includes('--frames')) { console.log(N); process.exit(0); }
 if (process.argv.includes('--timeline')) { for (const b of ep.beats) console.log(b.start.toFixed(1), b.shot, b.line || ''); process.exit(0); }
-if (ep.title) ep.title.at = +ep.beats.find(b => b.shot === 'title' || b.titleCard).start.toFixed(2);
+if (ep.title) ep.title.at = +(ep.beats.find(b => b.shot === 'title' || b.titleCard).start + (S2 ? 0.5 : 0)).toFixed(2); // season 2: the card slams in half a second into the final wide, on the outro hit
 console.log('episode length', TOTAL.toFixed(1), 's,', N, 'frames');
 // consecutive beats with the same shot are one continuous camera move
 for (let i = 0; i < ep.beats.length; i++) {
@@ -191,25 +192,36 @@ function soundtrack() {
   let n = S2 ? 2 : 1;
   { // intro theme, ducked out as the first line starts
     const first = ep.beats.find(b => b.line).lineStart;
-    ins.push('-i', path.resolve('web/theme.wav'));
-    f.push(`[${n}]volume=0.75,afade=t=out:st=${Math.max(0, first - 0.3).toFixed(2)}:d=1.2[v${n}]`); mix.push(`[v${n}]`); n++;
+    if (S2) { // season 2 sting (theme_s2.py): its final chord stab, 2.4 s in, lands on the cut out of the opening shot; the tail ducks under the first line
+      const cut = ep.beats[1] ? ep.beats[1].start : 2.4; ins.push('-i', path.resolve('web/theme_s2.wav'));
+      f.push(`[${n}]volume=0.7,adelay=${Math.round(Math.max(0, cut - 2.4) * 1000)}:all=1,afade=t=out:st=${first.toFixed(2)}:d=0.8[v${n}]`);
+    } else { ins.push('-i', path.resolve('web/theme.wav'));
+      f.push(`[${n}]volume=0.75,afade=t=out:st=${Math.max(0, first - 0.3).toFixed(2)}:d=1.2[v${n}]`); }
+    mix.push(`[v${n}]`); n++;
   }
   for (const b of ep.beats) {
     if (b.line) {
       ins.push('-i', L[b.line].file);
-      f.push(`[${n}]aresample=48000,${S2 ? 'highpass=f=75,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=90,equalizer=f=3200:t=q:w=1.2:g=2.5,' : ''}loudnorm=I=-17:TP=-2:LRA=7,adelay=${Math.round(b.lineStart * 1000)}:all=1[v${n}]`); mix.push(`[v${n}]`); n++;
+      if (S2) { // season 2: every line goes out over helmet comms: band-limited, mid-forward, squeezed, a touch of grit, a whisper of static under it
+        f.push(`[${n}]aresample=48000,highpass=f=230,lowpass=f=5200,equalizer=f=1800:t=q:w=1.0:g=4.5,equalizer=f=250:t=q:w=1.0:g=-3,acompressor=threshold=-24dB:ratio=3.5:attack=4:release=80,volume=1.8,asoftclip=type=tanh,loudnorm=I=-17:TP=-2:LRA=7,aresample=48000[r${n}]`);
+        f.push(`anoisesrc=c=pink:r=48000:a=0.0035:s=${n}:d=${L[b.line].dur.toFixed(3)},highpass=f=1400,lowpass=f=4800[z${n}]`);
+        f.push(`[r${n}][z${n}]amix=inputs=2:normalize=0:duration=longest,adelay=${Math.round(b.lineStart * 1000)}:all=1[v${n}]`);
+      } else f.push(`[${n}]aresample=48000,loudnorm=I=-17:TP=-2:LRA=7,adelay=${Math.round(b.lineStart * 1000)}:all=1[v${n}]`);
+      mix.push(`[v${n}]`); n++;
     }
     for (const at of b.thuds || []) {
       ins.push('-i', thud); f.push(`[${n}]volume=0.9,adelay=${Math.round((b.start + at) * 1000)}:all=1[v${n}]`); mix.push(`[v${n}]`); n++;
     }
   }
-  if (ep.title) { // title sting: a snare roll into a low boom
+  if (ep.title && S2) { // season 2 title sting (theme_s2.py): a short roll, then impact + ringing brass exactly as the card appears
+    ins.push('-i', path.resolve('web/outro_s2.wav')); f.push(`[${n}]volume=0.75,adelay=${Math.round((ep.title.at - 0.8) * 1000)}:all=1[v${n}]`); mix.push(`[v${n}]`); n++;
+  } else if (ep.title) { // title sting: a snare roll into a low boom
     const snare = path.join(OUT, 'snare.wav');
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', "aevalsrc='(random(0)*2-1)*exp(-t*38)*0.7+0.3*sin(2*PI*190*t)*exp(-t*45)':s=48000:d=0.25", '-af', 'highpass=f=900', '-ac', '1', snare]);
     [0, 0.14, 0.26, 0.36, 0.44, 0.5, 0.55, 0.59, 0.62].forEach((o, i) => { ins.push('-i', snare); f.push(`[${n}]volume=${(0.35 + i * 0.06).toFixed(2)},adelay=${Math.round((ep.title.at + o) * 1000)}:all=1[v${n}]`); mix.push(`[v${n}]`); n++; });
     ins.push('-i', thud); f.push(`[${n}]volume=1.6,adelay=${Math.round((ep.title.at + 0.72) * 1000)}:all=1[v${n}]`); mix.push(`[v${n}]`); n++;
   }
-  f.push(`${mix.join('')}amix=inputs=${mix.length}:normalize=0:duration=longest,atrim=0:${TOTAL.toFixed(3)},alimiter=limit=0.9[a]`);
+  f.push(`${mix.join('')}amix=inputs=${mix.length}:normalize=0:duration=longest,atrim=0:${TOTAL.toFixed(3)},${S2 ? `afade=t=out:st=${(TOTAL - 0.7).toFixed(2)}:d=0.7,` : ''}alimiter=limit=0.9[a]`);
   const wav = path.join(OUT, 'mix.wav');
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...ins, '-filter_complex', f.join(';'), '-map', '[a]', '-ac', '2', wav]);
   return wav;
@@ -276,18 +288,18 @@ function wordCaptions(ts, esc, TX) {
   }
   const audio = soundtrack();
   const tsh = S2 ? ':shadowcolor=black@0.55:shadowx=3:shadowy=3' : '';
-  const title = ep.title ? [`drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='HOSTILE TERMS':fontsize=${Math.round((VERT ? 62 : 92) * VW / (VERT ? 720 : 1280))}${tsh}:fontcolor=white:x=(w-tw)/2:y=(h-th)/2-40:enable='between(t,${ep.title.at},${TOTAL})'`,
-    `drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans${S2 ? '-Bold' : ''}.ttf:text='${S2 ? ep.title.sub.toUpperCase() : ep.title.sub}':fontsize=${Math.round((VERT ? 30 : 40) * VW / (VERT ? 720 : 1280) * (S2 ? 1.35 : 1))}${tsh}:fontcolor=0xd9a91c:x=(w-tw)/2:y=(h-th)/2+${S2 ? Math.round(VH * 0.045) : 60}:enable='between(t,${ep.title.at + 0.4},${TOTAL})'`] : [];
+  const title = ep.title ? [`drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='HOSTILE TERMS':fontsize=${Math.round((VERT ? 62 : 92) * VW / (VERT ? 720 : 1280))}${tsh}:fontcolor=white:x=(w-tw)/2:y=(h-th)/2-40:enable='between(t,${ep.title.at},${TOTAL})'${S2 ? `:alpha='min(1,(t-${ep.title.at})/0.08)'` : ''}`,
+    `drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans${S2 ? '-Bold' : ''}.ttf:text='${S2 ? ep.title.sub.toUpperCase() : ep.title.sub}':fontsize=${Math.round((VERT ? 30 : 40) * VW / (VERT ? 720 : 1280) * (S2 ? 1.35 : 1))}${tsh}:fontcolor=0xd9a91c:x=(w-tw)/2:y=(h-th)/2+${S2 ? Math.round(VH * 0.045) : 60}:enable='between(t,${ep.title.at + 0.4},${TOTAL})'${S2 ? `:alpha='min(1,(t-${ep.title.at + 0.4})/0.1)'` : ''}`] : [];
   const cards = ep.beats.filter(b => b.text).map(b => `drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='${b.text}':fontsize=54:fontcolor=white:x=(w-tw)/2:y=(h-th)/2:enable='between(t,${b.start.toFixed(2)},${(b.start + b.len).toFixed(2)})'`);
   // burned-in captions (most TikTok viewers watch muted): speaker name in gold, the line in white, above the app's buttons
-  const TX = Object.fromEntries(JSON.parse(fs.readFileSync(path.resolve(__dirname, '../studio/hostile_terms', ep.id + '.json'))).lines.map(([id, , tx]) => [id, tx]));
+  let TX = {}; try { TX = Object.fromEntries(JSON.parse(fs.readFileSync(path.resolve(__dirname, '../studio/hostile_terms', ep.id + '.json'))).lines.map(([id, , tx]) => [id, tx])); } catch (e) { if (!process.env.PATCH) throw e; } // a GitHub chunk render has no script file and burns no captions
   const ts = x => { const cs = Math.round(x * 100); return `${Math.floor(cs / 360000)}:${String(Math.floor(cs / 6000) % 60).padStart(2, '0')}:${String(Math.floor(cs / 100) % 60).padStart(2, '0')}.${String(cs % 100).padStart(2, '0')}`; };
   const assEsc = t => t.replace(/[{}\\]/g, '');
   const ass = path.join(OUT, 'captions.ass');
   fs.writeFileSync(ass, `[Script Info]\nScriptType: v4.00+\nPlayResX: ${VW}\nPlayResY: ${VH}\nWrapStyle: 0\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: C,DejaVu Sans,${VERT ? 40 : 44},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,4,1,2,60,60,${VERT ? 300 : 60},1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n` +
     ep.beats.filter(b => b.line && TX[b.line]).map(b => `Dialogue: 0,${ts(b.lineStart)},${ts(b.lineStart + L[b.line].dur + 0.15)},C,,0,0,0,,{\\c&H1CA9D9&}${L[b.line].spk.toUpperCase()}{\\c&HFFFFFF&}  ${assEsc(TX[b.line])}`).join('\n') + '\n');
   if (S2) fs.writeFileSync(ass, wordCaptions(ts, assEsc, TX)); // season 2: big word-by-word captions
-  const vf = [`subtitles=${ass}`, ...title, ...cards].join(','); // no vignette or film grain: the plain frames match re-rendered patches exactly
+  const vf = [`subtitles=${ass}`, ...title, ...cards, ...(S2 ? [`fade=t=out:st=${(TOTAL - 0.6).toFixed(2)}:d=0.6`] : [])].join(','); // no vignette or film grain: the plain frames match re-rendered patches exactly
 
   const FINAL = path.join(OUT, `${ep.file}${VERT ? ' - Vertical' : ''}.mp4`), CLEAN = path.join(OUT, 'clean.mp4');
   if (S2 && process.env.REFINISH && fs.existsSync(CLEAN)) { // redo captions/titles/sound on the saved clean picture, no re-render
