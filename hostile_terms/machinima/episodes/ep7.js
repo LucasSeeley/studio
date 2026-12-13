@@ -48,7 +48,7 @@ module.exports = {
   cams: {
     est: {pos: at(-6, 11, 4.2), pos2: at(-4.5, 9, 3.4), look: at(-2, -2, 1.0), fov: 44},
     knack_two: {pos: at(0.8, 3.0, 1.8), look: at(-2.2, 0, 1.3), fov: 40},
-    tank_hero: {pos: at(0.2, 2.6, 0.55), pos2: at(0.8, 2.6, 0.5), look: [TANK[0], 1.9, TANK[1]], fov: 44},
+    tank_hero: {pos: at(5.5, 12, 4.0), pos2: at(4.5, 12, 3.9), look: at(-0.9, -3.4, 0.8), fov: 52},
     ryze_cu: camFor(...SPOT.Ryze, 1), pip_cu: camFor(...SPOT.Pip, 1), fitz_cu: camFor(...SPOT.Fitz, 1),
     zane_cu: camFor(...SPOT.Zane, -1), jett_cu: camFor(...SPOT.Jett, -1), brick_cu: camFor(...SPOT.Brick, -1),
     bolt_walk: {pos: at(4.5, 6.8, 1.9), pos2: at(3.2, 6.8, 1.9), look: at(6.5, 0.6, 1.1), look2: at(2.4, 0.6, 1.1), fov: 58},
