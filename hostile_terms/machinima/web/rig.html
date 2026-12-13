@@ -57,13 +57,13 @@ if(Q.get('armswing'))for(const L2 of ['Left','Right']){const sd=sideOf(L2+'Hand'
 const segs=[['Hips','Spine'],['Spine','Spine1'],['Spine1','Spine2'],['Spine2','Neck'],['Neck','Head'],['Head','HeadTop_End']];
 for(const s of ['Left','Right'])segs.push([s+'Shoulder',s+'Arm'],[s+'Arm',s+'ForeArm'],[s+'ForeArm',s+'Hand'],[s+'Hand',s+'HandMiddle1'],[s+'UpLeg',s+'Leg'],[s+'Leg',s+'Foot'],[s+'Foot',s+'ToeBase'],[s+'ToeBase',s+'Toe_End']);
 const ext=(a,b,f)=>{const A=wp(a),B=wp(b);return B.sub(A).multiplyScalar(f).add(wp(b));};
-const SG=segs.filter(([a,b])=>bones[a]&&(bones[b]||b==='HeadTop_End'||b==='Toe_End')).map(([a,b])=>{const A=wp(a);let B;if(b==='HeadTop_End')B=ext('Neck','Head',1.6);else if(b==='Toe_End')B=ext(a.replace('ToeBase','Foot'),a,0.7);else{B=wp(b);if(b.endsWith('Middle1'))B.sub(A).multiplyScalar(1.6).add(A);}return {bone:a,idx:skel.bones.indexOf(bones[a]),A,B,arm:/Arm|Hand/.test(a)&&!/Shoulder/.test(a)};});
+const SG=segs.filter(([a,b])=>bones[a]&&(bones[b]||b==='HeadTop_End'||b==='Toe_End')).map(([a,b])=>{const A=wp(a);let B;if(b==='HeadTop_End')B=ext('Neck','Head',1.6);else if(b==='Toe_End')B=ext(a.replace('ToeBase','Foot'),a,0.7);else{B=wp(b);if(b.endsWith('Middle1'))B.sub(A).multiplyScalar(1.6).add(A);}return {bone:a,idx:skel.bones.indexOf(bones[Q.get('noclav')&&/Shoulder$/.test(a)?'Spine2':a]),A,B,arm:/Arm|Hand/.test(a)&&!/Shoulder/.test(a)};});
 const mid=wp('Hips').x;
 let si=new Uint16Array(N*4),sw=new Float32Array(N*4);const tmp=new THREE.Vector3(),ab=new THREE.Vector3();
 // euclidean distance of every vertex to every bone segment
 const NB=SG.length,E=new Float32Array(N*NB);
 for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);SG.forEach((s,j)=>{ab.subVectors(s.B,s.A);const t=Math.max(0,Math.min(1,tmp.subVectors(v,s.A).dot(ab)/ab.lengthSq()));const p=s.A.clone().addScaledVector(ab,t);let d=v.distanceTo(p);
-  if(s.arm){const inner=Math.abs(p.x-mid)-Math.abs(v.x-mid);if(inner>0.02*H)d+=(inner-0.02*H)*3;}E[i*NB+j]=d;});}
+  if(s.arm){const inner=Math.abs(p.x-mid)-Math.abs(v.x-mid),th=Q.get('armpen')?0.005*H:0.02*H;if(inner>th)d+=(inner-th)*(Q.get('armpen')?+Q.get('armpen'):3);}E[i*NB+j]=d;});}
 console.log('STAGE E done',performance.memory?performance.memory.usedJSHeapSize:0);
 // geodesic (along the surface) distance from each bone's core, so a fist touching a thigh stays with the arm
 const nbr=Array.from({length:N},()=>[]);const ix=geo.index.array;const pv=new THREE.Vector3();
@@ -120,7 +120,7 @@ console.log('STAGE smooth done',performance.memory?performance.memory.usedJSHeap
  const cx=(x0+x1)/2, cz=(z0+z1)/2, rx=(x1-x0)/2*1.05, ry=(top-bot)/2*1.05, rz=(z1-z0)/2*1.05, nb=skel.bones.indexOf(bones.Neck);
  window.helmetE=[cx,cy,cz,rx,ry,rz];
  for(let i=0;i<N;i++){v.fromBufferAttribute(P,i);
-  const fz=v.z<cz?rz*1.2:rz, fy=(v.y<cy&&v.z<cz)?ry*1.08:ry;
+  const fz=v.z<cz?rz*+(Q.get('hz')||1.2):rz*+(Q.get('hzb')||1), fy=v.y<cy?(v.z<cz?ry*+(Q.get('hy')||1.08):ry*+(Q.get('hyb')||1)):ry;
   const e=((v.x-cx)/rx)**2+((v.y-cy)/fy)**2+((v.z-cz)/fz)**2;
   const up=v.y>cy+ry*0.15&&((v.x-cx)/(rx*1.5))**2+((v.z-cz)/(rz*1.5))**2<1;
   if(e<1||up){si.set([hb,0,0,0],i*4);sw.set([1,0,0,0],i*4);}

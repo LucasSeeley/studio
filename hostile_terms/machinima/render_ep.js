@@ -5,11 +5,12 @@ const {chromium} = require('playwright');
 const ep = require(path.resolve(process.argv[2]));
 const STILLS = process.argv.includes('--stills');
 const VERT = process.argv.includes('--vertical'); // tall 9:16 cut for TikTok/Shorts: same shots, framed tighter around the middle
-const [VW, VH] = VERT ? [720, 1280] : [1280, 720];
+const S2 = !!process.env.S2; // season 2 look: film_s2.html, full HD, a slow push and a breath of handheld on every shot, word-by-word captions
+const [VW, VH] = VERT ? (S2 ? [1080, 1920] : [720, 1280]) : (S2 ? [1920, 1080] : [1280, 720]);
 // the phone cut uses its own hand-picked framings: beat.v names a camera in ep.vcams (fov as given); beats without one keep their wide shot, untouched
 const CAMS = {...ep.cams}, NATIVE = new Set();
 if (VERT) { for (const [k, c] of Object.entries(ep.vcams || {})) { CAMS[k] = c; NATIVE.add(k); } for (const b of ep.beats) { b.v ??= CAMS['v_' + b.shot] && 'v_' + b.shot; if (b.v) b.shot = b.v; } } // v_<shot> is the tall version of a wide-cut shot
-const FPS = 30, OUT = path.resolve('out', ep.id + (VERT ? '_v' : '')); fs.mkdirSync(OUT, {recursive: true});
+const FPS = 30, OUT = path.resolve('out', (ep.out || ep.id) + (VERT ? '_v' : '')); fs.mkdirSync(OUT, {recursive: true});
 
 // ---- voice lines: length + loudness envelope (drives the helmet bob) ----
 function readWav(f) {
@@ -27,12 +28,12 @@ for (const [id, spk] of Object.entries(ep.speakers)) {
   // loudness minus its own slow average = the rhythm of the speech (a held-down head never comes out of it)
   let slow = 0, l1 = 0, l2 = 0; const rh = sm.map(x => { slow += (x - slow) * 0.1; const h = Math.max(0, x - slow * 0.9); l1 += (h - l1) * 0.5; l2 += (l1 - l2) * 0.5; return l2; });
   const rp = [...rh].sort((a, b) => a - b)[Math.floor(rh.length * 0.95)] || 1, nod = rh.map(x => Math.min(1, x / rp));
-  L[id] = {file: f, spk, dur: s.length / rate, env: nod};
+  L[id] = {file: f, spk, dur: s.length / rate, env: nod, loud: sm};
 }
 
 // ---- lay the beats out on the clock ----
 // cold open: TikTok viewers left after ~8 s of silent establishing wide, so the episode opens straight on its first line
-while (!ep.beats[0].line && ep.beats[0].shot !== 'title') ep.beats.shift();
+while (!ep.keepOpen && !ep.beats[0].line && ep.beats[0].shot !== 'title') ep.beats.shift();
 ep.beats[0].pre = 0.15;
 let clock = 0;
 for (const b of ep.beats) {
@@ -43,7 +44,7 @@ for (const b of ep.beats) {
 }
 const TOTAL = clock, N = Math.round(TOTAL * FPS);
 if (process.argv.includes('--timeline')) { for (const b of ep.beats) console.log(b.start.toFixed(1), b.shot, b.line || ''); process.exit(0); }
-if (ep.title) ep.title.at = +ep.beats.find(b => b.shot === 'title').start.toFixed(2);
+if (ep.title) ep.title.at = +ep.beats.find(b => b.shot === 'title' || b.titleCard).start.toFixed(2);
 console.log('episode length', TOTAL.toFixed(1), 's,', N, 'frames');
 // consecutive beats with the same shot are one continuous camera move
 for (let i = 0; i < ep.beats.length; i++) {
@@ -97,6 +98,12 @@ function state(t, prevBeat) {
   const c = b.vcam || CAMS[b.shot];
   let cam = null;
   if (c) { const k = ss((t - b.run.start) / (b.run.end - b.run.start)); cam = {pos: lerp(c.pos, c.pos2 || c.pos, k), look: lerp(c.look, c.look2 || c.look, k), fov: c.fov || 40}; if (VERT && !NATIVE.has(b.shot)) cam.fov = vertFov(cam.fov); }
+  if (cam && S2 && !c.locked) { // slow push toward the subject over the shot, plus a breath of handheld drift (never enough to read as shake)
+    const k = ss((t - b.run.start) / (b.run.end - b.run.start)), d = cam.look.map((x, i) => x - cam.pos[i]), push = (c.push ?? 0.07) * k;
+    cam.pos = cam.pos.map((x, i) => x + d[i] * push);
+    const n = (f, ph) => Math.sin(t * f + ph) * 0.6 + Math.sin(t * f * 2.31 + ph * 1.7) * 0.4;
+    cam.pos = [cam.pos[0] + n(0.53, 1) * 0.018, cam.pos[1] + n(0.61, 2) * 0.012, cam.pos[2] + n(0.47, 3) * 0.018];
+    cam.look = [cam.look[0] + n(0.41, 4) * 0.025, cam.look[1] + n(0.37, 5) * 0.018, cam.look[2] + n(0.43, 6) * 0.025]; }
   if (cam && c.follow && actors[c.follow]) { const h = headOf(c.follow, actors); cam.look = [h[0], h[1] - 0.45, h[2]]; } // a hand-set pan that walks with one person
   const props = {};
   for (const [k, p] of Object.entries({...(stage.props || {}), ...(b.props || {})})) { props[k] = {...p}; for (const f of Object.keys(p)) if (typeof p[f] === 'function') props[k][f] = p[f](lt, b); }
@@ -168,9 +175,15 @@ function soundtrack() {
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', "aevalsrc='0.9*sin(2*PI*52*t)*exp(-t*11)+0.5*sin(2*PI*90*t)*exp(-t*20)+0.35*(random(0)*2-1)*exp(-t*28)':s=48000:d=0.6", '-ac', '1', thud]);
   const ins = [], f = [];
   ins.push('-f', 'lavfi', '-i', `anoisesrc=c=brown:a=0.5:d=${TOTAL + 1}:r=48000`);
+  if (S2) { // season 2: wind that breathes in slow gusts, plus a faint high sand hiss riding the gusts
+    ins.push('-f', 'lavfi', '-i', `anoisesrc=c=pink:a=0.5:d=${TOTAL + 1}:r=48000:seed=7`);
+    f.push(`[0]lowpass=f=520,highpass=f=50,volume='0.085+0.045*sin(2*PI*0.11*t)+0.02*sin(2*PI*0.29*t+1.3)':eval=frame,afade=t=in:d=1.2,afade=t=out:st=${(TOTAL - 1.2).toFixed(2)}:d=1.2[w1]`);
+    f.push(`[1]highpass=f=3500,lowpass=f=9000,volume='0.006+0.006*sin(2*PI*0.11*t)':eval=frame,afade=t=in:d=1.2,afade=t=out:st=${(TOTAL - 1.2).toFixed(2)}:d=1.2[w2]`);
+    f.push('[w1][w2]amix=inputs=2:normalize=0[wind]');
+  } else
   f.push(`[0]lowpass=f=420,highpass=f=60,volume=0.10,afade=t=in:d=1.5,afade=t=out:st=${(TOTAL - 1.5).toFixed(2)}:d=1.5[wind]`);
   const mix = ['[wind]'];
-  let n = 1;
+  let n = S2 ? 2 : 1;
   { // intro theme, ducked out as the first line starts
     const first = ep.beats.find(b => b.line).lineStart;
     ins.push('-i', path.resolve('web/theme.wav'));
@@ -179,7 +192,7 @@ function soundtrack() {
   for (const b of ep.beats) {
     if (b.line) {
       ins.push('-i', L[b.line].file);
-      f.push(`[${n}]aresample=48000,loudnorm=I=-17:TP=-2:LRA=7,adelay=${Math.round(b.lineStart * 1000)}:all=1[v${n}]`); mix.push(`[v${n}]`); n++;
+      f.push(`[${n}]aresample=48000,${S2 ? 'highpass=f=75,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=90,equalizer=f=3200:t=q:w=1.2:g=2.5,' : ''}loudnorm=I=-17:TP=-2:LRA=7,adelay=${Math.round(b.lineStart * 1000)}:all=1[v${n}]`); mix.push(`[v${n}]`); n++;
     }
     for (const at of b.thuds || []) {
       ins.push('-i', thud); f.push(`[${n}]volume=0.9,adelay=${Math.round((b.start + at) * 1000)}:all=1[v${n}]`); mix.push(`[v${n}]`); n++;
@@ -197,11 +210,39 @@ function soundtrack() {
   return wav;
 }
 
+// ---- season 2 captions: 1-3 words at a time, the word being said pops gold, timed to where the voice actually has sound ----
+function wordCaptions(ts, esc, TX) {
+  const fs0 = Math.round(VW * 0.074), lab = Math.round(VW * 0.042);
+  let out = `[Script Info]\nScriptType: v4.00+\nPlayResX: ${VW}\nPlayResY: ${VH}\nWrapStyle: 1\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n` +
+    `Style: W,DejaVu Sans,${fs0},&H00FFFFFF,&H00FFFFFF,&H00000000,&H78000000,1,0,0,0,100,100,0,0,1,${Math.round(fs0 * 0.11)},${Math.round(fs0 * 0.05)},2,70,70,${Math.round(VH * 0.27)},1\n` +
+    `Style: N,DejaVu Sans,${lab},&H001CA9D9,&H001CA9D9,&H00000000,&H78000000,1,0,0,0,100,100,2,0,1,${Math.round(lab * 0.12)},0,2,70,70,${Math.round(VH * 0.27 + fs0 * 1.35)},1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`;
+  for (const b of ep.beats) {
+    if (!b.line || !TX[b.line]) continue;
+    const li = L[b.line], words = TX[b.line].split(/\s+/).filter(Boolean), loud = li.loud;
+    // speech-active frames, and the time at which each word starts (by letters spoken so far)
+    const act = loud.map(v => v > 0.12), T = act.reduce((n, a) => n + a, 0) || 1, chars = words.map(w => w.replace(/[^\w']/g, '').length + 1), C = chars.reduce((a, c) => a + c, 0);
+    const startOf = frac => { let need = frac * T, k = 0; for (let i = 0; i < act.length; i++) { if (act[i]) { if (k >= need) return i / FPS; k++; } } return li.dur; };
+    let acc = 0; const ws = words.map((w, i) => { const t0 = startOf(acc / C); acc += chars[i]; return {w, t0}; });
+    // chunks: up to 3 words, a new chunk after a sentence end or comma
+    const chunks = []; let cur = [];
+    ws.forEach((x, i) => { cur.push(x); if (cur.length === 3 || /[.!?,;]$/.test(x.w) || i === ws.length - 1) { chunks.push(cur); cur = []; } });
+    const L0 = b.lineStart, end = b.lineStart + li.dur + 0.15;
+    out += `Dialogue: 0,${ts(L0)},${ts(end)},N,,0,0,0,,${li.spk.toUpperCase()}\n`;
+    chunks.forEach((ch, ci) => ch.forEach((x, wi) => {
+      const a = L0 + x.t0, z = wi < ch.length - 1 ? L0 + ch[wi + 1].t0 : (ci < chunks.length - 1 ? L0 + chunks[ci + 1][0].t0 : end);
+      if (z <= a) return;
+      const txt = ch.map((y, k) => k === wi ? `{\\c&H1CC8FF&\\fscx112\\fscy112}${esc(y.w)}{\\c&HFFFFFF&\\fscx100\\fscy100}` : esc(y.w)).join(' ');
+      out += `Dialogue: 1,${ts(a)},${ts(z)},W,,0,0,0,,${wi === 0 ? '{\\fad(60,0)}' : ''}${txt}\n`;
+    }));
+  }
+  return out;
+}
+
 (async () => {
   const br = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--allow-file-access-from-files', '--enable-unsafe-swiftshader']});
   const p = await br.newPage({viewport: {width: VW, height: VH}});
   p.on('pageerror', e => console.log('PAGE ERROR', e.message));
-  await p.goto((process.env.FILM_URL || 'file://' + path.resolve('web/film.html')) + `?w=${VW}&h=${VH}${process.env.FILM_Q || ""}`); await p.waitForFunction('window.done', null, {timeout: 180000}); // FILM_URL: served over http where the browser blocks file:// loads
+  await p.goto((process.env.FILM_URL || 'file://' + path.resolve(S2 ? 'web/film_s2.html' : 'web/film.html')) + `?w=${VW}&h=${VH}${process.env.FILM_Q || ""}`); await p.waitForFunction('window.done', null, {timeout: 180000}); // FILM_URL: served over http where the browser blocks file:// loads
   await fixCams(p);
   if (process.argv.includes('--dump')) { const i = +process.argv[process.argv.indexOf('--dump') + 1], b = ep.beats[i]; fs.writeFileSync('/tmp/claude-0/s/979662946243/scratchpad/dump.json', JSON.stringify([state(b.start + b.len * 0.6)])); await br.close(); return; }
   if (STILLS || process.argv.includes('--check')) { // nobody may stand or walk inside the rock, a bunker, the tank...
@@ -229,8 +270,9 @@ function soundtrack() {
     await br.close(); return;
   }
   const audio = soundtrack();
-  const title = ep.title ? [`drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='HOSTILE TERMS':fontsize=${VERT ? 62 : 92}:fontcolor=white:x=(w-tw)/2:y=(h-th)/2-40:enable='between(t,${ep.title.at},${TOTAL})'`,
-    `drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='${ep.title.sub}':fontsize=${VERT ? 30 : 40}:fontcolor=0xd9a91c:x=(w-tw)/2:y=(h-th)/2+60:enable='between(t,${ep.title.at + 0.4},${TOTAL})'`] : [];
+  const tsh = S2 ? ':shadowcolor=black@0.55:shadowx=3:shadowy=3' : '';
+  const title = ep.title ? [`drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='HOSTILE TERMS':fontsize=${Math.round((VERT ? 62 : 92) * VW / (VERT ? 720 : 1280))}${tsh}:fontcolor=white:x=(w-tw)/2:y=(h-th)/2-40:enable='between(t,${ep.title.at},${TOTAL})'`,
+    `drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans${S2 ? '-Bold' : ''}.ttf:text='${S2 ? ep.title.sub.toUpperCase() : ep.title.sub}':fontsize=${Math.round((VERT ? 30 : 40) * VW / (VERT ? 720 : 1280) * (S2 ? 1.35 : 1))}${tsh}:fontcolor=0xd9a91c:x=(w-tw)/2:y=(h-th)/2+${S2 ? Math.round(VH * 0.045) : 60}:enable='between(t,${ep.title.at + 0.4},${TOTAL})'`] : [];
   const cards = ep.beats.filter(b => b.text).map(b => `drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='${b.text}':fontsize=54:fontcolor=white:x=(w-tw)/2:y=(h-th)/2:enable='between(t,${b.start.toFixed(2)},${(b.start + b.len).toFixed(2)})'`);
   // burned-in captions (most TikTok viewers watch muted): speaker name in gold, the line in white, above the app's buttons
   const TX = Object.fromEntries(JSON.parse(fs.readFileSync(path.resolve(__dirname, '../studio/hostile_terms', ep.id + '.json'))).lines.map(([id, , tx]) => [id, tx]));
@@ -239,8 +281,14 @@ function soundtrack() {
   const ass = path.join(OUT, 'captions.ass');
   fs.writeFileSync(ass, `[Script Info]\nScriptType: v4.00+\nPlayResX: ${VW}\nPlayResY: ${VH}\nWrapStyle: 0\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: C,DejaVu Sans,${VERT ? 40 : 44},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,4,1,2,60,60,${VERT ? 300 : 60},1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n` +
     ep.beats.filter(b => b.line && TX[b.line]).map(b => `Dialogue: 0,${ts(b.lineStart)},${ts(b.lineStart + L[b.line].dur + 0.15)},C,,0,0,0,,{\\c&H1CA9D9&}${L[b.line].spk.toUpperCase()}{\\c&HFFFFFF&}  ${assEsc(TX[b.line])}`).join('\n') + '\n');
+  if (S2) fs.writeFileSync(ass, wordCaptions(ts, assEsc, TX)); // season 2: big word-by-word captions
   const vf = [`subtitles=${ass}`, ...title, ...cards].join(','); // no vignette or film grain: the plain frames match re-rendered patches exactly
 
+  const FINAL = path.join(OUT, `${ep.file}${VERT ? ' - Vertical' : ''}.mp4`), CLEAN = path.join(OUT, 'clean.mp4');
+  if (S2 && process.env.REFINISH && fs.existsSync(CLEAN)) { // redo captions/titles/sound on the saved clean picture, no re-render
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', CLEAN, '-i', audio, '-vf', vf, '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', FINAL]);
+    await br.close(); console.log('refinished', FINAL); return; }
+  const ffc = S2 && !process.env.PATCH ? spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv420p', CLEAN], {stdio: ['pipe', 'inherit', 'inherit']}) : null; // season 2 keeps a clean copy of the picture
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-i', audio,
     '-vf', vf, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart',
     process.env.PATCH ? path.join(OUT, 'patch_scratch.mp4') : path.join(OUT, `${ep.file}${VERT ? ' - Vertical' : ''}.mp4`)], {stdio: ['pipe', 'inherit', 'inherit']}); // a patch run must never touch the finished episode
@@ -251,9 +299,12 @@ function soundtrack() {
   const t0 = Date.now();
   for (let i = 0; i < N; i++) {
     const d = await p.evaluate(s => film.render(s), state(i / FPS));
-    if (!ff.stdin.write(Buffer.from(d.split(',')[1], 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
+    const jb = Buffer.from(d.split(',')[1], 'base64');
+    if (ffc && !ffc.stdin.write(jb)) await new Promise(r => ffc.stdin.once('drain', r));
+    if (!ff.stdin.write(jb)) await new Promise(r => ff.stdin.once('drain', r));
     if (i % 300 === 0) console.log(`frame ${i}/${N}  ${((Date.now() - t0) / 1000).toFixed(0)}s`);
   }
+  if (ffc) { ffc.stdin.end(); await new Promise(r => ffc.on('close', r)); }
   ff.stdin.end(); await new Promise(r => ff.on('close', r)); await br.close();
   console.log('done', path.join(OUT, `${ep.file}${VERT ? ' - Vertical' : ''}.mp4`));
 })();

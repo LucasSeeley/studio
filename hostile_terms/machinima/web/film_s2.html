@@ -1,0 +1,667 @@
+<!doctype html><html><body style="margin:0;background:#000;overflow:hidden">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Hostile Terms set, look v3: a bright, clean, Fortnite-style desert. Same layout as every earlier version (rock, bunkers, tank,
+// ground heights) so the episodes' staging still fits; only the look changed. Soldiers come from soldier.js.
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
+import {MTLLoader} from 'three/addons/loaders/MTLLoader.js';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
+import {SSAARenderPass} from 'three/addons/postprocessing/SSAARenderPass.js';
+import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
+// SEASON 2 LOOK: late-afternoon sun with long shadows, real desert light in the reflections, warm haze, drifting dust,
+// a soft background blur, gentle bloom on visors, film grade + grain. Same set layout as season 1.
+
+const Q = new URLSearchParams(location.search), W = +Q.get('w') || 1280, H = +Q.get('h') || 720;
+const HELMET = Q.get('helmet') || 'spartan'; // 720x1280 for the vertical (phone) cut
+const r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+r.toneMapping = Q.get('tm') === 'aces' ? THREE.ACESFilmicToneMapping : THREE.AgXToneMapping; r.toneMappingExposure = +(Q.get('exp') || 1.05);
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 900);
+
+// deterministic noise so every render of the set is identical (the sequence also shapes the rock people stand on: don't reorder)
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function noiseTex(base, spread, size = 256, rep = 1, oct = 5) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
+  const img = g.createImageData(size, size), f = new Float32Array(size * size);
+  for (let o = 0; o < oct; o++) {
+    const n = 4 << o, grid = Array.from({length: n * n}, rnd), amp = 1 / (1 << o);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const gx = x / size * n, gy = y / size * n, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
+      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy), G = (i, j) => grid[((j % n) * n) + (i % n)];
+      f[y * size + x] += (G(x0, y0) * (1 - sx) * (1 - sy) + G(x0 + 1, y0) * sx * (1 - sy) + G(x0, y0 + 1) * (1 - sx) * sy + G(x0 + 1, y0 + 1) * sx * sy - 0.5) * amp;
+    }
+  }
+  for (let i = 0; i < size * size; i++) {
+    const n = f[i] * spread * 1.6 + (rnd() - 0.5) * spread * 0.25;
+    img.data[i * 4] = base[0] + n; img.data[i * 4 + 1] = base[1] + n * 0.95; img.data[i * 4 + 2] = base[2] + n * 0.9; img.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const side = fn => { const s0 = seed; seed = 4242; const v = fn(); seed = s0; return v; }; // new randomness that must not shift the old sequence
+
+// ---------- sky: saturated blue with big soft cartoon clouds ----------
+const HORIZON = new THREE.Color(0xbfe4f2), ZENITH = new THREE.Color(0x2f86d6);
+const skyMat = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: {hz: {value: HORIZON}, zn: {value: ZENITH}, sunDir: {value: new THREE.Vector3()}},
+  vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform vec3 hz; uniform vec3 zn; uniform vec3 sunDir; varying vec3 vD;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+    float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * n(p); p *= 2.03; a *= 0.5; } return v; }
+    void main(){
+      float y = max(vD.y, 0.0);
+      vec3 c = mix(hz, zn, pow(y, 0.55));
+      vec2 p = vD.xz / (vD.y + 0.18) * 1.3;                       // cloud layer
+      float cl = smoothstep(0.52, 0.72, fbm(p + vec2(3.1, 7.7))) * smoothstep(0.02, 0.2, vD.y);
+      float shade = smoothstep(0.45, 0.85, fbm(p * 1.3 + vec2(1.7, 2.9)));
+      c = mix(c, mix(vec3(1.0), vec3(0.82, 0.88, 0.96), shade * 0.6), cl * 0.92);
+      c += vec3(1.0, 0.85, 0.6) * pow(max(dot(vD, sunDir), 0.0), 200.0) * 2.0;   // sun disc glow
+      gl_FragColor = vec4(c, 1.0); }`});
+const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 48, 24), skyMat); scene.add(sky);
+const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(Number(Q.get('sunpolar') || 66)), THREE.MathUtils.degToRad(Number(Q.get('sunaz') || 125)));
+skyMat.uniforms.sunDir.value.copy(sunDir);
+scene.fog = new THREE.Fog(0xe9c9a2, +(Q.get('fog0') || 70), 520); // warm aerial haze: the far canyon falls back
+
+// ---------- light: bright cartoon sun, lots of sky fill so nothing goes muddy ----------
+scene.add(new THREE.HemisphereLight(0xc9e2ff, 0xd8955a, +(Q.get('hemi') || 0.45))); // cool sky above, warm sand bounce below
+{ const fill = new THREE.DirectionalLight(0xffe9d2, +(Q.get('fill') || 0.15)); fill.position.set(-30, 25, 60); scene.add(fill); }
+const sun = new THREE.DirectionalLight(0xffd9a8, +(Q.get('sun') || 3.6)); // golden late-afternoon sun: the shape and the long shadows
+const camKey = new THREE.DirectionalLight(0xfff0e0, +(Q.get('key') || 0.55)); // soft fill from the lens side: faces never go dark
+const rim = new THREE.DirectionalLight(0xffe0b0, +(Q.get('rim') || 1.0)); scene.add(rim, rim.target); // warm edge light from behind every shot: separates soldiers from the set
+scene.add(camKey, camKey.target); /* rides with the camera so faces are lit the same in every shot, whichever side of the sun the camera is on */ sun.position.copy(sunDir).multiplyScalar(80);
+sun.castShadow = Q.get('nosh') !== '1'; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.04;
+Object.assign(sun.shadow.camera, {left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 220});
+scene.add(sun);
+{ const pm = new THREE.PMREMGenerator(r), envScene = new THREE.Scene(); envScene.add(sky.clone()); scene.environment = pm.fromScene(envScene, 0.04).texture; scene.environmentIntensity = 0.5;
+  if (Q.get('hdri') !== '0') try { const hdr = await new RGBELoader().loadAsync('assets/hdri/goegap.hdr'); hdr.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pm.fromEquirectangular(hdr).texture; scene.environmentIntensity = +(Q.get('env') || 0.3); scene.environmentRotation = new THREE.Euler(0, 2.2, 0); } catch (e) { console.log('hdri', e); } } // real desert light in the armor reflections
+
+// ---------- dust: fine motes drifting through the light around the action ----------
+const DUST = (() => { const n = 900, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), sd = new Float32Array(n);
+  let s0 = 99; const rr = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) { p[i * 3] = rr() * 40 - 20; p[i * 3 + 1] = rr() * 6; p[i * 3 + 2] = rr() * 40 - 20; sd[i] = rr(); }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('seed', new THREE.BufferAttribute(sd, 1));
+  const m = new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    uniforms: {t: {value: 0}, ctr: {value: new THREE.Vector3()}, px: {value: H / 1280}},
+    vertexShader: `uniform float t; uniform vec3 ctr; uniform float px; attribute float seed; varying float vA;
+      void main(){ vec3 q = position; q.x += t * (0.55 + seed * 0.4) + sin(t * 0.7 + seed * 40.0) * 0.4; q.y += sin(t * 0.9 + seed * 17.0) * 0.25; q.z += cos(t * 0.5 + seed * 23.0) * 0.3;
+        q.xz = mod(q.xz - ctr.xz + 20.0, 40.0) - 20.0 + ctr.xz; q.y = mod(q.y, 6.0) + ctr.y - 1.0;
+        vec4 mv = modelViewMatrix * vec4(q, 1.0); gl_Position = projectionMatrix * mv;
+        float d = -mv.z; gl_PointSize = px * (0.8 + seed * 1.4) * 60.0 / d; vA = smoothstep(1.5, 4.0, d) * (1.0 - smoothstep(10.0, 18.0, d)) * (0.12 + seed * 0.18) * (1.0 - smoothstep(2.2, 3.6, q.y - ctr.y + 1.0)); }`,
+    fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(1.0, 0.86, 0.66) * vA * smoothstep(0.5, 0.0, r), 1.0); }`});
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; scene.add(pts); return m; })();
+
+const M = (color, rough = 0.8, extra = {}) => new THREE.MeshStandardMaterial({color, roughness: rough, metalness: 0, ...extra});
+const shadowed = o => { o.traverse(c => { if (c.isMesh) { c.castShadow = c.receiveShadow = true; } }); return o; };
+
+// ---------- ground: warm sand, painterly patches; the canyon walls are striped red rock ----------
+const groundGeo = new THREE.PlaneGeometry(400, 400, 200, 200); groundGeo.rotateX(-Math.PI / 2);
+const gp = groundGeo.attributes.position;
+for (let i = 0; i < gp.count; i++) {
+  const x = gp.getX(i), z = gp.getZ(i), d = Math.hypot(x, z * 1.4);
+  let y = Math.sin(x * 0.11) * Math.cos(z * 0.13) * 0.35 + Math.sin(x * 0.37 + z * 0.29) * 0.12;
+  if (d < 34) y *= d / 34 * 0.6; // the battlefield itself is fairly flat
+  if (d > 70) { const k = Math.min(1, (d - 70) / 60); y += k * k * (3 - 2 * k) * (13 + 6 * Math.sin(x * 0.07 + z * 0.05) + 3 * Math.sin(x * 0.21 - z * 0.17)); } // canyon rim
+  gp.setY(i, y);
+}
+groundGeo.computeVertexNormals();
+noiseTex([172, 140, 104], 46, 512, 40); // (keeps the old random sequence)
+const macro = side(() => noiseTex([128, 128, 128], 90, 256, 1, 4));
+const groundMat = M(0xffffff, 0.95);
+groundMat.onBeforeCompile = sh => {
+  sh.uniforms.macro = {value: macro};
+  sh.vertexShader = 'varying vec3 vGP; varying float vUp;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vGP = (modelMatrix * vec4(transformed, 1.0)).xyz; vUp = normalize(objectNormal).y;');
+  sh.fragmentShader = 'uniform sampler2D macro; varying vec3 vGP; varying float vUp;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+    float m = texture2D(macro, vGP.xz / 70.0).r, m2 = texture2D(macro, vGP.xz / 17.0 + 0.3).r, m3 = texture2D(macro, vGP.xz / 4.0 + 0.7).r;
+    vec3 sand = mix(vec3(0.86, 0.6, 0.34), vec3(0.95, 0.74, 0.47), smoothstep(0.35, 0.65, m));
+    sand *= mix(0.94, 1.04, m2) * mix(0.97, 1.02, m3);
+    float ripple = sin(vGP.x * 1.9 + vGP.z * 0.6 + m2 * 9.0) * 0.5 + 0.5; sand *= mix(0.985, 1.015, ripple);   // soft wind ripples
+    float rockiness = max(smoothstep(0.93, 0.75, vUp), 0.6) * smoothstep(1.5, 5.0, vGP.y);   // the canyon rim is red rock
+    float band = sin(vGP.y * 1.6 + m * 3.0) * 0.5 + 0.5;
+    vec3 rock = mix(vec3(0.72, 0.3, 0.16), vec3(0.9, 0.52, 0.3), band); rock = mix(rock, vec3(0.62, 0.3, 0.2), smoothstep(0.7, 0.95, sin(vGP.y * 0.55) * 0.5 + 0.5) * 0.6);
+    diffuseColor.rgb *= mix(sand, rock, rockiness);`);
+};
+const ground = new THREE.Mesh(groundGeo, groundMat); ground.receiveShadow = true; scene.add(ground);
+const groundY = (x, z) => { const ray = new THREE.Raycaster(new THREE.Vector3(x, 50, z), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObject(ground)[0]; return h ? h.point.y : 0; };
+
+// ---------- rocks: same shapes as before, painted in clean desert bands ----------
+noiseTex([196, 184, 168], 60, 256, 2); // (keeps the old random sequence)
+const rockMat = M(0xffffff, 0.9, {vertexColors: true});
+{ // real stone surface instead of flat paint: rock-face photo texture projected from three sides (no seams), warmed to the desert palette
+  const tl0 = new THREE.TextureLoader(), rd = tl0.load('assets/tex/rock_face/diff.jpg'), rn = tl0.load('assets/tex/rock_face/nor_gl.jpg');
+  for (const t of [rd, rn]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; } rd.colorSpace = THREE.SRGBColorSpace;
+  rockMat.onBeforeCompile = sh => {
+    sh.uniforms.rockD = {value: rd}; sh.uniforms.rockN = {value: rn};
+    sh.vertexShader = 'varying vec3 vWP; varying vec3 vWN;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = 'uniform sampler2D rockD; uniform sampler2D rockN; varying vec3 vWP; varying vec3 vWN;\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        vec3 bw = pow(abs(normalize(vWN)), vec3(4.0)); bw /= (bw.x + bw.y + bw.z); vec3 q = vWP * 0.22;
+        vec3 rt = texture2D(rockD, q.zy).rgb * bw.x + texture2D(rockD, q.xz).rgb * bw.y + texture2D(rockD, q.xy).rgb * bw.z;
+        float rl = dot(rt, vec3(0.333));
+        diffuseColor.rgb *= mix(vec3(1.0), pow(rt, vec3(1.15)) * 2.3, 0.92); // the stone's own cracks, grain and strata show through the warm base`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec3 bw2 = pow(abs(normalize(vWN)), vec3(4.0)); bw2 /= (bw2.x + bw2.y + bw2.z); vec3 q2 = vWP * 0.22;
+          vec3 tn = (texture2D(rockN, q2.zy).xyz * bw2.x + texture2D(rockN, q2.xz).xyz * bw2.y + texture2D(rockN, q2.xy).xyz * bw2.z) * 2.0 - 1.0;
+          vec3 bumpy = normalize(normal + (vec3(tn.x, tn.y, 0.0) * 0.9) * mat3(viewMatrix) * 0.0 + vec3(tn.xy, 0.0) * 0.55);
+          normal = normalize(mix(normal, bumpy, 0.8)); }`);
+  };
+  rockMat.customProgramCacheKey = () => 'rock2';
+}
+function rock(rad, detail, col, sx = 1, sy = 1, sz = 1) {
+  let g = new THREE.IcosahedronGeometry(rad, detail + 5); g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = mergeVertices(g);
+  const p = g.attributes.position, ph = [rnd() * 9, rnd() * 9, rnd() * 9];
+  for (let i = 0; i < p.count; i++) {
+    const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)).normalize();
+    let k = 1; for (let o = 1; o <= 4; o++) k += Math.sin(v.x * 2.1 * o + ph[0] * o) * Math.sin(v.y * 2.7 * o + ph[1]) * Math.sin(v.z * 2.3 * o + ph[2] * o) * 0.22 / o;
+    k = Math.min(k, 1.08);
+    p.setXYZ(i, v.x * rad * k * sx, Math.max(v.y * rad * k * sy, -rad * 0.35 * sy), v.z * rad * k * sz);
+  }
+  g.computeVertexNormals(); g = g.toNonIndexed(); // smooth shading: weathered stone, not low-poly lumps
+  const pp = g.attributes.position, nn = g.attributes.normal, col3 = new Float32Array(pp.count * 3), c = new THREE.Color();
+  for (let i = 0; i < pp.count; i += 3) {
+    const y = (pp.getY(i) + pp.getY(i + 1) + pp.getY(i + 2)) / 3 / (rad * sy), up = (nn.getY(i) + nn.getY(i + 1) + nn.getY(i + 2)) / 3;
+    const band = Math.sin(y * 9.0) * 0.5 + 0.5;
+    c.setRGB(0.80 + band * 0.12, 0.48 + band * 0.14, 0.3 + band * 0.1);
+    if (up > 0.75) c.lerp(new THREE.Color(0.96, 0.78, 0.55), 0.55);   // sandy tops
+    for (let k = 0; k < 3; k++) col3.set([c.r, c.g, c.b], (i + k) * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col3, 3));
+  const m = new THREE.Mesh(g, rockMat); m.castShadow = m.receiveShadow = true; return m;
+}
+const big = rock(4.2, 1, 0xb09a80, 1.25, 0.95, 1); big.position.set(0, 2.2, 0); scene.add(big);
+const ledge = rock(1.6, 0, 0xaa937a, 1.2, 0.8, 1.1); ledge.position.set(-3.6, 0.85, 2.4); scene.add(ledge);
+const scatterSpots = [];
+for (let i = 0; i < 26; i++) { // scatter
+  const a = rnd() * 6.28, d = 12 + rnd() * 55, s = 0.3 + rnd() * 1.4;
+  rock(s, -1, 0xa08a72); scatterSpots.push([Math.cos(a) * d, Math.sin(a) * d, s]); // boulders go here once the models load
+}
+
+// ---------- bunkers: clean painted concrete, team colour trims, chunky sandbags ----------
+noiseTex([128, 124, 116], 40, 256, 2); noiseTex([120, 92, 58], 40, 128, 1); noiseTex([150, 128, 90], 25, 64, 1); // (keeps the old random sequence)
+const concrete = M(0xdcccb6, 0.85), concreteDark = M(0xb8a68e, 0.85), sandMat = M(0xc99d5e, 0.95), dark = M(0x2a2622, 0.9), metal = M(0x5d6066, 0.45, {metalness: 0.5}), wood = M(0xb07a45, 0.8);
+const box = (w, h, d, mat, x, y, z, parent, rad = 0.06) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(rad, w / 2.1, h / 2.1, d / 2.1)), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+function sandbags(parent, x0, z, n, layers, rotY = 0) {
+  const g = new THREE.CapsuleGeometry(0.22, 0.44, 6, 12);
+  for (let j = 0; j < layers; j++) for (let i = 0; i < n - (j % 2); i++) {
+    const s = new THREE.Mesh(g, sandMat); s.scale.set(1, 1, 0.7); s.rotation.set(0, rotY, Math.PI / 2);
+    const along = i * 0.72 + (j % 2) * 0.36; s.position.set(x0 + Math.cos(rotY) * along, 0.2 + j * 0.33, z - Math.sin(rotY) * along); s.castShadow = s.receiveShadow = true; parent.add(s);
+  }
+}
+function bunker(x, facing, accent) {
+  const b = new THREE.Group(); b.position.set(x, 0, 0); b.rotation.y = facing; scene.add(b);
+  const team = M(accent, 0.6);
+  box(9, 3.2, 7, concrete, 0, 1.6, 0, b, 0.12);         // body; roof top is y=3.2
+  box(9.6, 0.35, 7.6, concreteDark, 0, 3.35, 0, b, 0.08); // roof slab -> stand height 3.52
+  box(9.3, 0.4, 7.3, concreteDark, 0, 0.2, 0, b, 0.08);  // footing
+  box(9.04, 0.32, 7.04, team, 0, 2.75, 0, b, 0.04);      // team stripe all round
+  box(2.2, 2.4, 0.5, dark, 0, 1.2, 3.52, b, 0.03);       // doorway
+  box(2.7, 0.3, 0.6, team, 0, 2.5, 3.62, b, 0.05);        // door frame in team colour
+  for (const sx of [-1, 1]) box(0.25, 2.5, 0.6, team, sx * 1.22, 1.25, 3.62, b, 0.05);
+  for (const wx of [-2.8, 2.8]) { box(1.8, 0.45, 0.2, dark, wx, 2.3, 3.5, b, 0.03); box(2.1, 0.14, 0.35, concreteDark, wx, 2.02, 3.62, b, 0.03); }
+  for (let i = -1; i <= 1; i += 2) box(0.6, 3.3, 0.6, concreteDark, i * 4.5, 1.65, 3.5, b, 0.08);
+  for (const s of [-1, 1]) box(0.28, 0.45, 7.6, concreteDark, s * 4.66, 3.75, 0, b, 0.06); // roof parapets (sides and back only)
+  box(9.6, 0.45, 0.28, concreteDark, 0, 3.75, -3.66, b, 0.06);
+  box(1.4, 0.18, 1.4, metal, 3.2, 3.62, -2.2, b);
+  const ant = box(0.08, 4, 0.08, metal, 3.2, 5.6, -2.2, b, 0.02); ant.rotation.z = 0.06;
+  box(1.4, 0.8, 0.04, M(accent, 0.7), 3.9, 7.1, -2.2, b, 0.02); // flag
+  sandbags(b, -3.2, 5.2, 8, 3);
+  for (const s of [-1, 1]) sandbags(b, s * 5.3, 2.4, 6, 2, -Math.PI / 2);
+  box(1, 1, 1, wood, -4, 0.5, 4.8, b, 0.05);
+  box(0.9, 0.9, 0.9, wood, -4.2, 1.4, 4.7, b, 0.05).rotation.y = 0.3;
+  return b;
+}
+const knackB = bunker(-24, Math.PI / 2, 0x6f8a3a); // Knack: door faces +x (toward the rock), olive
+const boltB = bunker(24, -Math.PI / 2, 0xffc21f); // Bolt: door faces -x, hazard yellow
+const ROOF = 3.52;
+
+// ---------- broken tank: the original weathered gunmetal wreck (Lucas preferred it) ----------
+// ---------- broken tank ----------
+const tank = new THREE.Group(); tank.position.set(12, 0, 5); tank.rotation.set(0.06, 2.3, 0.1); scene.add(tank);
+const tankMat = new THREE.MeshStandardMaterial({color: 0x4b5240, roughness: 0.8, metalness: 0.3, map: noiseTex([200, 200, 190], 50, 128, 2)});
+const burnt = new THREE.MeshStandardMaterial({color: 0x1e1c19, roughness: 1});
+box(7, 1.4, 3.6, tankMat, 0, 1.2, 0, tank);
+box(7.4, 1.0, 0.8, burnt, 0, 0.55, 1.9, tank); box(7.4, 1.0, 0.8, burnt, 0, 0.55, -1.9, tank);
+const tur = box(3, 1.0, 2.6, tankMat, -0.5, 2.3, 0, tank); tur.rotation.set(0.25, 0.5, 0.35); tur.position.set(-0.4, 2.0, 0.6);
+const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 3.2, 10), tankMat); barrel.rotation.z = 1.9; barrel.position.set(2.0, 1.4, 1.4); barrel.castShadow = true; tank.add(barrel);
+box(1.4, 0.15, 2.0, burnt, 2.6, 1.95, -0.4, tank).rotation.z = -0.3;
+for (const sz of [1.9, -1.9]) for (let i = 0; i < 6; i++) { // road wheels
+  const w = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.35, 14), burnt); w.rotation.x = Math.PI / 2; w.position.set(-2.9 + i * 1.15, 0.45, sz * 1.08); w.castShadow = true; tank.add(w); }
+box(1.2, 0.5, 3.4, tankMat, 3.6, 1.0, 0, tank).rotation.z = 0.5;      // sloped glacis
+box(0.8, 0.35, 0.8, burnt, -0.9, 2.65, 0.3, tank).rotation.set(0.3, 0.5, 0.35); // open hatch
+for (let i = 0; i < 7; i++) box(0.5 + rnd(), 0.2 + rnd() * 0.4, 0.4 + rnd() * 0.6, burnt, -3 + rnd() * 6, 0.12, 2.6 + rnd() * 1.5, tank).rotation.y = rnd() * 3; // debris
+
+// ---------- dressing: stylised cacti, bones, rocks and clutter, kept off where anyone stands or walks ----------
+const OBJS = {};
+for (const n of ['Cactus', 'Cactus2', 'Cactus3', 'Skull', 'Bones', 'DeadTree']) {
+  const mtl = await new MTLLoader().setPath('assets/sty/desert/').loadAsync(n + '.mtl'); mtl.preload();
+  OBJS[n] = await new OBJLoader().setMaterials(mtl).setPath('assets/sty/desert/').loadAsync(n + '.obj');
+  OBJS[n].traverse(c => { if (c.isMesh) { const ms = Array.isArray(c.material) ? c.material : [c.material]; c.material = ms.map(m => M(m.color, 0.75, {map: m.map || null})); if (c.material.length === 1) c.material = c.material[0]; } });
+}
+const gl = new GLTFLoader();
+for (const n of ['Rock_Medium_1', 'Rock_Medium_2', 'Rock_Medium_3', 'DeadTree_1', 'DeadTree_2', 'Bush_Common']) OBJS[n] = (await gl.loadAsync(`assets/sty/nature_raw/glTF/${n}.gltf`)).scene;
+for (const [n, f] of [['Boulder3', 'namaqualand_boulder_03'], ['Boulder4', 'namaqualand_boulder_04'], ['Boulder5', 'namaqualand_boulder_05']]) {
+  OBJS[n] = (await gl.loadAsync(`assets/models/${f}/${f}.gltf`)).scene;
+  OBJS[n].traverse(c => { if (c.isMesh) { c.material.color?.multiply(new THREE.Color(1.12, 0.92, 0.78)); } }); // warmed to the red-sand palette
+}
+const fit = (o, h) => { const b = new THREE.Box3().setFromObject(o); o.scale.multiplyScalar(h / Math.max(0.01, b.max.y - b.min.y)); return o; };
+function put(n, x, z, rot, h, parent = scene, y) {
+  const o = fit(OBJS[n].clone(true), h); o.rotation.y = rot; o.position.set(x, y ?? (parent === scene ? groundY(x, z) : 0), z); parent.add(shadowed(o));
+  if (parent === scene && Math.hypot(x, z) > 32) o.traverse(c => { if (c.isMesh) c.castShadow = false; }); // far props: no shadow cost
+  return o;
+}
+const tint = (o, color) => { o.traverse(c => { if (c.isMesh) c.material = M(color, 0.8); }); return o; };
+{ const R = () => side(rnd);
+  scatterSpots.forEach(([x, z, sz], i) => put(['Boulder3', 'Boulder4', 'Boulder5'][i % 3], x, z, i * 2.4, sz * 1.3));
+  // cacti and dead trees out on the flats, away from the playing area (x -26..26, z -12..12)
+  for (const [x, z, h] of [[-14, -18, 3.2], [9, -19, 2.6], [22, 15, 3.6], [-20, 16, 2.8], [3, 21, 3.0], [31, -6, 2.4], [-33, 5, 3.4], [-6, -26, 2.2], [17, -24, 3.1], [-27, -16, 2.5]])
+    put(['Cactus', 'Cactus2', 'Cactus3'][Math.floor(R() * 3)], x, z, R() * 6.28, h);
+  for (let i = 0; i < 3; i++) { R(); R(); } /* the dead trees kept popping up behind heads, so they're gone; the two draws keep every later prop where it was */
+  put('Skull', 6.2, -5.6, 0.7, 0.35); put('Bones', 5.5, -6.2, 1.9, 0.25); put('Skull', -17.5, 9.5, 2.4, 0.35);
+  for (let i = 0; i < 18; i++) { const a = R() * 6.28, d = 30 + R() * 30; put('Bush_Common', Math.cos(a) * d, Math.sin(a) * d, R() * 6.28, 0.6 + R() * 0.5); }
+  for (let i = 0; i < 14; i++) { const a = R() * 6.28, d = 34 + R() * 30; const n = ['Boulder3', 'Boulder4', 'Boulder5'][Math.floor(R() * 3)], rr = R() * 6.28, hh = 1 + R() * 2; put(n, Math.cos(a) * d, Math.sin(a) * d, rr, hh * 1.2); } // real scanned boulders, not low-poly lumps
+  // bunker clutter: painted oil drums, crates, a tyre (front = +z, sides x = +-4.5 in each bunker's own space)
+  const drum = (color) => { const g = new THREE.Group(), c = M(color, 0.5); const d = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.9, 20), c); d.position.y = 0.45; g.add(d);
+    for (const y of [0.2, 0.7]) { const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.305, 0.02, 6, 24), M(0x2b2b2b, 0.5)); r2.rotation.x = Math.PI / 2; r2.position.y = y; g.add(r2); } return shadowed(g); };
+  for (const [b, col] of [[knackB, 0x5f7a32], [boltB, 0x2f6fd0]]) {
+    for (const [x, z] of [[4.3, 4.6], [4.0, 5.3], [4.7, 5.2]]) { const d = drum(col); d.position.set(x, 0, z); b.add(d); }
+    box(1.0, 0.8, 0.8, wood, -5.4, 0.4, 2.6, b, 0.05); box(0.7, 0.5, 0.6, M(0x5f6b3a, 0.6), -5.3, 0.25, 1.4, b, 0.05);
+    const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.17, 10, 24), M(0x232323, 0.9)); tyre.rotation.x = Math.PI / 2; tyre.position.set(5.4, 0.17, -1.5); tyre.castShadow = true; b.add(tyre);
+  }
+}
+
+// ---------- episode props (hidden unless a beat asks for them) ----------
+const props = {};
+{ const c = new THREE.Group(); const olive = M(0x6f7f3e, 0.6);
+  box(1.6, 1.0, 1.0, olive, 0, 0.5, 0, c, 0.06); for (const x of [-0.82, 0.82]) box(0.06, 1.04, 1.04, metal, x, 0.5, 0, c, 0.02);
+  c.userData.lid = box(1.64, 0.08, 1.04, metal, 0, 0.98, 0, c, 0.02); box(0.5, 0.2, 0.02, M(0xf4f1e8, 0.7), 0, 0.62, 0.51, c, 0.01);
+  c.visible = false; scene.add(c); props.crate = c; }
+{ const k = new THREE.Group(); const sand = M(0xe8c48c, 1); // sand "cake" with a stick candle
+  const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.22, 24), sand); c1.position.y = 0.11; k.add(c1);
+  const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.16, 24), sand); c2.position.y = 0.3; k.add(c2);
+  const st = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 6), M(0x7a5530)); st.position.y = 0.49; k.add(st);
+  shadowed(k); k.visible = false; scene.add(k); props.cake = k; }
+
+// ---------- soldiers ----------
+const gltf = await gl.loadAsync('Soldier.glb');
+const clips = Object.fromEntries(gltf.animations.map(a => [a.name, a]));
+// the real soldiers: 3D models made from Lucas's concept sheets, re-rigged onto the same skeleton
+const NEWC = {}; if (Q.get('chars') !== 'old') for (const n of ['Ryze', 'Pip', 'Fitz', 'Zane', 'Brick', 'Jett']) { try { NEWC[n] = await gl.loadAsync('chars/' + (Q.get('cset') || 's2_') + n.toLowerCase() + '.glb'); } catch (e) {} }
+const CAST = {
+  // Knack: olive/khaki armor, gold visors. Bolt: hazard yellow / gunmetal / white, steel-blue visors.
+  // polished, saturated toy colours (look v3)
+  Ryze: {tint: 0xb4532a, accent: 0xf0d9a6, visor: 0xffb52e}, Pip: {tint: 0xd9c084, accent: 0x6f8a3a, visor: 0xffb52e}, Fitz: {tint: 0x6f8a4a, accent: 0x2f2f2f, visor: 0xffb52e},
+  Zane: {tint: 0xffc21f, accent: 0x1d1d1f, visor: 0x39b4ff}, Brick: {tint: 0x8a94a3, accent: 0xffc21f, visor: 0x39b4ff}, Jett: {tint: 0xf2f0ea, accent: 0xd8352a, visor: 0x39b4ff},
+};
+const actors = {};
+const tl = new THREE.TextureLoader();
+const armorDetail = await tl.loadAsync('armor_detail.jpg'); armorDetail.flipY = false; armorDetail.colorSpace = THREE.SRGBColorSpace;
+const armorMask = await tl.loadAsync('armor_mask.png'); armorMask.flipY = false;
+// clean paint job: armor plates take the character's color, stripes take their accent, the undersuit goes neutral dark
+function armorPaint(m, c) {
+  if (m.normalScale) m.normalScale.set(0.6, 0.6); // softened panel bumps: smooth, not battered
+  m.map = armorDetail; m.color.set(0xffffff); m.roughness = 0.4; m.metalness = 0.06; m.envMapIntensity = 0.95; // glossy painted plastic, not worn metal
+  const tint = new THREE.Color(c.tint), accent = new THREE.Color(c.accent);
+  m.onBeforeCompile = sh => {
+    sh.uniforms.maskMap = {value: armorMask}; sh.uniforms.tint = {value: tint}; sh.uniforms.accent = {value: accent};
+    sh.vertexShader = 'attribute float aHead; varying float vHead;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHead = aHead;');
+    sh.fragmentShader = 'uniform sampler2D maskMap; uniform vec3 tint; uniform vec3 accent; varying float vHead;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+      vec4 texelColor = texture2D(map, vMapUv); vec4 msk = texture2D(maskMap, vMapUv);
+      float l = dot(texelColor.rgb, vec3(0.299, 0.587, 0.114));
+      vec3 under = mix(vec3(0.12, 0.12, 0.135), tint * 0.42, 0.45);    // under-suit: a darker shade of the team colour, so the panels read as one clean suit, not camo
+      vec3 plate = tint * mix(0.72, 1.0, smoothstep(0.18, 0.34, l)); // flat fresh paint; only the real panel seams darken
+      vec3 col = mix(under, plate, smoothstep(0.45, 0.55, msk.r));  // crisp panel edges instead of blotchy fades
+      col = mix(col, accent, smoothstep(0.45, 0.55, msk.g));      // crisp trim stripes (helmet included: they give it its shape)
+      col = mix(col, tint * 0.8, smoothstep(0.5, 0.8, vHead) * (1.0 - smoothstep(0.45, 0.55, msk.r)) * (1.0 - smoothstep(0.45, 0.55, msk.g))); // helmet gaps: a slightly darker shell, not black holes
+      diffuseColor.rgb *= col;`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      normal = normalize(mix(normal, nonPerturbedNormal, smoothstep(0.5, 0.8, vHead) * 0.25)); // helmet keeps its shape lines, loses the roughness`).replace('#include <opaque_fragment>', `#include <opaque_fragment>
+      { float fr = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0);
+        gl_FragColor.rgb += (tint * 0.5 + 0.25) * fr * 0.45; }   // soft cartoon rim light`);
+  };
+  m.customProgramCacheKey = () => 'armor6';
+}
+for (const [name, c] of Object.entries(CAST)) {
+  const src = NEWC[name]; const root = new THREE.Group(); const body = SkeletonUtils.clone((src || gltf).scene); root.add(body); scene.add(root);
+  body.traverse(o => {
+    if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = Q.get('selfshadow') !== '0'; o.frustumCulled = false;
+    if (src) { const m0 = o.material; o.material = new THREE.MeshPhysicalMaterial({map: m0.map, side: THREE.DoubleSide, roughness: 0.42, metalness: 0.05, clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 0.9}); return; } // painted armor straight from the concept
+    { const m0 = o.material; o.material = new THREE.MeshPhysicalMaterial({name: m0.name, map: m0.map, normalMap: m0.normalMap, clearcoat: 0.8, clearcoatRoughness: 0.12}); } // polished, clear-coated paint
+    if (/visor/i.test(o.material.name)) { // reflective tinted glass, Halo-style
+      o.material.map = null; o.material.normalMap = null; o.material.color.set(c.visor).multiplyScalar(0.55); o.material.metalness = 0.6; o.material.roughness = 0.06; o.material.envMapIntensity = 1.6; o.material.clearcoat = 1;
+      o.material.emissive = new THREE.Color(c.visor).multiplyScalar(0.28); // always reads as a coloured visor, never a black hole
+    } else {
+      const g = o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, hi = o.skeleton.bones.findIndex(b => /Head$/.test(b.name));
+      if (!g.attributes.aHead) { const a = new Float32Array(si.count); for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === hi) a[i] += sw.getComponent(i, k); g.setAttribute('aHead', new THREE.BufferAttribute(a, 1)); }
+      armorPaint(o.material, c);
+    }
+  });
+  const mixer = new THREE.AnimationMixer(body); const idle = mixer.clipAction(clips.Idle); idle.play(); const walk = mixer.clipAction(clips.Walk); walk.play();
+  const bones = {}; body.traverse(o => { if (o.isBone) bones[o.name.replace(/^mixamorig:?/, "")] = o; });
+  const corr = src ? Object.entries(src.scene.userData.corr || {}).map(([bn, qa]) => [body.getObjectByName(bn), new THREE.Quaternion().fromArray(qa)]).filter(([b]) => b) : []; // keeps each model's own stance
+  const pre = src ? Object.entries(src.scene.userData.pre || {}).map(([bn, qa]) => [body.getObjectByName(bn), new THREE.Quaternion().fromArray(qa)]).filter(([b]) => b) : []; // arms swing a little wider, clear of bulky hips
+  actors[name] = {name, fresh: !!src, corr, pre, root, body, mixer, idle, walk, bones, phase: Object.keys(actors).length * 1.37, yaw: 0, look: new THREE.Vector3(), headYaw: 0, headPitch: 0};
+}
+actors.Ryze.mixer.setTime(0); actors.Ryze.body.updateMatrixWorld(true);
+// the stock Idle stands angled ~45 degrees off its own forward; measure that once (hip line yaw, averaged over the clip) and turn the
+// whole body back by it, so "facing someone" in the staging really means facing them
+const hipYaw = a => { a.body.updateMatrixWorld(true); const l = a.bones.LeftUpLeg.getWorldPosition(new THREE.Vector3()), r = a.bones.RightUpLeg.getWorldPosition(new THREE.Vector3()); return Math.atan2(r.z - l.z, r.x - l.x); };
+const IDLE_TURN = (() => { const a = actors.Ryze; a.idle.setEffectiveWeight(1); a.walk.setEffectiveWeight(0); a.mixer.setTime(0); a.body.updateMatrixWorld(true);
+  a.idle.stop(); a.walk.stop(); const rest = hipYaw(a); a.idle.play(); a.walk.play(); a.idle.setEffectiveWeight(1); a.walk.setEffectiveWeight(0);
+  let sx = 0, sy = 0; for (let t = 0; t < clips.Idle.duration; t += clips.Idle.duration / 24) { a.mixer.setTime(t); const d = hipYaw(a) - rest; sx += Math.cos(d); sy += Math.sin(d); }
+  return Math.atan2(sy, sx); })();
+console.log('idle turn', (IDLE_TURN * 180 / Math.PI).toFixed(1));
+// ---------- per-character gear so each soldier has his own silhouette (bone space is ~cm; x = his left, y = up, z = forward) ----------
+function gear(name, bone, geo, color, pos, rot = [0, 0, 0]) {
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color, roughness: 0.45, metalness: 0.4, envMapIntensity: 0.9}));
+  m.position.set(...pos); m.rotation.set(...rot); m.castShadow = true; (bone === 'Head' ? (actors[name].headGear ||= []) : null)?.push(m) ?? actors[name].bones[bone].add(m); return m;
+}
+const rbox = (w, h, d) => { const g = new THREE.BoxGeometry(w, h, d, 2, 2, 2), p = g.attributes.position; // softened box
+  for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)); const k = 0.86 + 0.14 * (1 - Math.max(Math.abs(v.x) / (w / 2), Math.abs(v.y) / (h / 2), Math.abs(v.z) / (d / 2)) ** 4); p.setXYZ(i, v.x * (Math.abs(v.x) > w * 0.4 ? k : 1), v.y, v.z * (Math.abs(v.z) > d * 0.4 ? k : 1)); }
+  g.computeVertexNormals(); return g; };
+const ant = (len, r = 0.5) => new THREE.CylinderGeometry(r * 0.6, r, len, 6);
+const C2 = CAST;
+// Ryze: sergeant - whip antenna
+// Pip: the big guy - oversized pack
+// Fitz: by-the-book - hip pouch
+// Zane: show-off - helmet crest
+// Brick: heavy - wider build (BULK below)
+// Jett: sniper - helmet rangefinder and tall antenna
+// trench-war helmets and gas masks, one style per faction (deliberately nothing like sleek sci-fi visors):
+// Knack wear wide-brim dish helmets over twin-lens respirators; Bolt wear flared coal-scuttle helmets with a single slit visor.
+function helmet(name) {
+  if (HELMET === 'angular') return angularHelmet(name);
+  if (HELMET === 'spartan') return spartanHelmet(name);
+  const c = CAST[name], g = new THREE.Group(), knack = ['Ryze', 'Pip', 'Fitz'].includes(name);
+  const shell = new THREE.MeshStandardMaterial({color: c.tint, roughness: 0.72, metalness: 0.15, side: THREE.DoubleSide});
+  const cloth = new THREE.MeshStandardMaterial({color: 0x2a2824, roughness: 0.95});
+  const rubber = new THREE.MeshStandardMaterial({color: 0x1a1a1a, roughness: 0.8, metalness: 0.1});
+  const steel = new THREE.MeshStandardMaterial({color: 0x6a6a66, roughness: 0.45, metalness: 0.7});
+  const lens = new THREE.MeshStandardMaterial({color: 0x111111, roughness: 0.15, metalness: 0.6, emissive: new THREE.Color(c.visor), emissiveIntensity: 0.9});
+  const add = (geo, mat, p, r = [0, 0, 0], sc) => { const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.rotation.set(...r); if (sc) m.scale.set(...sc); g.add(m); return m; };
+  const V = (x, y) => new THREE.Vector2(x, y);
+  add(new THREE.SphereGeometry(9.6, 24, 18), cloth, [0, 7, 0], [0, 0, 0], [1, 1.05, 1.05]);           // hood
+  add(new THREE.SphereGeometry(10.8, 24, 16, Math.PI / 2 - 1.2, 2.4, 0.9, 1.5), rubber, [0, 6, 0.6], [0, 0, 0], [1, 1.05, 1.08]); // mask face
+  if (knack) {
+    add(new THREE.LatheGeometry([V(0, 20.5), V(6, 20), V(10.8, 17.5), V(12.6, 13.2), V(18, 10.8), V(19.2, 10), V(18.8, 9.5)], 32), shell, [0, 0.5, -1.5], [-0.12, 0, 0], [1, 1, 1.12]);
+    for (const sx of [-1, 1]) {
+      add(new THREE.CylinderGeometry(3.3, 3.3, 2.2, 20), lens, [sx * 4.4, 8.2, 12.2], [Math.PI / 2, 0, 0]);
+      add(new THREE.TorusGeometry(3.4, 0.7, 8, 20), steel, [sx * 4.4, 8.2, 13.2]);
+    }
+    add(new THREE.CylinderGeometry(3.2, 3.8, 5, 16), rubber, [0, 2.2, 11.4], [Math.PI / 2 - 0.45, 0, 0]);   // snout
+    add(new THREE.CylinderGeometry(4.2, 4.2, 4.2, 18), steel, [0, -0.4, 14.6], [Math.PI / 2 - 0.45, 0, 0]); // filter can
+    add(new THREE.CylinderGeometry(3.4, 3.4, 0.6, 18), new THREE.MeshStandardMaterial({color: c.accent, roughness: 0.6}), [0, -1.3, 16.5], [Math.PI / 2 - 0.45, 0, 0]);
+  } else {
+    add(new THREE.LatheGeometry([V(0, 21), V(6, 20.5), V(11, 17.6), V(12.6, 12)], 32), shell, [0, 0, -0.5], [0, 0, 0], [1, 1, 1.08]); // dome
+    add(new THREE.LatheGeometry([V(12.6, 12.2), V(13.1, 7), V(15.2, 3), V(16, 2)], 32, 0.95, Math.PI * 2 - 1.9), shell, [0, 0, -0.5], [0, 0, 0], [1, 1, 1.08]); // flared skirt, open at the face
+    add(new THREE.BoxGeometry(14, 2.6, 2.4), lens, [0, 8.4, 11.2]);                    // slit visor
+    add(new THREE.BoxGeometry(17, 1.6, 3.4), shell, [0, 11.4, 11.0]);                    // brow ridge
+    for (const sx of [-1, 1]) add(new THREE.CylinderGeometry(2.6, 2.6, 5, 14), steel, [sx * 8.2, 1.5, 7.8], [Math.PI / 2 - 0.3, 0, sx * 0.5]); // cheek filters
+    add(new THREE.BoxGeometry(6, 4, 3), rubber, [0, 1.2, 11]);                           // grille
+  }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  g.scale.setScalar(96); g.position.set(0, -1, 0); // undoes the head bone's 0.01 shrink
+  actors[name].helmet = g; actors[name].bones.Head.add(g);
+}
+// look v3 helmets, after Lucas's reference sheet: Halo-style hard-surface helmets, glossy paint, big tinted visors.
+// Knack: rounded dome, cream centre stripe front to back, wide gold visor, cream cheek/chin guard with vents.
+// Bolt: angular, swept crest fin, black trim, blue visor. Units ~cm in head space (the group is scaled back up from the head bone's 0.01).
+function spartanHelmet(name) {
+  const c = CAST[name], g = new THREE.Group(), knack = c.visor === 0xffb52e;
+  const P = (color, rough = 0.32, extra = {}) => new THREE.MeshPhysicalMaterial({color, roughness: rough, metalness: 0.05, clearcoat: 0.9, clearcoatRoughness: 0.1, ...extra});
+  const shell = P(c.tint), trim = P(knack ? 0xe9dcb8 : 0x1c1c1f, 0.4), dark = P(0x1d1e22, 0.55);
+  const visor = P(c.visor, 0.04, {metalness: 0.7, clearcoat: 1, emissive: new THREE.Color(c.visor), emissiveIntensity: 0.18, envMapIntensity: 1.8});
+  const add = (geo, mat, p, r = [0, 0, 0], sc) => { const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.rotation.set(...r); if (sc) m.scale.set(...sc); m.castShadow = true; g.add(m); return m; };
+  const RB = (w, h, d, rr) => new RoundedBoxGeometry(w, h, d, 3, rr);
+  const F = Math.PI / 2; // phi pointing out the front (+z)
+  if (knack) {
+    add(new THREE.SphereGeometry(13, 40, 30), shell, [0, 9, 0], [0, 0, 0], [1, 1.02, 1.13]);                                     // dome
+    add(new THREE.SphereGeometry(13.35, 24, 30, F - 0.2, 0.4, 0.05, 1.45), trim, [0, 9, 0], [0, 0, 0], [1, 1.02, 1.13]);         // cream stripe, brow to crown
+    add(new THREE.SphereGeometry(13.35, 24, 30, -F - 0.24, 0.48, 0.05, 1.9), trim, [0, 9, 0], [0, 0, 0], [1, 1.02, 1.13]);       // and down the back
+    add(new THREE.SphereGeometry(13.6, 48, 20, F - 0.95, 1.9, 1.38, 0.5), visor, [0, 9.2, 0.2], [0, 0, 0], [1, 1.04, 1.13]);     // wide wrap-around gold visor
+    add(new THREE.SphereGeometry(13.75, 48, 6, F - 1.02, 2.04, 1.33, 0.06), dark, [0, 9.2, 0.2], [0, 0, 0], [1, 1.04, 1.13]);    // visor frame top
+    add(RB(17, 8, 9, 2.5), trim, [0, -0.5, 9.5], [-0.2, 0, 0]);                                                                     // chin / mouth guard
+    for (let i = -1; i <= 1; i++) add(RB(3, 1, 1.2, 0.4), dark, [i * 4.2, -0.2, 14.0], [-0.2, 0, 0]);                              // vents
+    for (const sx of [-1, 1]) {
+      add(RB(4.5, 11, 14, 2), shell, [sx * 12.3, 3, 3.5], [0, 0, 0]);                                                               // cheek plates
+      add(new THREE.CylinderGeometry(4.2, 4.2, 3, 24), dark, [sx * 13.6, 6.5, -1.5], [0, 0, F]);                                    // ear pieces
+      add(RB(2, 6, 3, 0.8), trim, [sx * 14.8, 6.5, -1.5]);
+    }
+  } else {
+    const D = [1, 1.0, 1.14];
+    add(new THREE.SphereGeometry(13, 40, 30), shell, [0, 9, 0], [0, 0, 0], D);                                                    // dome
+    add(new THREE.SphereGeometry(13.5, 48, 10, F - 1.1, 2.2, 1.2, 0.16), trim, [0, 9, 0.2], [0, 0, 0], [1, 1.04, 1.15]);         // black brow ridge
+    add(new THREE.SphereGeometry(13.7, 48, 16, F - 0.85, 1.7, 1.42, 0.42), visor, [0, 8.8, 0.3], [0, 0, 0], [1, 1.04, 1.15]);    // blue visor
+    add(RB(3.2, 7, 22, 1.4), trim, [0, 22.2, -3], [0.3, 0, 0]);                                                                    // swept crest fin
+    add(RB(2.6, 4.5, 9, 1.1), shell, [0, 23.4, -12], [0.75, 0, 0]);
+    add(RB(15, 7.5, 9, 2.6), shell, [0, 0.2, 9.8], [-0.25, 0, 0]);                                                                  // jaw
+    add(RB(9, 3.5, 1.4, 0.6), trim, [0, 0.2, 14.4], [-0.25, 0, 0]);                                                                 // grille
+    for (const sx of [-1, 1]) {
+      add(RB(3.4, 12, 15, 1.6), shell, [sx * 12.4, 4.5, 3], [0, sx * -0.18, 0]);                                                   // cheek plates
+      add(RB(1.2, 6, 8, 0.4), trim, [sx * 14.2, 4.5, 3], [0, sx * -0.18, 0]);                                                      // trim on the cheeks
+    }
+  }
+  g.scale.setScalar(96); g.position.set(0, -1, 0); actors[name].helmet = g; actors[name].bones.Head.add(g);
+}
+function angularHelmet(name) {
+  const c = CAST[name], g = new THREE.Group();
+  const shell = new THREE.MeshStandardMaterial({color: c.tint, roughness: 0.5, metalness: 0.35, flatShading: true});
+  const dark = new THREE.MeshStandardMaterial({color: 0x1c1c1e, roughness: 0.6, metalness: 0.3, flatShading: true});
+  const lens = new THREE.MeshStandardMaterial({color: 0x101010, roughness: 0.2, metalness: 0.5, emissive: new THREE.Color(c.visor), emissiveIntensity: 1.2});
+  const add = (geo, mat, p, r = [0, 0, 0], sc) => { const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.rotation.set(...r); if (sc) m.scale.set(...sc); g.add(m); return m; };
+  const sh = new THREE.IcosahedronGeometry(12, 1); add(sh, shell, [0, 9.5, -1], [0, 0, 0], [0.92, 1.0, 1.18]);
+  add(new THREE.BoxGeometry(17, 9, 10), dark, [0, 3.5, 5.5], [0.25, 0, 0]);                 // jaw block
+  for (const sx of [-1, 1]) {
+    add(new THREE.BoxGeometry(9.5, 2.2, 2), lens, [sx * 4.4, 9.2, 12.4], [0, sx * 0.35, sx * -0.28]); // chevron visor halves
+    add(new THREE.BoxGeometry(3, 11, 9), shell, [sx * 10.5, 4.5, 3], [0, 0, sx * 0.15]);   // cheek guards
+  }
+  add(new THREE.BoxGeometry(2, 4, 16), shell, [0, 21, -2]);                                  // crest
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  g.scale.setScalar(96); g.position.set(0, -1, 0); actors[name].helmet = g; actors[name].bones.Head.add(g);
+}
+for (const n of Object.keys(CAST)) { if (actors[n].fresh) { actors[n].helmet = new THREE.Group(); actors[n].bones.Head.add(actors[n].helmet); continue; } if (HELMET === 'stock') { actors[n].helmet = new THREE.Group(); actors[n].bones.Head.add(actors[n].helmet); } else helmet(n); for (const m of actors[n].headGear || []) actors[n].helmet.add(m); }
+// real models: the helmet is one rigid piece on the Head bone. Nods pivot on the helmet's back-bottom rim (like a real head on its neck),
+// so the back of the helmet never lifts off the collar; the chin tucks in behind the chest plate instead
+for (const n of Object.keys(CAST)) { const a = actors[n]; if (!a.fresh) continue;
+  let sm; a.body.traverse(o => { if (o.isSkinnedMesh) sm = o; }); const sk = sm.skeleton, hi = sk.bones.indexOf(a.bones.Head);
+  const g = sm.geometry, P = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, v = new THREE.Vector3(), hv = []; let minY = 1e9;
+  for (let i = 0; i < P.count; i++) if (si.getX(i) === hi && sw.getX(i) > 0.99) { v.fromBufferAttribute(P, i); hv.push(v.clone()); minY = Math.min(minY, v.y); }
+  const ring = hv.filter(p => p.y < minY + 0.04), best = ring.reduce((c, p) => c.add(p), new THREE.Vector3()).divideScalar(ring.length); // centre of the helmet's opening
+  let rr = 0; for (const p of ring) rr += Math.hypot(p.x - best.x, p.z - best.z) / ring.length;
+  a.headPivot = best.clone().applyMatrix4(sm.bindMatrix).applyMatrix4(sk.boneInverses[hi]); a.headPos0 = a.bones.Head.position.clone();
+  // the helmet is a separate shell; a dark under-suit neck fills the gap between it and the collar (Halo-style)
+  a.body.updateMatrixWorld(true); const pw = a.headPivot.clone().applyMatrix4(a.bones.Head.matrixWorld);
+  const R = rr * 0.55, neck = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 1.15, 0.14, 20), new THREE.MeshStandardMaterial({color: 0x1d1d20, roughness: 0.7, metalness: 0.1}));
+  neck.position.copy(pw).add(new THREE.Vector3(0, -0.055, R * 0.25)); /* stays below the helmet opening and a touch back: never pokes through the chin or visor on a nod */ neck.castShadow = true; scene.add(neck); a.bones.Neck.attach(neck); a.neck = neck; a.neckR = R; }
+const _w0 = new THREE.Vector3(), _w1 = new THREE.Vector3(), _mi = new THREE.Matrix4();
+function nodAboutRim(a, pitch) { const H = a.bones.Head; H.updateWorldMatrix(true, false); _w0.copy(a.headPivot).applyMatrix4(H.matrixWorld);
+  addRotH(H, pitch, 0, 0); H.updateWorldMatrix(false, false); _w1.copy(a.headPivot).applyMatrix4(H.matrixWorld);
+  _mi.copy(H.parent.matrixWorld).invert(); _w0.applyMatrix4(_mi); _w1.applyMatrix4(_mi); H.position.add(_w0.sub(_w1)); }
+const BULK = {Pip: 1.1, Brick: 1.18, Jett: 0.93}; // chest width; the neck is scaled back so heads stay the same size
+const SCALE = 1.64 / actors.Ryze.bones.Head.getWorldPosition(new THREE.Vector3()).y; // head joint sits ~0.16 m below the helmet top
+// (characters stay at model scale: every camera was framed for that)
+
+// ---------- per-frame posing ----------
+const q = new THREE.Quaternion(), e = new THREE.Euler();
+// spine/neck/head bones: x = nod (positive looks down), y = turn, z = tilt
+function addRotH(bone, pitch, yaw, roll) { addRot(bone, pitch, yaw, roll); }
+const DBG = (new URLSearchParams(location.search).get('dbg') || '').split(',').filter(Boolean).map(Number); if (!DBG.length) DBG.length = 0;
+const DBG_BONE = new URLSearchParams(location.search).get('bone') || 'Head';
+const PITCH_SIGN = +(new URLSearchParams(location.search).get('ps') || 1);
+function addRot(bone, x, y, z) { if (!bone) return; e.set(x, y, z, 'XYZ'); q.setFromEuler(e); bone.quaternion.multiply(q); }
+const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+const fallE = t => t < 0 ? 0 : t > 1 ? 1 : t * t; // gravity-ish
+
+// ---------- finishing: contact shadows (ambient occlusion) and a bright, punchy grade ----------
+let composer = null, bokeh = null, grade = null;
+if (Q.get('post') !== '0') {
+  composer = new EffectComposer(r); composer.setSize(W, H);
+  if (Q.get('grade') === '0') {} const ss = new SSAARenderPass(scene, cam); ss.sampleLevel = +(Q.get('ssaa') ?? 2); ss.unbiased = true; composer.addPass(ss); // several jittered renders averaged: clean edges, no shimmer
+  const ao = new GTAOPass(scene, cam, W, H); ao.updateGtaoMaterial({radius: 0.6, distanceFallOff: 1.0, thickness: 1.0, samples: 16}); ao.blendIntensity = 0.85; composer.addPass(ao);
+  if (Q.get('dof') !== '0') { bokeh = new BokehPass(scene, cam, {focus: 8, aperture: +(Q.get('ap') || 0.0016), maxblur: 0.006}); composer.addPass(bokeh); } // soft background, sharp soldiers
+  if (Q.get('bloom') !== '0') composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), +(Q.get('bloomk') || 0.12), 0.4, +(Q.get('bloomt') || 0.96))); // glints on visors and sunlit edges
+  composer.addPass(new OutputPass());
+  grade = new ShaderPass({uniforms: {tDiffuse: {value: null}, t: {value: 0}, res: {value: new THREE.Vector2(W, H)}}, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float t; uniform vec2 res; varying vec2 vUv;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main(){ vec2 px = 1.0 / res; vec3 c = texture2D(tDiffuse, vUv).rgb;
+        vec3 bl = (texture2D(tDiffuse, vUv + vec2(px.x, 0)).rgb + texture2D(tDiffuse, vUv - vec2(px.x, 0)).rgb + texture2D(tDiffuse, vUv + vec2(0, px.y)).rgb + texture2D(tDiffuse, vUv - vec2(0, px.y)).rgb) * 0.25;
+        c += (c - bl) * 0.35;                                         // gentle sharpen
+        float l = dot(c, vec3(0.299, 0.587, 0.114));
+        c = mix(vec3(l), c, 1.12);                                    // rich, not cartoon-loud
+        c += mix(vec3(-0.012, 0.004, 0.022), vec3(0.03, 0.012, -0.02), smoothstep(0.15, 0.8, l)); // cool shadows, warm highlights
+        c = c * c * (3.0 - 2.0 * c) * 0.22 + c * 0.78;                // soft filmic S-curve
+        vec2 q = vUv - 0.5; c *= 1.0 - dot(q * vec2(0.9, 0.6), q * vec2(0.9, 0.6)) * 0.9;   // vignette
+        c += (h(vUv * res + fract(t * 7.13) * 91.0) - 0.5) * 0.022;   // fine film grain
+        gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }`});
+  if (Q.get('grade') !== '0') composer.addPass(grade);
+}
+
+window.film = {
+  W, H, actors: Object.keys(actors),
+  render(st) { // st: {cam:{pos,look,fov}, actors:{name:{pos,yaw,look,talk,pose,poseT,arm}}, t}
+    for (const a of Object.values(actors)) a.root.visible = false; // anyone not in this shot is off set
+    for (const [name, s] of Object.entries(st.actors)) {
+      const a = actors[name]; a.root.visible = !!s;
+      if (!s) continue;
+      const w = s.walk || 0; a.idle.setEffectiveWeight(1 - w); a.walk.setEffectiveWeight(w);
+      a.mixer.setTime(st.t * (w ? 1 : 0.8) + a.phase); for (const [bn, cq] of a.corr) bn.quaternion.multiply(cq); for (const [bn, pq] of a.pre) bn.quaternion.premultiply(pq);
+      if (a.fresh) {} else if (HELMET !== 'stock') a.bones.Head.scale.setScalar(0.01); else a.bones.Head.scale.set(1.22, 1.14, 1.2); // chunkier helmets
+      const bk = !a.fresh && BULK[name]; if (bk) { a.bones.Spine2.scale.set(bk, 1, bk); a.bones.Neck.scale.set(1 / bk, 1, 1 / bk); }
+      a.root.position.set(s.pos[0], s.pos[1] ?? groundY(s.pos[0], s.pos[2]), s.pos[2]); a.root.rotation.set(0, s.yaw + Math.PI, 0); a.root.rotation.y += IDLE_TURN * (1 - w); // the model faces -z; yaw 0 means facing +z; the second turn undoes the stock idle's sideways stance
+      a.root.updateMatrixWorld(true); // fresh head position for the look-at below (the last frame's is stale after a cut)
+      const B = a.bones, talk = s.talk || 0;
+      // look at target with head/neck (game-style: whole helmet turns)
+      if (s.look && !s.pose && s.look.every(Number.isFinite)) { // lying/falling bodies don't aim their heads
+        const hp = new THREE.Vector3(); B.Head.getWorldPosition(hp); 
+        const d = new THREE.Vector3(...s.look).sub(hp); const yaw = Math.atan2(d.x, d.z) - s.yaw;
+        let yy = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yy = Math.max(-0.95, Math.min(0.95, yy));
+        const pitch = Math.max(-0.3, Math.min(0.2, -Math.atan2(d.y, Math.hypot(d.x, d.z)))); // small range: bigger nods sink the helmet into the collar
+
+        if (a.fresh) { B.Head.position.copy(a.headPos0); addRotH(B.Head, 0, yy, 0); a.lookPitch = pitch; } // whole turn on the helmet alone: the collar never twists
+        else { addRotH(B.Neck, pitch * 0.4, yy * 0.45, 0); addRotH(B.Head, pitch * 0.6, yy * 0.55, 0); }
+      } else if (a.fresh) { B.Head.position.copy(a.headPos0); a.lookPitch = 0; }
+      // Red vs Blue style talking: helmet bobs on the stresses of the line
+      if (talk) { // Red vs Blue talking: the helmet bobs on every syllable (a nod down on the stress, back up between words); body and arms stay put
+        if (!a.fresh) { addRotH(B.Neck, talk * 0.1, 0, 0); addRotH(B.Head, talk * 0.26 - 0.04, 0, 0); }
+      }
+      if (a.fresh) { // talk is a train of per-syllable pulses (render_ep.js); a soft spring turns them into the easy, rolling head bob of Red vs Blue
+        const k = 420, c = 2 * Math.sqrt(k), dt = 1 / 30; a.np = a.np || 0; a.nv = a.nv || 0;
+        for (let i = 0; i < 4; i++) { a.nv += (k * (talk - a.np) - c * a.nv) * dt / 4; a.np += a.nv * dt / 4; }
+        const bob = Math.max(-0.1, a.np);
+        if (bob > 0.01) addRotH(B.Head, 0, bob * 0.07 * Math.sin(st.t * 2.7 + a.phase), 0); // a little side-to-side as he talks
+        nodAboutRim(a, (a.lookPitch || 0) + bob * 0.2); }
+      if (a.fresh) { // season 2: a slow breath lifts the chest plate and shoulders, and the torso leans a touch into each stressed word
+        const br = Math.sin(st.t * 1.55 + a.phase * 2.1); addRot(B.Spine1, -br * 0.012, 0, 0); addRot(B.Spine2, -br * 0.01, 0, 0);
+        if (B.LeftShoulder) { addRot(B.LeftShoulder, 0, 0, br * 0.012); addRot(B.RightShoulder, 0, 0, -br * 0.012); }
+        const lean = Math.max(0, a.np || 0); addRot(B.Spine1, lean * 0.035, 0, 0); addRot(B.Spine2, lean * 0.025, lean * 0.02 * Math.sin(st.t * 1.9 + a.phase), 0); }
+      if (DBG.length) addRot(B[DBG_BONE], DBG[0], DBG[1], DBG[2]);
+      if (s.shake) addRotH(B.Head, 0, Math.sin(st.t * 13) * 0.3 * s.shake, 0);
+      if (false && a.fresh && (s.arm || s.fist)) { // real models: point the right arm at whatever he's looking at (or punch the fist up), elbow straightened
+        a.root.updateMatrixWorld(true);
+        const V = THREE.Vector3, swingTo = (bone, end, dirW, k) => { const o = bone.getWorldPosition(new V()), cur = end.getWorldPosition(new V()).sub(o).normalize(), want = cur.clone().lerp(dirW, k).normalize();
+          const qw = new THREE.Quaternion().setFromUnitVectors(cur, want), pq = bone.parent.getWorldQuaternion(new THREE.Quaternion()), bq = bone.getWorldQuaternion(new THREE.Quaternion());
+          bone.quaternion.copy(pq.invert().multiply(qw.multiply(bq))); a.root.updateMatrixWorld(true); };
+        const k = Math.min(1, s.arm || s.fist), sh = B.RightArm.getWorldPosition(new V());
+        const fwd = new V(Math.sin(s.yaw), 0, Math.cos(s.yaw));
+        let dir = s.fist ? new V(0, 1, 0).addScaledVector(fwd, 0.35).normalize()
+          : (s.look && s.look.every(Number.isFinite) ? new V(...s.look).sub(sh).normalize() : fwd.clone().add(new V(0, 0.2, 0)).normalize());
+        if (!s.fist && dir.dot(fwd) < 0.2) dir = dir.addScaledVector(fwd, 0.6).normalize(); // never point behind himself
+        swingTo(B.RightForeArm, B.RightHand, B.RightArm.getWorldPosition(new V()).sub(B.RightShoulder.getWorldPosition(new V())).normalize().multiplyScalar(0).add(B.RightForeArm.getWorldPosition(new V()).sub(B.RightArm.getWorldPosition(new V())).normalize()), k * 0.85);
+        swingTo(B.RightArm, B.RightHand, dir, k);
+      } else if (s.arm && !a.fresh) { // right arm out / up, 0..1
+        addRot(B.RightArm, -s.arm * 1.1, 0, -s.arm * 0.2); addRot(B.RightForeArm, 0, 0, s.arm * 0.2);
+      }
+      if (s.fist && !a.fresh) { addRot(B.RightArm, 0, 0, -s.fist * 2.0); addRot(B.RightForeArm, 0, s.fist * 1.6, 0); }
+      a.body.rotation.set(0, 0, 0); a.body.position.set(0, 0, 0);
+      const p = s.pose, k = s.poseT || 0;
+      if (p === 'topple' || p === 'dead' || p === 'twitch' || p === 'toppleBack') {
+        // stiff plank fall around the feet, the way game ragdolls drop
+        const dir = p === 'toppleBack' ? 1 : -1; /* model forward is -z */ const f = p === 'topple' || p === 'toppleBack' ? fallE(k) : 1;
+        a.body.rotation.x = dir * f * Math.PI / 2; a.body.position.y = f * 0.17 + (s.drop || 0) * (1 - f) * 0;
+        if (f > 0.97 && p !== 'dead' && p !== 'twitch') a.body.rotation.x += dir * Math.sin(k * 30) * 0.03 * Math.max(0, 1.2 - k); // little bounce
+        addRot(B.LeftArm, 0, 0, f * 0.5); addRot(B.RightArm, 0, 0, -f * 0.5); addRot(B.LeftUpLeg, 0, 0, -f * 0.12); addRot(B.RightUpLeg, 0, 0, f * 0.12);
+        if (p === 'twitch') addRot(B.RightLeg, Math.max(0, Math.sin(st.t * 9)) * 0.7 * (Math.sin(st.t * 1.7) > 0 ? 1 : 0.1), 0, 0);
+      }
+      if (p === 'spin') { // spin then crumple like a folding chair
+        const sp = ease(k / 0.55); a.root.rotation.y += sp * Math.PI * 2.0;
+        const c = ease((k - 0.5) / 0.35);
+        addRot(B.LeftUpLeg, -c * 1.5, 0, 0); addRot(B.RightUpLeg, -c * 1.5, 0, 0); addRot(B.LeftLeg, c * 2.3, 0, 0); addRot(B.RightLeg, c * 2.3, 0, 0);
+        addRot(B.Spine, c * 0.6, 0, 0); addRot(B.LeftArm, 0, 0, c * 0.9); addRot(B.RightArm, 0, 0, -c * 0.9);
+        a.body.position.y = -c * 0.45;
+        const tip = fallE((k - 0.85) / 0.3); a.body.rotation.z = tip * 1.45; a.body.position.y += tip * 0.3;
+      }
+    }
+    for (const [k, o] of Object.entries(props)) { const p = st.props && st.props[k]; o.visible = !!p; if (p) { o.position.set(p.pos[0], p.pos[1] ?? groundY(p.pos[0], p.pos[2]), p.pos[2]); o.rotation.set(0, p.rot || 0, p.tilt || 0);
+      const lid = o.userData.lid; if (lid) { if (p.open) { lid.position.set(0, 0.5, 0.75); lid.rotation.set(1.3, 0, 0); } else { lid.position.set(0, 0.98, 0); lid.rotation.set(0, 0, 0); } } } }
+    if (!st.cam) { r.setClearColor(0); r.clear(); return r.domElement.toDataURL('image/jpeg', 0.9); }
+    const c = st.cam; cam.fov = c.fov || 40; cam.updateProjectionMatrix();
+    cam.position.set(...c.pos); cam.lookAt(...c.look);
+    { cam.updateMatrixWorld(); const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0); camKey.position.copy(cam.position).addScaledVector(rt, 2.5).add(new THREE.Vector3(0, 3, 0)); camKey.target.position.set(...c.look); camKey.target.updateMatrixWorld(); }
+    { const lk = new THREE.Vector3(...c.look), back = lk.clone().sub(cam.position).setY(0).normalize(); rim.position.copy(lk).addScaledVector(back, 20).add(new THREE.Vector3(0, 14, 0)); rim.target.position.copy(lk); rim.target.updateMatrixWorld();
+      DUST.uniforms.t.value = st.t; DUST.uniforms.ctr.value.copy(lk);
+      if (bokeh) bokeh.uniforms.focus.value = c.focus ?? cam.position.distanceTo(lk); if (grade) grade.uniforms.t.value = st.t; }
+    if (c.roll) cam.rotateZ(c.roll);
+    if (composer) composer.render(); else r.render(scene, cam);
+    return r.domElement.toDataURL('image/jpeg', 0.93);
+  },
+  groundY, ROOF,
+  blocked(rays) { // [[from xyz, to xyz]...] -> true where a rock, the tank, a bunker or any other set piece is in the way
+    scene.updateMatrixWorld(true);
+    const actorRoots = Object.values(actors).map(a => a.root), solids = [];
+    scene.traverse(o => { if (!o.isMesh || o === ground || o === sky) return; for (let p = o; p; p = p.parent) { if (!p.visible || actorRoots.includes(p)) return; } solids.push(o); });
+    const rc = new THREE.Raycaster();
+    return rays.map(([fx, fy, fz, tx, ty, tz]) => { const f = new THREE.Vector3(fx, fy, fz), d = new THREE.Vector3(tx - fx, ty - fy, tz - fz), n = d.length();
+      rc.set(f, d.normalize()); rc.far = Math.max(0, n - 0.4); return rc.intersectObjects(solids, false).length > 0; });
+  },
+  foreground(shots) { // [[cam xyz, look xyz, vfov, near]...] -> how many of a grid of sight lines across the frame hit a set piece closer than `near`
+    scene.updateMatrixWorld(true);
+    const actorRoots = Object.values(actors).map(a => a.root), solids = [];
+    scene.traverse(o => { if (!o.isMesh || o === ground || o === sky) return; for (let p = o; p; p = p.parent) { if (!p.visible || actorRoots.includes(p)) return; } solids.push(o); });
+    const c = new THREE.PerspectiveCamera(40, W / H, 0.05, 500), rc = new THREE.Raycaster(), v = new THREE.Vector2();
+    return shots.map(([px, py, pz, lx, ly, lz, fov, near]) => { c.fov = fov; c.aspect = W / H; c.updateProjectionMatrix(); c.position.set(px, py, pz); c.lookAt(lx, ly, lz); c.updateMatrixWorld(true);
+      let n = 0; for (let x = -0.92; x <= 0.93; x += 0.23) for (let y = -0.95; y <= 0.4; y += 0.27) { v.set(x, y); rc.setFromCamera(v, c); rc.far = near; if (rc.intersectObjects(solids, false).length) n++; }
+      return n; });
+  },
+  hits(pts) {
+    scene.updateMatrixWorld(true);
+    const actorRoots = Object.values(actors).map(a => a.root), solids = [];
+    scene.traverse(o => { if (!o.isMesh || o === ground || o === sky) return; for (let p = o; p; p = p.parent) { if (!p.visible || actorRoots.includes(p)) return; } solids.push(o); });
+    const out = [], v = new THREE.Vector3(), sc = new THREE.Vector3();
+    for (const [name, x, y, z, hs] of pts) { // hs: heights above base to test (a body: knee and chest; a camera: just its lens)
+      const base = y ?? groundY(x, z);
+      for (const o of solids) {
+        const g = o.geometry; g.boundingBox || g.computeBoundingBox(); g.boundingSphere || g.computeBoundingSphere();
+        o.getWorldScale(sc); const m = 0.28 / Math.max(sc.x, sc.y, sc.z), inv = o.matrixWorld.clone().invert();
+        const boxy = /Box|Cylinder|Capsule/.test(g.type);
+        if ((hs || [0.45, 1.2]).some(h => { v.set(x, base + h, z).applyMatrix4(inv);
+          if (boxy) return g.boundingBox.clone().expandByScalar(m).containsPoint(v);
+          if (v.distanceTo(g.boundingSphere.center) > g.boundingSphere.radius + m) return false;
+          // rocks: inside if a ray from the body (or 0.28m to either side) hits the rock's inner face first
+          const side = o.material.side; o.material.side = THREE.DoubleSide;
+          const inside = [[0, 0], [0.28, 0], [-0.28, 0], [0, 0.28], [0, -0.28]].some(([dx, dz]) => {
+            const from = new THREE.Vector3(x + dx, base + h, z + dz), rc = new THREE.Raycaster(from, new THREE.Vector3(0, 1, 0));
+            const hit = rc.intersectObject(o, false)[0]; if (!hit) return false;
+            const nrm = hit.face.normal.clone().transformDirection(o.matrixWorld); return nrm.y > 0; });
+          o.material.side = side; return inside; })) {
+          const w = new THREE.Vector3(); o.getWorldPosition(w); out.push([name, /Box|Cylinder|Capsule/.test(g.type) ? g.type.replace('Geometry', '') : 'rock', +w.x.toFixed(1), +w.z.toFixed(1)]);
+        }
+      }
+    }
+    return out;
+  },
+  topY(x, z) { scene.updateMatrixWorld(true); const rc = new THREE.Raycaster(new THREE.Vector3(x, 60, z), new THREE.Vector3(0, -1, 0)); const hit = rc.intersectObjects(scene.children.filter(o => !Object.values(actors).some(a => a.root === o)), true).find(h => h.object !== sky); return hit ? +hit.point.y.toFixed(2) : 0; },
+};
+window.done = true;
+</script></body></html>
