@@ -1,0 +1,111 @@
+{
+ "title": "Season 2 demo: Shadow",
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "Raspy gravelly old Southern drill sergeant. Slow, deliberate drawl. Almost bored but still authoritative. Hits the last word of the line a little harder. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Pip": "Sweet, childlike, and a little weird. Soft and earnest. Slight upward inflection at the end of lines. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Fitz": "Exhausted deadpan. Flat delivery, minimal energy, like he's already done with the conversation. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Zane": "Cocky trash-talker. Confident, a little sharp, but still dry. Not excited. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Brick": "Slow and literal. Simple delivery, small pauses between words if the line allows it. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Jett": "Snitch energy. Slightly higher and quicker, but still controlled and dry. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed."
+ },
+ "pairs": [
+  [
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "z1",
+   "Zane",
+   "You're in our shadow."
+  ],
+  [
+   "f1",
+   "Fitz",
+   "What?"
+  ],
+  [
+   "z2",
+   "Zane",
+   "Our shadow. You're standing in it."
+  ],
+  [
+   "b1",
+   "Brick",
+   "It's our property."
+  ],
+  [
+   "f2",
+   "Fitz",
+   "Shadows aren't property."
+  ],
+  [
+   "z3",
+   "Zane",
+   "This one is."
+  ],
+  [
+   "p1",
+   "Pip",
+   "Can I have some?"
+  ],
+  [
+   "z4",
+   "Zane",
+   "No."
+  ],
+  [
+   "p2",
+   "Pip",
+   "Just a little."
+  ],
+  [
+   "b2",
+   "Brick",
+   "It's already allocated."
+  ],
+  [
+   "f3",
+   "Fitz",
+   "To who?"
+  ],
+  [
+   "z5",
+   "Zane",
+   "To us."
+  ],
+  [
+   "j1",
+   "Jett",
+   "I'm documenting this."
+  ],
+  [
+   "f4",
+   "Fitz",
+   "Documenting what?"
+  ],
+  [
+   "j2",
+   "Jett",
+   "Shadow theft."
+  ]
+ ],
+ "takes": 3,
+ "chunk": 4
+}
