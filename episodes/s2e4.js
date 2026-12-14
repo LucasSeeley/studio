@@ -70,7 +70,7 @@ const ep = module.exports = {
     fitz_front: {pos: [-20.4, ROOF + 1.5, 2.1], pos2: [-20.6, ROOF + 1.5, 2.0], look: [-23.1, ROOF + 1.3, 0.95], fov: 42, push: 0, focus: 2.9},
     // scene 2
     bolt_est: {pos: [4.5, 1.9, -8.5], pos2: [5.3, 1.9, -8.0], look: [17, 1.6, 7], fov: 50, push: 0},
-    bolt_grp: {pos: [18.0, 1.55, -0.55], pos2: [17.8, 1.53, -0.45], look: [13.2, 1.3, 0.95], fov: 60, push: 0, focus: 5.2}, // through the gap between the two road barriers, clear of the tank
+    bolt_grp: {pos: [18.4, 1.6, -0.7], pos2: [18.2, 1.58, -0.6], look: [13.25, 1.2, 0.9], fov: 66, push: 0, focus: 5.2}, // through the gap between the two road barriers, clear of the tank
     jett_b: sgl(J2, Z2, S2), zane_b: sgl(Z2, J2, S2), brick_b: sgl(B2, Z2, S2), jett_bcu: cu(J2, Z2, S2), zane_bcu: cu(Z2, J2, S2),
     // scene 3
     rock_w: {pos: [-1.2, 3.6, 22.5], pos2: [0.4, 3.3, 21.8], look: [0, 1.4, 7.5], fov: 48, push: 0},
