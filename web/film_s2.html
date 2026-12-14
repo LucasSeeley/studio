@@ -865,6 +865,18 @@ window.film = {
         if (!s.fist && dir.dot(fwd) < 0.2) dir = dir.addScaledVector(fwd, 0.6).normalize(); // never point behind himself
         swingTo(B.RightForeArm, B.RightHand, B.RightArm.getWorldPosition(new V()).sub(B.RightShoulder.getWorldPosition(new V())).normalize().multiplyScalar(0).add(B.RightForeArm.getWorldPosition(new V()).sub(B.RightArm.getWorldPosition(new V())).normalize()), k * 0.85);
         swingTo(B.RightArm, B.RightHand, dir, k);
+      } else if (a.fresh && (s.raise || s.point)) { // season 2: raise the right hand (raise 0..1) or point it at s.pointAt (point 0..1); upper arm swung, elbow nearly straight
+        a.root.updateMatrixWorld(true);
+        const V = THREE.Vector3, swingTo = (bone, end, dirW, k) => { const o = bone.getWorldPosition(new V()), cur = end.getWorldPosition(new V()).sub(o).normalize(), want = cur.clone().lerp(dirW, k).normalize();
+          const qw = new THREE.Quaternion().setFromUnitVectors(cur, want), pq = bone.parent.getWorldQuaternion(new THREE.Quaternion()), bq = bone.getWorldQuaternion(new THREE.Quaternion());
+          bone.quaternion.copy(pq.invert().multiply(qw.multiply(bq))); a.root.updateMatrixWorld(true); };
+        const k = Math.min(1, s.raise || s.point), sh = B.RightArm.getWorldPosition(new V());
+        const fwd = new V(Math.sin(s.yaw), 0, Math.cos(s.yaw)), right = new V(-fwd.z, 0, fwd.x);
+        let dir = s.raise ? new V(0, 1, 0).addScaledVector(fwd, 0.12).addScaledVector(right, -0.12).normalize()
+          : (s.pointAt && s.pointAt.every(Number.isFinite) ? new V(...s.pointAt).sub(sh).normalize() : fwd.clone());
+        if (!s.raise && dir.dot(fwd) < 0.2) dir = dir.addScaledVector(fwd, 0.6).normalize();
+        swingTo(B.RightArm, B.RightForeArm, dir, k); // upper arm first
+        swingTo(B.RightForeArm, B.RightHand, dir, k * 0.9); // then the forearm in line with it
       } else if (s.arm && !a.fresh) { // right arm out / up, 0..1
         addRot(B.RightArm, -s.arm * 1.1, 0, -s.arm * 0.2); addRot(B.RightForeArm, 0, 0, s.arm * 0.2);
       }
