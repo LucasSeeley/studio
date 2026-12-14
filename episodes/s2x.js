@@ -30,7 +30,7 @@ const at = (a, b, y = null) => [C[0] + u[0] * a + n[0] * b, y, C[1] + u[1] * a +
 const FACE_U = Math.atan2(u[0], u[1]), FACE_BACK = FACE_U - PI, OUTW = Math.atan2(n[0], n[1]); // OUTW: facing away from the tank
 const RADIO = at(-0.02, -4.17, 1.62); // the radio on the hull top (worked out from the engine's tank transform: body centre at y 1.59)
 const SPOT = {Pip: [-2.2, -0.9], Ryze: [-2.2, 0], Fitz: [-2.2, 0.9], Brick: [2.2, -0.9], Zane: [2.2, 0], Jett: [2.2, 0.9]};
-const NEAR = Object.fromEntries(Object.entries(SPOT).map(([k, [a, b]]) => [k, [a * 0.8, b - 1.6]])); // a couple of steps closer, toward the radio
+const NEAR = Object.fromEntries(Object.entries(SPOT).map(([k, [a, b]]) => [k, [a * 0.5, b - 1.6]])); // a couple of steps closer, toward the radio: the two teams huddle in around it
 const T = Object.fromEntries(Object.entries(SPOT).map(([k, v]) => [k, at(...v)]));
 const N = Object.fromEntries(Object.entries(NEAR).map(([k, v]) => [k, at(...v)]));
 const S4 = at(0, 10, 0);
@@ -45,7 +45,7 @@ const midYaw = (a, b) => Math.atan2(Math.sin(a) + Math.sin(b), Math.cos(a) + Mat
 const near = Object.fromEntries(Object.keys(SPOT).map(k => [k, {pos: N[k], yaw: midYaw(Math.atan2(RADIO[0] - N[k][0], RADIO[2] - N[k][2]), yawOf(k)), idleLook: 'speaker'}]));
 const nearRadio = Object.fromEntries(Object.keys(SPOT).map(k => [k, {...near[k], look: RADIO}]));
 // when they give Pip the moment, each walks a couple of steps away from him and stands with his back to him: a loose arc, nobody in front of anybody
-const AW = {Ryze: [-3.1, -1.2], Fitz: [-0.4, 0.0], Zane: [1.2, -0.2], Brick: [2.6, -2.6], Jett: [3.4, -0.4]};
+const AW = {Ryze: [-3.1, -1.2], Fitz: [0.3, 0.2], Zane: [1.5, -0.6], Brick: [2.6, -2.6], Jett: [3.4, -0.4]};
 const AWP = Object.fromEntries(Object.entries(AW).map(([k, v]) => [k, at(...v)]));
 const awDir = k => { const dx = AWP[k][0] - N.Pip[0], dz = AWP[k][2] - N.Pip[2], l = Math.hypot(dx, dz); return [dx / l, dz / l]; };
 const AWYAW = Object.fromEntries(Object.keys(AW).map(k => [k, Math.atan2(...awDir(k))]));
@@ -71,7 +71,7 @@ const ep = module.exports = {
   cams: {
     tank_est: {pos: at(-6, 11, 4.2), pos2: at(-4.5, 9, 3.4), look: at(0, -2, 1.0), fov: 44, push: 0},
     tank_w: {pos: at(0.2, 11.5, 2.8), pos2: at(-0.2, 11.0, 2.7), look: at(0, 0, 1.0), fov: 58, push: 0, focus: 11.5},
-    radio_cu: {pos: at(0.15, -2.75, 1.78), pos2: at(0.1, -2.85, 1.76), look: RADIO, fov: 36, push: 0, focus: 1.45, locked: true},
+    radio_cu: {pos: at(0.2, -2.15, 1.85), pos2: at(0.15, -2.3, 1.83), look: RADIO, fov: 34, push: 0, focus: 2.05, locked: true},
     radio_w: {pos: at(0.3, 2.8, 2.6), pos2: at(0.2, 2.4, 2.5), look: at(-0.2, -3.6, 1.25), fov: 50, push: 0, focus: 5.5},
     bolt_t: {pos: at(-1.4, 3.2, 1.75), pos2: at(-1.3, 3.0, 1.72), look: at(2.2, 0, 1.05), fov: 46, push: 0, focus: 4.6},
     knack_t: {pos: at(1.4, 3.2, 1.75), pos2: at(1.3, 3.0, 1.72), look: at(-2.2, 0, 1.05), fov: 46, push: 0, focus: 4.6},
@@ -80,7 +80,7 @@ const ep = module.exports = {
     zane_n: sgl(N.Zane, N.Ryze, S4), ryze_n: sgl(N.Ryze, N.Zane, S4), jett_n: sgl(N.Jett, N.Fitz, S4), brick_n: sgl(N.Brick, N.Ryze, S4), fitz_n: sgl(N.Fitz, N.Zane, S4), pip_n: sgl(N.Pip, N.Brick, S4),
     ryze_ncu: cu(N.Ryze, N.Zane, S4), brick_ncu: cu(N.Brick, N.Ryze, S4), zane_ncu: cu(N.Zane, N.Ryze, S4),
     pip_ncu: cu(N.Pip, RADIO, S4, {dist: 1.7, ang: 34}),
-    group_n: {pos: at(0, 5.6, 2.3), pos2: at(0, 5.1, 2.25), look: at(0, -1.6, 1.2), fov: 58, push: 0, focus: 6.8},
+    group_n: {pos: at(0, 6.2, 2.4), pos2: at(0, 5.7, 2.35), look: at(0, -1.6, 1.25), fov: 56, push: 0, focus: 7.8},
     // facing away from Pip, toward the open sand
     away_w: {pos: at(0, 6.5, 2.2), pos2: at(0, 6.0, 2.15), look: at(-0.4, -1.4, 1.2), fov: 64, push: 0, focus: 8.2},
     brick_a: sgl(AWP.Brick, FRONT('Brick'), S4, AO), fitz_a: sgl(AWP.Fitz, FRONT('Fitz'), S4, AO), zane_a: sgl(AWP.Zane, FRONT('Zane'), S4, AO), ryze_a: sgl(AWP.Ryze, FRONT('Ryze'), S4, AO), jett_a: sgl(AWP.Jett, FRONT('Jett'), S4, AO),
