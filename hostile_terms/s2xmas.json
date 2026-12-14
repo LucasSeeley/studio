@@ -1,0 +1,339 @@
+{
+ "title": "S2 Christmas Special: Return to Sender",
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "Raspy gravelly old Southern drill sergeant. Slow, deliberate drawl. Almost bored but still authoritative. Hits the last word of the line a little harder. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Pip": "Sweet, childlike, and a little weird. Soft and earnest. Slight upward inflection at the end of lines. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Fitz": "Exhausted deadpan. Flat delivery, minimal energy, like he's already done with the conversation. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Zane": "Cocky trash-talker. Confident, a little sharp, but still dry. Not excited. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Brick": "Slow and literal. Simple delivery, small pauses between words if the line allows it. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Jett": "Snitch energy. Slightly higher and quicker, but still controlled and dry. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed."
+ },
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "f1",
+   "Fitz",
+   "There's a crate."
+  ],
+  [
+   "r1",
+   "Ryze",
+   "Where?"
+  ],
+  [
+   "f2",
+   "Fitz",
+   "Out there. Dead center. It wasn't there last night."
+  ],
+  [
+   "p1",
+   "Pip",
+   "Maybe it walked."
+  ],
+  [
+   "r2",
+   "Ryze",
+   "Crates don't walk, Pip. They get dropped. That's a supply drop."
+  ],
+  [
+   "f3",
+   "Fitz",
+   "We haven't had a supply drop in eleven years."
+  ],
+  [
+   "r3",
+   "Ryze",
+   "Then we're owed eleven years of supplies."
+  ],
+  [
+   "p2",
+   "Pip",
+   "It has a bow on it."
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Command has never once used a bow."
+  ],
+  [
+   "z1",
+   "Zane",
+   "Step away from our crate."
+  ],
+  [
+   "r5",
+   "Ryze",
+   "It's dead center. That makes it ours."
+  ],
+  [
+   "z2",
+   "Zane",
+   "Dead center makes it nobody's."
+  ],
+  [
+   "b1",
+   "Brick",
+   "Then it's mine."
+  ],
+  [
+   "z3",
+   "Zane",
+   "Brick."
+  ],
+  [
+   "b2",
+   "Brick",
+   "I'm nobody."
+  ],
+  [
+   "j1",
+   "Jett",
+   "Label says \"Do not open before December twenty-fifth.\""
+  ],
+  [
+   "f4",
+   "Fitz",
+   "What's the date?"
+  ],
+  [
+   "j2",
+   "Jett",
+   "Nobody's known the date in eleven years."
+  ],
+  [
+   "r6",
+   "Ryze",
+   "Then it's the twenty-fifth. Open it."
+  ],
+  [
+   "j3",
+   "Jett",
+   "One string of lights. One star. Six stockings. And a card."
+  ],
+  [
+   "z4",
+   "Zane",
+   "Six?"
+  ],
+  [
+   "b3",
+   "Brick",
+   "Last week we counted seven."
+  ],
+  [
+   "r7",
+   "Ryze",
+   "Then somebody's not getting a stocking."
+  ],
+  [
+   "f5",
+   "Fitz",
+   "We're not doing this."
+  ],
+  [
+   "p3",
+   "Pip",
+   "There's no tree."
+  ],
+  [
+   "f6",
+   "Fitz",
+   "There's never been a tree, Pip."
+  ],
+  [
+   "p4",
+   "Pip",
+   "There's that one."
+  ],
+  [
+   "f7",
+   "Fitz",
+   "That tree's been dead longer than we've been here."
+  ],
+  [
+   "p5",
+   "Pip",
+   "So it's not busy."
+  ],
+  [
+   "z5",
+   "Zane",
+   "Lights go on the Bolt side."
+  ],
+  [
+   "r8",
+   "Ryze",
+   "A tree doesn't have a Bolt side, son."
+  ],
+  [
+   "z6",
+   "Zane",
+   "It does now. I'm standing on it."
+  ],
+  [
+   "p6",
+   "Pip",
+   "Where does the star go?"
+  ],
+  [
+   "r9",
+   "Ryze",
+   "On top."
+  ],
+  [
+   "p7",
+   "Pip",
+   "On top of what?"
+  ],
+  [
+   "r10",
+   "Ryze",
+   "The tree, Pip."
+  ],
+  [
+   "j4",
+   "Jett",
+   "Pip put the star on Brick."
+  ],
+  [
+   "b4",
+   "Brick",
+   "I'm taller than the tree."
+  ],
+  [
+   "z7",
+   "Zane",
+   "You're exactly as tall as all of us."
+  ],
+  [
+   "b5",
+   "Brick",
+   "Then the tree's short."
+  ],
+  [
+   "j5",
+   "Jett",
+   "Writing that down."
+  ],
+  [
+   "r11",
+   "Ryze",
+   "Read the card, son."
+  ],
+  [
+   "f8",
+   "Fitz",
+   "\"To whoever's still out there. Sorry we lost track of you. Merry Christmas.\""
+  ],
+  [
+   "z8",
+   "Zane",
+   "Who's \"we\"?"
+  ],
+  [
+   "j6",
+   "Jett",
+   "It's not signed."
+  ],
+  [
+   "b6",
+   "Brick",
+   "They spelled \"Merry\" right."
+  ],
+  [
+   "r12",
+   "Ryze",
+   "That's more than Command ever did."
+  ],
+  [
+   "p8",
+   "Pip",
+   "What did we used to do? On Christmas?"
+  ],
+  [
+   "b7",
+   "Brick",
+   "I think there was snow."
+  ],
+  [
+   "r13",
+   "Ryze",
+   "There was a dog. Might've been somebody else's."
+  ],
+  [
+   "z9",
+   "Zane",
+   "I don't remember. I'm sure I was great at it."
+  ],
+  [
+   "f9",
+   "Fitz",
+   "I don't remember either."
+  ],
+  [
+   "p9",
+   "Pip",
+   "Then this is the best one we've ever had."
+  ],
+  [
+   "j7",
+   "Jett",
+   "That's not in the forecast."
+  ],
+  [
+   "z10",
+   "Zane",
+   "There is no forecast."
+  ],
+  [
+   "b8",
+   "Brick",
+   "I asked for it."
+  ],
+  [
+   "z11",
+   "Zane",
+   "When?"
+  ],
+  [
+   "b9",
+   "Brick",
+   "Just now. In my head."
+  ],
+  [
+   "r14",
+   "Ryze",
+   "Well, quit thinking, son. Before you get us a reindeer."
+  ],
+  [
+   "p10",
+   "Pip",
+   "Merry Christmas, everybody."
+  ]
+ ],
+ "takes": 3,
+ "chunk": 4
+}
