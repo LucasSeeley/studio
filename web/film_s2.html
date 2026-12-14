@@ -872,7 +872,7 @@ window.film = {
           bone.quaternion.copy(pq.invert().multiply(qw.multiply(bq))); a.root.updateMatrixWorld(true); };
         const k = Math.min(1, s.raise || s.point), sh = B.RightArm.getWorldPosition(new V());
         const fwd = new V(Math.sin(s.yaw), 0, Math.cos(s.yaw)), right = new V(-fwd.z, 0, fwd.x);
-        let dir = s.raise ? new V(0, 1, 0).addScaledVector(fwd, 0.12).addScaledVector(right, -0.12).normalize()
+        let dir = s.raise ? new V(0, 1, 0).addScaledVector(fwd, 0.06).addScaledVector(right, 0.3).normalize() /* up and out to his side, clear of the helmet */
           : (s.pointAt && s.pointAt.every(Number.isFinite) ? new V(...s.pointAt).sub(sh).normalize() : fwd.clone());
         if (!s.raise && dir.dot(fwd) < 0.2) dir = dir.addScaledVector(fwd, 0.6).normalize();
         swingTo(B.RightArm, B.RightForeArm, dir, k); // upper arm first

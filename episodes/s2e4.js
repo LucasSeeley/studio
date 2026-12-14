@@ -44,7 +44,7 @@ const bolt = {Jett: {pos: J2, yaw: yawTo(J2, FT2) - 0.25, idleLook: 'speaker'}, 
 
 // ---------- scene 3: the standoff at the big rock ----------
 const K = -2.2, B = 2.2, S4 = [0, 0, 24];
-const sp = {Pip: [K, null, 8.2], Ryze: [K, null, 9.4], Fitz: [K, null, 10.6], Brick: [B, null, 8.2], Zane: [B, null, 9.4], Jett: [B, null, 10.6]};
+const sp = {Pip: [K, null, 8.2], Ryze: [K, null, 9.4], Fitz: [K, null, 10.6], Brick: [B, null, 7.85], Zane: [B, null, 9.4], Jett: [B, null, 10.95]};
 const rock = Object.fromEntries(Object.entries(sp).map(([n, p]) => [n, {pos: p, yaw: p[0] < 0 ? PI / 2 + (n === 'Pip' ? -0.15 : n === 'Fitz' ? 0.15 : 0) : -PI / 2 + (n === 'Brick' ? 0.15 : n === 'Jett' ? -0.15 : 0), idleLook: 'speaker'}]));
 const EMPTY = [K + 0.1, 1.45, 7.0]; // the empty space beside Pip, on the side away from Ryze
 const handUp = {...rock, Pip: {...rock.Pip, raise: 1, look: 'Jett'}};
@@ -55,7 +55,7 @@ const R5 = [-21.2, ROOF, -0.4], F5 = [-21.4, ROOF, 1.2], OUT5 = [-8, 2.4, 0.5];
 const dusk = {Ryze: {pos: R5, yaw: yawTo(R5, OUT5) + 0.25, idleLook: 'speaker'}, Fitz: {pos: F5, yaw: yawTo(F5, OUT5) - 0.2, idleLook: 'speaker'}};
 
 const ep = module.exports = {
-  id: 's2e4', file: 'Hostile Terms - S2 Ep 4 - Head Count', out: 's2e4', keepOpen: true, voiceDir: 'voices_s2e4/lines',
+  id: 's2e4', file: 'Hostile Terms - S2 Ep 4 - Head Count', out: 's2e4', keepOpen: true, voiceDir: 'voices_s2e4/lines', evening: 's4',
   speakers: {},
   title: {sub: 'Season 2'},
   stages: {roof, roofCount, roofSeven, roofDown, roofOut, bolt, rock, handUp, rockLook, dusk},
@@ -70,7 +70,7 @@ const ep = module.exports = {
     fitz_front: {pos: [-20.4, ROOF + 1.5, 2.1], pos2: [-20.6, ROOF + 1.5, 2.0], look: [-23.1, ROOF + 1.3, 0.95], fov: 42, push: 0, focus: 2.9},
     // scene 2
     bolt_est: {pos: [4.5, 1.9, -8.5], pos2: [5.3, 1.9, -8.0], look: [17, 1.6, 7], fov: 50, push: 0},
-    bolt_grp: {pos: [17.6, 1.65, 6.6], pos2: [17.2, 1.62, 6.2], look: [13.3, 1.0, 0.9], fov: 44, push: 0, focus: 7.4},
+    bolt_grp: {pos: [15.6, 1.75, 7.8], pos2: [15.4, 1.72, 7.4], look: [13.2, 1.0, 0.7], fov: 44, push: 0, focus: 7.2},
     jett_b: sgl(J2, Z2, S2), zane_b: sgl(Z2, J2, S2), brick_b: sgl(B2, Z2, S2), jett_bcu: cu(J2, Z2, S2), zane_bcu: cu(Z2, J2, S2),
     // scene 3
     rock_w: {pos: [-1.2, 3.6, 22.5], pos2: [0.4, 3.3, 21.8], look: [0, 1.4, 7.5], fov: 48, push: 0},

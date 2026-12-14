@@ -301,7 +301,9 @@ function wordCaptions(ts, esc, TX) {
   fs.writeFileSync(ass, `[Script Info]\nScriptType: v4.00+\nPlayResX: ${VW}\nPlayResY: ${VH}\nWrapStyle: 0\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: C,DejaVu Sans,${VERT ? 40 : 44},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,4,1,2,60,60,${VERT ? 300 : 60},1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n` +
     ep.beats.filter(b => b.line && TX[b.line]).map(b => `Dialogue: 0,${ts(b.lineStart)},${ts(b.lineStart + L[b.line].dur + 0.15)},C,,0,0,0,,{\\c&H1CA9D9&}${L[b.line].spk.toUpperCase()}{\\c&HFFFFFF&}  ${assEsc(TX[b.line])}`).join('\n') + '\n');
   if (S2) fs.writeFileSync(ass, wordCaptions(ts, assEsc, TX)); // season 2: big word-by-word captions
-  const vf = [`subtitles=${ass}`, ...title, ...cards, ...(S2 ? [`fade=t=out:st=${(TOTAL - 0.6).toFixed(2)}:d=0.6`] : [])].join(','); // no vignette or film grain: the plain frames match re-rendered patches exactly
+  const gAt = ep.evening && (ep.beats.find(b => b.tag === ep.evening) || {}).start; // an evening scene: warmer, lower light from its first beat on, under the captions
+  const grade = gAt == null ? [] : [`colorbalance=rs=0.12:gs=-0.02:bs=-0.15:rm=0.10:gm=-0.02:bm=-0.12:rh=0.06:bh=-0.12:enable='gte(t,${gAt.toFixed(2)})'`, `eq=brightness=-0.07:saturation=1.12:gamma=0.9:enable='gte(t,${gAt.toFixed(2)})'`];
+  const vf = [...grade, `subtitles=${ass}`, ...title, ...cards, ...(S2 ? [`fade=t=out:st=${(TOTAL - 0.6).toFixed(2)}:d=0.6`] : [])].join(','); // no vignette or film grain: the plain frames match re-rendered patches exactly
 
   const FINAL = path.join(OUT, `${ep.file}${VERT ? ' - Vertical' : ''}.mp4`), CLEAN = path.join(OUT, 'clean.mp4');
   if (S2 && process.env.REFINISH && fs.existsSync(CLEAN)) { // redo captions/titles/sound on the saved clean picture, no re-render

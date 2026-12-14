@@ -24,7 +24,7 @@ const walking = (w, tag, extra = {}) => ({pos: (lt, b) => w.pos(b.start + lt - s
 
 // ---------- scene 1: in front of Bolt's bunker; Zane walks back in around the side of the bunker ----------
 const J2 = [12.9, null, -0.5], Z2 = [13.2, null, 0.9], B2 = [13.6, null, 2.3], S2 = [20, 0, 9], FT2 = [14.83, null, 2.82];
-const zIn = walker([[17.2, null, -6.4], [14.7, null, -1.4], Z2], 1.3);
+const zIn = walker([[13.0, null, -9.0], [14.4, null, -2.2], Z2], 1.3); // in from the open sand, clear of the road barrier at (15.4, -3) and of Jett
 const boltFace = {Jett: {pos: J2, yaw: yawTo(J2, FT2) - 0.25, idleLook: 'speaker'}, Brick: {pos: B2, yaw: yawTo(B2, FT2) + 0.35, idleLook: 'speaker'}};
 const bolt_in = {Jett: {...boltFace.Jett, look: 'Zane'}, Brick: {...boltFace.Brick, look: 'Zane'}, Zane: walking(zIn, 's1', {look: 'Jett'})};
 const bolt = {...boltFace, Zane: {pos: Z2, yaw: yawTo(Z2, FT2) - 0.1, idleLook: 'speaker'}};
@@ -62,7 +62,7 @@ const ep = module.exports = {
   cams: {
     // scene 1
     bolt_est: {pos: [4.5, 1.9, -8.5], pos2: [5.3, 1.9, -8.0], look: [15, 1.4, 0], look2: [14, 1.4, 1], fov: 50, push: 0},
-    bolt_grp: {pos: [17.6, 1.65, 6.6], pos2: [17.2, 1.62, 6.2], look: [13.3, 1.0, 0.9], fov: 44, push: 0, focus: 7.4},
+    bolt_grp: {pos: [15.6, 1.75, 7.8], pos2: [15.4, 1.72, 7.4], look: [13.2, 1.0, 0.7], fov: 44, push: 0, focus: 7.2}, // in front of the road barrier, so it doesn't hide their legs
     jett_b: sgl(J2, Z2, S2), zane_b: sgl(Z2, J2, S2), brick_b: sgl(B2, Z2, S2), zane_bcu: cu(Z2, J2, S2), jett_bcu: cu(J2, Z2, S2),
     // scene 2
     front_w: {pos: [-4.6, 1.8, 3.2], pos2: [-5.4, 1.8, 3.1], look: [-17.2, 1.3, 2.6], fov: 48, push: 0, focus: 12},
@@ -90,7 +90,7 @@ const ep = module.exports = {
     {shot: 'brick_b', stage: 'bolt', line: 'b1', pre: 0.4, post: 0.3},
     {shot: 'zane_b', stage: 'bolt', line: 'z3', pre: 0.2, post: 0.3},
     {shot: 'brick_b', stage: 'bolt', line: 'b2', pre: 0.3, post: 0.3},
-    {shot: 'zane_bcu', stage: 'bolt', line: 'z4', pre: 0.3, post: 0.3},
+    {shot: 'zane_b', stage: 'bolt', line: 'z4', pre: 0.3, post: 0.3},
     {shot: 'jett_b', stage: 'bolt', line: 'j2', pre: 0.3, post: 0.3},
     {shot: 'zane_b', stage: 'bolt', line: 'z5', pre: 0.2, post: 0.3},
     {shot: 'jett_b', stage: 'bolt', line: 'j3', pre: 0.3, post: 0.3},
@@ -129,7 +129,7 @@ const ep = module.exports = {
     {shot: 'zane_tcu', stage: 'tank', line: 'z15', pre: 0.4, post: 0.4, acts: {Zane: {look: 'Fitz'}}},
     {shot: 'ryze_tcu', stage: 'tank', line: 'r5', pre: 0.3, post: 0.3},
     {shot: 'zane_t', stage: 'tank', line: 'z16', pre: 0.3, post: 0.3, acts: {Zane: {look: 'Ryze'}}},
-    {shot: 'tank_w', stage: 'tank', line: 'j7', pre: 0.3, post: 1.0, acts: {Jett: {look: 'Ryze'}}},
+    {shot: 'jett_t', stage: 'tank', line: 'j7', pre: 0.3, post: 1.0, acts: {Jett: {look: 'Ryze'}}},
     // scene 4: Bolt's roof
     {tag: 's4', shot: 'roof_est', stage: 'roof_in', dur: bIn.dur + 0.5, acts: outward},
     {shot: 'roof_2', stage: 'roof', line: 'b5', pre: 0.4, post: 0.4},
