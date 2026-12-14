@@ -278,12 +278,13 @@ function wordCaptions(ts, esc, TX) {
     if (!STILLS) { await br.close(); return; }
   }
   if (STILLS) { // one frame from the middle of every beat, to check staging
-    for (const f of fs.readdirSync(OUT)) if (f.startsWith('still_')) fs.unlinkSync(path.join(OUT, f));
+    fs.mkdirSync(OUT, {recursive: true}); for (const f of fs.readdirSync(OUT)) if (f.startsWith('still_')) fs.unlinkSync(path.join(OUT, f));
     const ONLY = process.env.ONLY ? process.env.ONLY.split(',').map(Number) : null; // ONLY=0,5,9: just those beats
     for (const [i, b] of ep.beats.entries()) {
       if (ONLY && !ONLY.includes(i)) continue;
       const t = b.start + b.len * (b.stillAt ?? 0.6), d = await p.evaluate(s => film.render(s), state(t));
-      fs.writeFileSync(path.join(OUT, `still_${String(i).padStart(2, '0')}_${b.shot}.jpg`), Buffer.from(d.split(',')[1], 'base64'));
+      const sd = process.env.PATCH ? path.join(OUT, 'patch') : OUT; fs.mkdirSync(sd, {recursive: true}); // on GitHub: stills go back with the patch frames
+      fs.writeFileSync(path.join(sd, `still_${String(i).padStart(2, '0')}_${b.shot}.jpg`), Buffer.from(d.split(',')[1], 'base64'));
     }
     await br.close(); return;
   }

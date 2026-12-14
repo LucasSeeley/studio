@@ -28,11 +28,11 @@ jobs:
       - run: |
           python3 -m http.server 8000 > /dev/null 2>&1 &
           sleep 2
-          S2=1 PATCH=${{ matrix.a }},${{ matrix.b }} PATCHF='${{ matrix.f }}' DBG='${{ matrix.dbg }}' GLARGS='${{ matrix.gl }}' FILM_URL=http://localhost:8000/web/film_s2.html node render_ep.js episodes/${{ matrix.ep }}.js --vertical
+          S2=1 PATCH=${{ matrix.a }},${{ matrix.b }} PATCHF='${{ matrix.f }}' DBG='${{ matrix.dbg }}' GLARGS='${{ matrix.gl }}' FILM_URL=http://localhost:8000/web/film_s2.html node render_ep.js episodes/${{ matrix.ep }}.js --vertical ${{ matrix.x }}
       - name: send the frames back as a video on their own branch
         if: always()
         run: |
-          d=$(ls -d out/*/patch); n=$(ls $d | wc -l); echo "$n frames"; [ "$n" -gt 0 ]
+          d=$(ls -d out/*/patch | head -1); n=$(ls $d | wc -l); echo "$n frames"; [ "$n" -gt 0 ]
           git config user.name Claude; git config user.email noreply@anthropic.com
           if [ -n "${{ matrix.f }}" ]; then mkdir -p /tmp/fix; cp $d/*.jpg /tmp/fix/; git checkout -q --orphan piece; git rm -rqf --cached .; mkdir -p fix; cp /tmp/fix/*.jpg fix/; git add fix
           else ffmpeg -v error -framerate 30 -start_number ${{ matrix.a }} -i $d/f%05d.jpg -c:v libx264 -preset veryfast -crf 8 -pix_fmt yuv420p /tmp/piece.mp4
