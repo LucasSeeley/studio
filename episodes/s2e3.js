@@ -77,7 +77,7 @@ const ep = module.exports = {
     knack_t: {pos: at(1.4, 3.2, 1.75), pos2: at(1.3, 3.0, 1.72), look: at(-2.2, 0, 1.05), fov: 46, push: 0, focus: 4.6},
     zane_t: sgl(T.Zane, T.Ryze, S4), ryze_t: sgl(T.Ryze, T.Zane, S4), jett_t: sgl(T.Jett, T.Fitz, S4), brick_t: sgl(T.Brick, T.Ryze, S4), fitz_t: sgl(T.Fitz, T.Zane, S4),
     zane_tcu: cu(T.Zane, T.Ryze, S4), ryze_tcu: cu(T.Ryze, T.Zane, S4),
-    sandwich_cu: {pos: at(0.95, -0.55, 1.3), pos2: at(1.05, -0.6, 1.28), look: SW, fov: 30, push: 0, focus: 0.9},
+    sandwich_cu: cu(T.Brick, T.Ryze, S4, {dist: 1.8, ang: 20, drop: 0.35, fov: 38}), // his chest and the sandwich in his fist
     brick_tcu: cu(T.Brick, T.Ryze, S4),
     // the end
     end_hold: {pos: at(0.2, 7.5, 2.2), pos2: at(0.2, 9.5, 3.6), look: at(0, 0, 1.1), look2: at(0, 0, 0.9), fov: 50, push: 0},
