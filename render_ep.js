@@ -312,6 +312,13 @@ function wordCaptions(ts, esc, TX) {
   const PATCH = process.env.PATCH && process.env.PATCH.split(',').map(Number); // PATCH=a,b: re-render just frames a..b-1 as JPEGs into out/<id>/patch (spliced in afterwards)
   if (PATCH) { ff.kill(); const pd = path.join(OUT, 'patch'); fs.rmSync(pd, {recursive: true, force: true}); fs.mkdirSync(pd);
     const list = process.env.PATCHF ? process.env.PATCHF.split(',').map(Number) : Array.from({length: PATCH[1] - PATCH[0]}, (_, k) => PATCH[0] + k); // PATCHF=i,j,k: just those frames
+    if (process.env.DBG === '5') { // bones after walking the clock from 0 vs after a cold jump to the frame
+      const want = new Set(list), last = Math.max(...list), seqD = {};
+      for (let i = 0; i <= last; i++) { const st = state(i / FPS); await p.evaluate(s => film.render(s), {...st, warm: true}); if (want.has(i)) seqD[i] = await p.evaluate(() => film._dump()); }
+      for (const i of list) { const p2 = await br.newPage({viewport: {width: VW, height: VH}}); await p2.goto((process.env.FILM_URL || 'file://' + path.resolve('web/film_s2.html')) + `?w=${VW}&h=${VH}`); await p2.waitForFunction('window.done', null, {timeout: 180000});
+        for (const k of Object.keys(smooth)) delete smooth[k]; const st = state(i / FPS); await p2.evaluate(s => film.render(s), {...st, warm: true}); const cold = await p2.evaluate(() => film._dump()); await p2.close();
+        fs.writeFileSync(path.join(pd, `f${String(i).padStart(5, '0')}_dump.jpg`), JSON.stringify({seq: seqD[i], cold})); }
+      await br.close(); return; }
     if (process.env.DBG === '4') { for (const i of list) { const st = state(i / FPS); console.log('frame', i, await p.evaluate(st => { const out = [], c = film._comp; film.render(st); out.push('base holed=' + film._holed());
         c.passes.forEach((ps, k) => { if (k === 0) return; const was = ps.enabled; ps.enabled = false; film.render(st); out.push('without ' + ps.constructor.name + k + ' holed=' + film._holed()); ps.enabled = was; }); return out.join(' | '); }, st)); }
       for (const i of list) fs.writeFileSync(path.join(pd, `f${String(i).padStart(5, '0')}.jpg`), Buffer.from((await p.evaluate(s => film.render(s), state(i / FPS))).split(',')[1], 'base64')); await br.close(); return; }

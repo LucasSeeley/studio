@@ -903,6 +903,7 @@ window.film = {
     for (let k = 0; k < 1; k++) { if (composer && !film._nc) composer.render(); else r.render(scene, cam); if (!holed()) break; film.retries = (film.retries || 0) + 1; }
     return r.domElement.toDataURL('image/jpeg', 0.93);
   },
+  _dump() { const o = {}; for (const [n, a] of Object.entries(actors)) { const b = o[n] = {vis: a.root.visible, fy: a.fy, fv: a.fv, np: a.np}; a.root.traverse(x => { if (x.isBone) b[x.name] = [...x.quaternion.toArray(), ...x.position.toArray(), ...x.scale.toArray()].map(v => +v.toFixed(4)); }); } return o; },
   groundY, ROOF, retries: 0, _scene: scene, _holed: () => holed(), _r: r, get _comp() { return composer; },
   blocked(rays) { // [[from xyz, to xyz]...] -> true where a rock, the tank, a bunker or any other set piece is in the way
     scene.updateMatrixWorld(true);
