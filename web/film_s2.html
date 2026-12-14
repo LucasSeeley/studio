@@ -554,11 +554,11 @@ const props = {};
 
 // ---------- things a soldier holds (placed in his right fist each frame) ----------
 const HELD = {};
-{ const sh = new THREE.Shape(), S = 0.13, pts = []; // a square sandwich with one bite out of a corner
-  for (let i = 0; i <= 24; i++) { const a = Math.PI + i / 24 * Math.PI / 2, r = 0.075 + 0.006 * Math.cos(i * 1.9); pts.push([S + Math.cos(a) * r, S + Math.sin(a) * r]); } // the bite: a scalloped curve, teeth marks
-  sh.moveTo(-S, -S); sh.lineTo(S, -S); sh.lineTo(S, S - 0.075); for (const [x, y] of pts.reverse()) sh.lineTo(Math.min(S, x), Math.min(S, y)); sh.lineTo(-S, S); sh.lineTo(-S, -S);
+{ const sh = new THREE.Shape(), S = 0.07, pts = []; // a square sandwich with one bite out of a corner
+  for (let i = 0; i <= 24; i++) { const a = Math.PI + i / 24 * Math.PI / 2, r = 0.042 + 0.004 * Math.cos(i * 1.9); pts.push([S + Math.cos(a) * r, S + Math.sin(a) * r]); } // the bite: a scalloped curve, teeth marks
+  sh.moveTo(-S, -S); sh.lineTo(S, -S); sh.lineTo(S, S - 0.042); for (const [x, y] of pts.reverse()) sh.lineTo(Math.min(S, x), Math.min(S, y)); sh.lineTo(-S, S); sh.lineTo(-S, -S);
   const g = new THREE.Group(), layer = (depth, color, sc, y, rough = 0.85) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.006, bevelSegments: 2}), M(color, rough)); m.rotation.x = -Math.PI / 2; m.scale.set(sc, sc, 1); m.position.y = y; m.castShadow = true; g.add(m); };
-  layer(0.026, 0xd8a866, 1, 0); layer(0.008, 0x8fbf4a, 1.05, 0.03, 0.7); layer(0.012, 0xe39a96, 1.03, 0.038, 0.6); layer(0.026, 0xd8a866, 1, 0.052);
+  layer(0.018, 0xd8a866, 1, 0); layer(0.006, 0x8fbf4a, 1.06, 0.022, 0.7); layer(0.009, 0xe39a96, 1.03, 0.028, 0.6); layer(0.018, 0xd8a866, 1, 0.039);
   g.visible = false; scene.add(g); HELD.sandwich = g; }
 
 // ---------- soldiers ----------
@@ -939,11 +939,13 @@ window.film = {
         }
         if (s.hold) {
           const ke = Math.min(1, s.eat || 0);
+          { const sr = B.RightArm.getWorldPosition(new V()).sub(B.LeftArm.getWorldPosition(new V())); sr.y = 0; if (sr.lengthSq() > 1e-6) { sr.normalize(); right.copy(sr); fwd.set(sr.z, 0, -sr.x); } } // his chest's own facing (he may have turned toward whoever is talking), not the stage's
+          const dv = (x, y, z) => new V().addScaledVector(right, x).addScaledVector(up, y).addScaledVector(fwd, z).normalize();
           swingTo(B.RightArm, B.RightForeArm, dv(0.14, -1, 0.28 + 0.5 * ke).lerp(dv(0.05, -0.35, 0.6), ke).normalize(), 1); // elbow at his side, then forward as he lifts it
           const face = B.Head.getWorldPosition(new V()).addScaledVector(fwd, 0.3).addScaledVector(up, -0.02), el = B.RightForeArm.getWorldPosition(new V());
           swingTo(B.RightForeArm, B.RightHand, dv(-0.12, 0.22, 1).lerp(face.sub(el).normalize(), ke).normalize(), 1); // forearm out in front, then up to the visor
           const h = HELD[s.hold]; if (h) { const hp = B.RightHand.getWorldPosition(new V()), d = hp.clone().sub(B.RightForeArm.getWorldPosition(new V())).normalize();
-            h.visible = true; h.position.copy(hp).addScaledVector(d, 0.11); h.rotation.set(0, s.yaw, 0); h.rotateX(-0.25 - 0.9 * ke); } // in the fist, tipping toward his face as it comes up
+            h.visible = true; h.position.copy(hp).addScaledVector(d, 0.08); h.rotation.set(0, Math.atan2(fwd.x, fwd.z), 0); h.rotateX(-0.25 - 0.9 * ke); } // in the fist, tipping toward his face as it comes up
         }
       }
     }
