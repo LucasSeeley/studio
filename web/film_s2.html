@@ -824,8 +824,10 @@ window.film = {
         const hp = new THREE.Vector3(); B.Head.getWorldPosition(hp); 
         const d = new THREE.Vector3(...s.look).sub(hp); const yaw = Math.atan2(d.x, d.z) - s.yaw;
         let yy = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yy = Math.max(-0.95, Math.min(0.95, yy));
-        const pitch = Math.max(-0.3, Math.min(0.2, -Math.atan2(d.y, Math.hypot(d.x, d.z)))); // small range: bigger nods sink the helmet into the collar
+        const pitch0 = -Math.atan2(d.y, Math.hypot(d.x, d.z)); if (!Number.isFinite(yy) || !Number.isFinite(pitch0)) { yy = 0; (film.nanHits ||= []).push(name + ' look @' + st.t.toFixed(2)); }
+        const pitch = Number.isFinite(pitch0) ? Math.max(-0.3, Math.min(0.2, pitch0)) : 0; // small range: bigger nods sink the helmet into the collar
 
+        if (a.fresh && a.fy !== undefined && (!Number.isFinite(a.fy) || !Number.isFinite(a.fv ?? 0))) { (film.nanHits ||= []).push(name + ' fy @' + st.t.toFixed(2)); a.fy = undefined; a.fv = 0; } // a bad number would otherwise stick for good and blank the chest
         if (a.fresh) { // the chest follows the helmet round a beat later (a quarter of the turn); the helmet makes up the rest so the look stays on target
           a.fv = a.fv || 0; a.fy = a.fy ?? yy * 0.25; for (let i = 0; i < 4; i++) { a.fv += (5 * (yy * 0.25 - a.fy) - 2 * Math.sqrt(5) * a.fv) / 120; a.fy += a.fv / 120; }
           B.Head.position.copy(a.headPos0); addRotH(B.Head, 0, yy - a.fy, 0); addRot(B.Spine, 0, a.fy * 0.35, 0); addRot(B.Spine1, 0, a.fy * 0.3, 0); addRot(B.Spine2, 0, a.fy * 0.35, 0); a.lookPitch = pitch; } // whole turn on the helmet alone: the collar never twists
@@ -836,7 +838,7 @@ window.film = {
         if (!a.fresh) { addRotH(B.Neck, talk * 0.1, 0, 0); addRotH(B.Head, talk * 0.26 - 0.04, 0, 0); }
       }
       if (a.fresh) { // talk is a train of per-syllable pulses (render_ep.js); a soft spring turns them into the easy, rolling head bob of Red vs Blue
-        const k = 160, c = 2 * Math.sqrt(k), dt = 1 / 30; a.np = a.np || 0; a.nv = a.nv || 0;
+        const k = 160, c = 2 * Math.sqrt(k), dt = 1 / 30; if (!Number.isFinite(a.np) || !Number.isFinite(a.nv)) { if (a.np !== undefined) (film.nanHits ||= []).push(name + ' np @' + st.t.toFixed(2)); a.np = 0; a.nv = 0; }
         for (let i = 0; i < 4; i++) { a.nv += (k * (talk - a.np) - c * a.nv) * dt / 4; a.np += a.nv * dt / 4; }
         const bob = Math.max(-0.1, a.np);
         if (bob > 0.01) addRotH(B.Head, 0, bob * 0.12 * Math.sin(st.t * 2.7 + a.phase), 0); // a little side-to-side as he talks
@@ -903,6 +905,7 @@ window.film = {
     for (let k = 0; k < 1; k++) { if (composer && !film._nc) composer.render(); else r.render(scene, cam); if (!holed()) break; film.retries = (film.retries || 0) + 1; }
     return r.domElement.toDataURL('image/jpeg', 0.93);
   },
+  _bad() { const o = []; for (const [n, a] of Object.entries(actors)) if (a.root.visible) { let bad = false; a.root.traverse(x => { if (x.isBone && ![...x.quaternion.toArray(), ...x.position.toArray()].every(Number.isFinite)) bad = true; }); if (bad) o.push(n); } return o; },
   _dump() { const o = {}; for (const [n, a] of Object.entries(actors)) { const b = o[n] = {vis: a.root.visible, fy: a.fy, fv: a.fv, np: a.np}; a.root.traverse(x => { if (x.isBone) b[x.name] = [...x.quaternion.toArray(), ...x.position.toArray(), ...x.scale.toArray()].map(v => +v.toFixed(4)); }); } return o; },
   groundY, ROOF, retries: 0, _scene: scene, _holed: () => holed(), _r: r, get _comp() { return composer; },
   blocked(rays) { // [[from xyz, to xyz]...] -> true where a rock, the tank, a bunker or any other set piece is in the way

@@ -312,6 +312,9 @@ function wordCaptions(ts, esc, TX) {
   const PATCH = process.env.PATCH && process.env.PATCH.split(',').map(Number); // PATCH=a,b: re-render just frames a..b-1 as JPEGs into out/<id>/patch (spliced in afterwards)
   if (PATCH) { ff.kill(); const pd = path.join(OUT, 'patch'); fs.rmSync(pd, {recursive: true, force: true}); fs.mkdirSync(pd);
     const list = process.env.PATCHF ? process.env.PATCHF.split(',').map(Number) : Array.from({length: PATCH[1] - PATCH[0]}, (_, k) => PATCH[0] + k); // PATCHF=i,j,k: just those frames
+    if (process.env.DBG === '6') { // walk the whole clock warm and list every frame where someone's bones go bad, plus every guard that fired
+      const bad = {}; for (let i = 0; i < N; i++) { await p.evaluate(s => film.render(s), {...state(i / FPS), warm: true}); const b = await p.evaluate(() => film._bad()); if (b.length) bad[i] = b; }
+      fs.writeFileSync(path.join(pd, 'f00000_dump.jpg'), JSON.stringify({bad, hits: await p.evaluate(() => film.nanHits || [])})); await br.close(); return; }
     if (process.env.DBG === '5') { // bones after walking the clock from 0 vs after a cold jump to the frame
       const want = new Set(list), last = Math.max(...list), seqD = {};
       for (let i = 0; i <= last; i++) { const st = state(i / FPS); await p.evaluate(s => film.render(s), {...st, warm: true}); if (want.has(i)) seqD[i] = await p.evaluate(() => film._dump()); }
