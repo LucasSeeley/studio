@@ -70,11 +70,11 @@ const ep = module.exports = {
     fitz_front: {pos: [-20.4, ROOF + 1.5, 2.1], pos2: [-20.6, ROOF + 1.5, 2.0], look: [-23.1, ROOF + 1.3, 0.95], fov: 42, push: 0, focus: 2.9},
     // scene 2
     bolt_est: {pos: [4.5, 1.9, -8.5], pos2: [5.3, 1.9, -8.0], look: [17, 1.6, 7], fov: 50, push: 0},
-    bolt_grp: {pos: [15.6, 1.75, 7.8], pos2: [15.4, 1.72, 7.4], look: [13.2, 1.0, 0.7], fov: 44, push: 0, focus: 7.2},
+    bolt_grp: {pos: [18.2, 1.65, -0.6], pos2: [18.0, 1.63, -0.5], look: [13.2, 1.05, 0.95], fov: 62, push: 0, focus: 5.2}, // through the gap between the two road barriers, clear of the tank
     jett_b: sgl(J2, Z2, S2), zane_b: sgl(Z2, J2, S2), brick_b: sgl(B2, Z2, S2), jett_bcu: cu(J2, Z2, S2), zane_bcu: cu(Z2, J2, S2),
     // scene 3
     rock_w: {pos: [-1.2, 3.6, 22.5], pos2: [0.4, 3.3, 21.8], look: [0, 1.4, 7.5], fov: 48, push: 0},
-    bolt_g: {pos: [-1.0, 1.6, 13.5], pos2: [-0.8, 1.6, 13.2], look: [3.43, 0.77, 7.82], fov: 50, push: 0, focus: 5.3},
+    bolt_g: {pos: [-1.6, 1.6, 14.3], pos2: [-1.4, 1.6, 14.0], look: [3.1, 0.8, 8.6], fov: 50, push: 0, focus: 6.4},
     knack_g: {pos: [1.0, 1.6, 13.5], pos2: [0.8, 1.6, 13.2], look: [-3.43, 0.77, 7.82], fov: 50, push: 0, focus: 5.3},
     zane_k: sgl(sp.Zane, sp.Ryze, S4), ryze_k: sgl(sp.Ryze, sp.Zane, S4), brick_k: sgl(sp.Brick, sp.Ryze, S4), jett_k: sgl(sp.Jett, sp.Fitz, S4), fitz_k: sgl(sp.Fitz, sp.Zane, S4), pip_k: sgl(sp.Pip, sp.Brick, S4),
     jett_kcu: cu(sp.Jett, sp.Fitz, S4), pip_kcu: cu(sp.Pip, sp.Brick, S4),
