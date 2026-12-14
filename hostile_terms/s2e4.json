@@ -1,0 +1,334 @@
+{
+ "title": "S2 Ep 4: Head Count",
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "Raspy gravelly old Southern drill sergeant. Slow, deliberate drawl. Almost bored but still authoritative. Hits the last word of the line a little harder. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Pip": "Sweet, childlike, and a little weird. Soft and earnest. Slight upward inflection at the end of lines. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Fitz": "Exhausted deadpan. Flat delivery, minimal energy, like he's already done with the conversation. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Zane": "Cocky trash-talker. Confident, a little sharp, but still dry. Not excited. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Brick": "Slow and literal. Simple delivery, small pauses between words if the line allows it. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Jett": "Snitch energy. Slightly higher and quicker, but still controlled and dry. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed."
+ },
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "r1",
+   "Ryze",
+   "Head count. Both teams. Pip, count."
+  ],
+  [
+   "p1",
+   "Pip",
+   "One, two, three, four, five, six, seven."
+  ],
+  [
+   "f1",
+   "Fitz",
+   "There's six of us."
+  ],
+  [
+   "p2",
+   "Pip",
+   "I got seven."
+  ],
+  [
+   "f2",
+   "Fitz",
+   "You counted yourself twice."
+  ],
+  [
+   "p3",
+   "Pip",
+   "I did not. I counted myself once, at the start. Like a gentleman."
+  ],
+  [
+   "f3",
+   "Fitz",
+   "Fine. I'll do it. Ryze. Pip. Me. Zane. Brick. Jett."
+  ],
+  [
+   "f4",
+   "Fitz",
+   "Seven."
+  ],
+  [
+   "r2",
+   "Ryze",
+   "Who'd you point at for seven?"
+  ],
+  [
+   "f5",
+   "Fitz",
+   "I don't know. My finger just went."
+  ],
+  [
+   "r3",
+   "Ryze",
+   "Do it again."
+  ],
+  [
+   "f6",
+   "Fitz",
+   "I'm not doing it again."
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Why not?"
+  ],
+  [
+   "f7",
+   "Fitz",
+   "Because it'll be seven again."
+  ],
+  [
+   "j1",
+   "Jett",
+   "Head count, Bolt side. Seven."
+  ],
+  [
+   "z1",
+   "Zane",
+   "There's six."
+  ],
+  [
+   "j2",
+   "Jett",
+   "I wrote seven."
+  ],
+  [
+   "z2",
+   "Zane",
+   "Then you wrote it wrong."
+  ],
+  [
+   "j3",
+   "Jett",
+   "I don't write things wrong. I write things down."
+  ],
+  [
+   "b1",
+   "Brick",
+   "Maybe it's me twice."
+  ],
+  [
+   "z3",
+   "Zane",
+   "Why would it be you twice?"
+  ],
+  [
+   "b2",
+   "Brick",
+   "I've been places."
+  ],
+  [
+   "z4",
+   "Zane",
+   "You went to get a sandwich."
+  ],
+  [
+   "b3",
+   "Brick",
+   "I didn't go. It came to me."
+  ],
+  [
+   "j4",
+   "Jett",
+   "Let's do names. Zane."
+  ],
+  [
+   "z5",
+   "Zane",
+   "Here."
+  ],
+  [
+   "j5",
+   "Jett",
+   "Brick."
+  ],
+  [
+   "b4",
+   "Brick",
+   "Here."
+  ],
+  [
+   "j6",
+   "Jett",
+   "Jett. Here. Ryze, Pip, Fitz. That's six names."
+  ],
+  [
+   "z6",
+   "Zane",
+   "So it's six."
+  ],
+  [
+   "j7",
+   "Jett",
+   "Six names. Seven people."
+  ],
+  [
+   "z7",
+   "Zane",
+   "That's not possible."
+  ],
+  [
+   "j8",
+   "Jett",
+   "I'm just telling you what it says."
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Bolt! What's your count?"
+  ],
+  [
+   "z8",
+   "Zane",
+   "Seven."
+  ],
+  [
+   "r6",
+   "Ryze",
+   "Ours too."
+  ],
+  [
+   "f8",
+   "Fitz",
+   "Great. We finally agree on something and it's wrong."
+  ],
+  [
+   "z9",
+   "Zane",
+   "Which one's yours? The extra one."
+  ],
+  [
+   "r7",
+   "Ryze",
+   "He's not ours. We know all our guys."
+  ],
+  [
+   "z10",
+   "Zane",
+   "We know ours."
+  ],
+  [
+   "r8",
+   "Ryze",
+   "Do you?"
+  ],
+  [
+   "z11",
+   "Zane",
+   "Brick, what's my name?"
+  ],
+  [
+   "b5",
+   "Brick",
+   "Zane."
+  ],
+  [
+   "z12",
+   "Zane",
+   "Thank you."
+  ],
+  [
+   "b6",
+   "Brick",
+   "I think."
+  ],
+  [
+   "j9",
+   "Jett",
+   "Okay. Whoever's extra, raise your hand."
+  ],
+  [
+   "f9",
+   "Fitz",
+   "Pip, you're not extra."
+  ],
+  [
+   "p4",
+   "Pip",
+   "I didn't want him to feel alone."
+  ],
+  [
+   "r9",
+   "Ryze",
+   "There's no him, Pip."
+  ],
+  [
+   "p5",
+   "Pip",
+   "Then who's standing next to me?"
+  ],
+  [
+   "f10",
+   "Fitz",
+   "Nobody."
+  ],
+  [
+   "p6",
+   "Pip",
+   "Okay. Hi, Nobody."
+  ],
+  [
+   "r10",
+   "Ryze",
+   "Final count?"
+  ],
+  [
+   "f11",
+   "Fitz",
+   "Seven."
+  ],
+  [
+   "r11",
+   "Ryze",
+   "Names?"
+  ],
+  [
+   "f12",
+   "Fitz",
+   "Six."
+  ],
+  [
+   "r12",
+   "Ryze",
+   "Write it down. We'll sort it out in the morning."
+  ],
+  [
+   "f13",
+   "Fitz",
+   "What if in the morning it's eight?"
+  ],
+  [
+   "r13",
+   "Ryze",
+   "Then we'll sort it out faster."
+  ]
+ ],
+ "takes": 3,
+ "chunk": 4
+}
