@@ -37,6 +37,9 @@ for p in cfg["pairs"]:
     pl = [l for l in cfg["lines"] if l[1] in p]
     parts = [pl[i:i + CHUNK] for i in range(0, len(pl), CHUNK)] if CHUNK and TAKES > 1 else [pl]
     jobs += [(p, c, part, k) for c, part in enumerate(parts, 1) for k in range(1, TAKES + 1)]
+ONLY = set(cfg.get("only", []))  # a redo after a failed run: just these "Pair#chunk#take" requests, so nothing already recorded is paid for twice
+if ONLY:
+    jobs = [j for j in jobs if f"{'_'.join(j[0])}#{j[1]}#{j[3]}" in ONLY]
 for pair, chunk, lines, take in jobs:
     turns = [{"speaker": s, "text": t, "style": cfg["style"][s]} for _, s, t in lines]
     hosts, name = {s: cfg["voices"][s] for s in pair}, "_".join(pair)
@@ -70,6 +73,6 @@ for pair, chunk, lines, take in jobs:
             w.writeframes(pcm[int(a * me.RATE) * 2:int(b * me.RATE) * 2])
     print(name, "ok", round(dur, 1), "s")
 if failed:
-    if TAKES == 1 or any(all(f"{n}#{c}#{k}" in failed for k in range(1, TAKES + 1)) for n, c in {("_".join(p), c) for p, c, _, _ in jobs}):
+    if TAKES == 1 or any(all(f"{n}#{c}#{k}" in failed for k in range(1, TAKES + 1) if not ONLY or f"{n}#{c}#{k}" in ONLY) for n, c in {("_".join(p), c) for p, c, _, _ in jobs}):
         sys.exit("no audio for " + ", ".join(failed))
     print("some takes failed (others came through):", ", ".join(failed), file=sys.stderr)

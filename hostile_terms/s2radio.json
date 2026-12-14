@@ -1,0 +1,308 @@
+{
+ "title": "S2 Christmas Special: The Radio",
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam",
+  "Weatherman": "Iapetus",
+  "Announcer": "Gacrux"
+ },
+ "style": {
+  "Ryze": "Raspy gravelly old Southern drill sergeant. Slow, deliberate drawl. Almost bored but still authoritative. Hits the last word of the line a little harder. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Pip": "Sweet, childlike, and a little weird. Soft and earnest. Slight upward inflection at the end of lines. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Fitz": "Exhausted deadpan. Flat delivery, minimal energy, like he's already done with the conversation. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Zane": "Cocky trash-talker. Confident, a little sharp, but still dry. Not excited. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Brick": "Slow and literal. Simple delivery, small pauses between words if the line allows it. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Jett": "Snitch energy. Slightly higher and quicker, but still controlled and dry. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Weatherman": "A cheerful old-time radio weatherman from the 1950s, warm and bright, crisp mid-Atlantic diction, reading the forecast at an easy steady pace.",
+  "Announcer": "A kind, soft-spoken older woman hosting a late-night Christmas Eve radio hour, gentle and warm, reading each family's message slowly and tenderly, with real feeling on the last words."
+ },
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ],
+  [
+   "Weatherman",
+   "Announcer"
+  ]
+ ],
+ "lines": [
+  [
+   "f1",
+   "Fitz",
+   "Did the tank just make a noise?"
+  ],
+  [
+   "b1",
+   "Brick",
+   "I didn't touch it."
+  ],
+  [
+   "j1",
+   "Jett",
+   "Nobody said you did."
+  ],
+  [
+   "b2",
+   "Brick",
+   "I'm getting ahead of it."
+  ],
+  [
+   "w1",
+   "Weatherman",
+   "And that's the weather. Snow tonight, all across the east."
+  ],
+  [
+   "z1",
+   "Zane",
+   "That's a signal. That's Command."
+  ],
+  [
+   "r1",
+   "Ryze",
+   "That's a weatherman."
+  ],
+  [
+   "z2",
+   "Zane",
+   "Command, this is Bolt. Do you read me? Over."
+  ],
+  [
+   "w2",
+   "Weatherman",
+   "Temperatures dropping."
+  ],
+  [
+   "z3",
+   "Zane",
+   "Copy. Temperatures dropping. What are our orders?"
+  ],
+  [
+   "f2",
+   "Fitz",
+   "He can't hear you."
+  ],
+  [
+   "z4",
+   "Zane",
+   "He just answered me."
+  ],
+  [
+   "f3",
+   "Fitz",
+   "He's talking about snow."
+  ],
+  [
+   "z5",
+   "Zane",
+   "Then our orders are snow."
+  ],
+  [
+   "j2",
+   "Jett",
+   "Logging. Orders: snow."
+  ],
+  [
+   "b3",
+   "Brick",
+   "Can I talk to it?"
+  ],
+  [
+   "z6",
+   "Zane",
+   "No."
+  ],
+  [
+   "b4",
+   "Brick",
+   "Hello. Can you play the one with the bells?"
+  ],
+  [
+   "w3",
+   "Weatherman",
+   "And now, a little music for the holidays."
+  ],
+  [
+   "b5",
+   "Brick",
+   "It likes me."
+  ],
+  [
+   "f4",
+   "Fitz",
+   "That's a coincidence."
+  ],
+  [
+   "b6",
+   "Brick",
+   "Thank you."
+  ],
+  [
+   "p1",
+   "Pip",
+   "Do you think anybody knows we're out here?"
+  ],
+  [
+   "j3",
+   "Jett",
+   "Nobody knows we're out here. I checked."
+  ],
+  [
+   "p2",
+   "Pip",
+   "How?"
+  ],
+  [
+   "j4",
+   "Jett",
+   "I wrote, does anybody know we're out here, and nobody wrote back."
+  ],
+  [
+   "v1",
+   "Announcer",
+   "And this hour, as every Christmas Eve, we read messages from families to everyone still serving, wherever you are."
+  ],
+  [
+   "z7",
+   "Zane",
+   "Turn it up."
+  ],
+  [
+   "f5",
+   "Fitz",
+   "There is no up."
+  ],
+  [
+   "v2",
+   "Announcer",
+   "To Corporal Daniels. The kids say the dog is fine."
+  ],
+  [
+   "b7",
+   "Brick",
+   "Is that us?"
+  ],
+  [
+   "j5",
+   "Jett",
+   "There's no Daniels."
+  ],
+  [
+   "v3",
+   "Announcer",
+   "To Lieutenant Moore. Your mother made the pie anyway."
+  ],
+  [
+   "r2",
+   "Ryze",
+   "Good pie, I bet."
+  ],
+  [
+   "v4",
+   "Announcer",
+   "To Sergeant"
+  ],
+  [
+   "r3",
+   "Ryze",
+   "Say it again."
+  ],
+  [
+   "v5",
+   "Announcer",
+   "And to Private Pip, wherever you are."
+  ],
+  [
+   "v6",
+   "Announcer",
+   "We still set a place for you. Every year. Come home when you can. Merry Christmas, sweetheart."
+  ],
+  [
+   "b8",
+   "Brick",
+   "You have a last name."
+  ],
+  [
+   "p3",
+   "Pip",
+   "I guess I do."
+  ],
+  [
+   "f6",
+   "Fitz",
+   "You never said."
+  ],
+  [
+   "p4",
+   "Pip",
+   "I didn't know."
+  ],
+  [
+   "z8",
+   "Zane",
+   "When we get out of here, I want some of that dinner."
+  ],
+  [
+   "p5",
+   "Pip",
+   "You're not invited."
+  ],
+  [
+   "z9",
+   "Zane",
+   "I know."
+  ],
+  [
+   "r4",
+   "Ryze",
+   "She called you sweetheart, son."
+  ],
+  [
+   "p6",
+   "Pip",
+   "Yeah."
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Then you've got somebody."
+  ],
+  [
+   "p7",
+   "Pip",
+   "I've got you guys."
+  ],
+  [
+   "j6",
+   "Jett",
+   "Pip has somebody."
+  ],
+  [
+   "b9",
+   "Brick",
+   "Thank you."
+  ]
+ ],
+ "takes": 3,
+ "chunk": 4,
+ "lock": {
+  "Weatherman_Announcer": [
+   "old",
+   "gemini-3.1-flash-tts-preview"
+  ]
+ }
+}

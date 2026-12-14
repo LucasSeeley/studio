@@ -1,0 +1,340 @@
+{
+ "title": "S2 Ep 3: Souvenir",
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "Raspy gravelly old Southern drill sergeant. Slow, deliberate drawl. Almost bored but still authoritative. Hits the last word of the line a little harder. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Pip": "Sweet, childlike, and a little weird. Soft and earnest. Slight upward inflection at the end of lines. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Fitz": "Exhausted deadpan. Flat delivery, minimal energy, like he's already done with the conversation. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Zane": "Cocky trash-talker. Confident, a little sharp, but still dry. Not excited. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Brick": "Slow and literal. Simple delivery, small pauses between words if the line allows it. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Jett": "Snitch energy. Slightly higher and quicker, but still controlled and dry. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed."
+ },
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "j1",
+   "Jett",
+   "Brick's asleep on watch."
+  ],
+  [
+   "z1",
+   "Zane",
+   "He's always asleep on watch."
+  ],
+  [
+   "j2",
+   "Jett",
+   "I'm writing it down."
+  ],
+  [
+   "z2",
+   "Zane",
+   "You wrote it down yesterday."
+  ],
+  [
+   "j3",
+   "Jett",
+   "It's a different day. Probably."
+  ],
+  [
+   "b1",
+   "Brick",
+   "Huh."
+  ],
+  [
+   "z3",
+   "Zane",
+   "Where'd you get a sandwich?"
+  ],
+  [
+   "b2",
+   "Brick",
+   "I don't know. It was in my hand."
+  ],
+  [
+   "j4",
+   "Jett",
+   "You didn't have a sandwich when you fell asleep."
+  ],
+  [
+   "b3",
+   "Brick",
+   "I didn't have one when I was awake either."
+  ],
+  [
+   "z4",
+   "Zane",
+   "Did you leave?"
+  ],
+  [
+   "b4",
+   "Brick",
+   "I was asleep."
+  ],
+  [
+   "z5",
+   "Zane",
+   "That's not a no."
+  ],
+  [
+   "b5",
+   "Brick",
+   "It's a sandwich."
+  ],
+  [
+   "p1",
+   "Pip",
+   "Brick has a sandwich."
+  ],
+  [
+   "f1",
+   "Fitz",
+   "Nobody has a sandwich. There hasn't been bread in this canyon in eleven years."
+  ],
+  [
+   "p2",
+   "Pip",
+   "He has bread on both sides."
+  ],
+  [
+   "r1",
+   "Ryze",
+   "Then it's contraband."
+  ],
+  [
+   "f2",
+   "Fitz",
+   "From where?"
+  ],
+  [
+   "r2",
+   "Ryze",
+   "Doesn't matter where. Contraband's from everywhere."
+  ],
+  [
+   "p3",
+   "Pip",
+   "What kind is it?"
+  ],
+  [
+   "f3",
+   "Fitz",
+   "Why does that matter?"
+  ],
+  [
+   "p4",
+   "Pip",
+   "If it's peanut butter, it's mine."
+  ],
+  [
+   "f4",
+   "Fitz",
+   "Why would it be yours?"
+  ],
+  [
+   "p5",
+   "Pip",
+   "Because I love peanut butter."
+  ],
+  [
+   "r3",
+   "Ryze",
+   "That's not how ownership works, Pip."
+  ],
+  [
+   "p6",
+   "Pip",
+   "It's how love works."
+  ],
+  [
+   "z6",
+   "Zane",
+   "Back off, Knack. It's Bolt's sandwich."
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Your man slipped on duty. Anything he brings back is evidence. Evidence goes to the senior officer."
+  ],
+  [
+   "z7",
+   "Zane",
+   "You're not our senior officer."
+  ],
+  [
+   "r5",
+   "Ryze",
+   "I'm the most senior officer standing here."
+  ],
+  [
+   "z8",
+   "Zane",
+   "You're the oldest. That's different."
+  ],
+  [
+   "f5",
+   "Fitz",
+   "Can we just look at it?"
+  ],
+  [
+   "j5",
+   "Jett",
+   "It has a bite out of it."
+  ],
+  [
+   "z9",
+   "Zane",
+   "Brick. Did you bite it?"
+  ],
+  [
+   "b6",
+   "Brick",
+   "No. I've been holding it."
+  ],
+  [
+   "j6",
+   "Jett",
+   "So somebody else bit it."
+  ],
+  [
+   "f6",
+   "Fitz",
+   "Somebody else, wherever he went."
+  ],
+  [
+   "p7",
+   "Pip",
+   "Is it peanut butter?"
+  ],
+  [
+   "j7",
+   "Jett",
+   "Ham."
+  ],
+  [
+   "p8",
+   "Pip",
+   "Then it's yours."
+  ],
+  [
+   "z10",
+   "Zane",
+   "Somebody bit our sandwich and handed it to Brick. That's assault."
+  ],
+  [
+   "r6",
+   "Ryze",
+   "That's a supply drop."
+  ],
+  [
+   "f7",
+   "Fitz",
+   "It's a used sandwich."
+  ],
+  [
+   "r7",
+   "Ryze",
+   "Here's the procedure. Whoever it belongs to comes and gets it."
+  ],
+  [
+   "z11",
+   "Zane",
+   "And if nobody comes?"
+  ],
+  [
+   "r8",
+   "Ryze",
+   "Then it belongs to the canyon."
+  ],
+  [
+   "b7",
+   "Brick",
+   "Can I eat it?"
+  ],
+  [
+   "z12",
+   "Zane",
+   "You can't eat evidence."
+  ],
+  [
+   "b8",
+   "Brick",
+   "I can try."
+  ],
+  [
+   "f8",
+   "Fitz",
+   "It only happens when you don't try."
+  ],
+  [
+   "b9",
+   "Brick",
+   "Then I won't try."
+  ],
+  [
+   "b10",
+   "Brick",
+   "I can't. I have a helmet."
+  ],
+  [
+   "j8",
+   "Jett",
+   "We all have helmets."
+  ],
+  [
+   "z13",
+   "Zane",
+   "We've always had helmets."
+  ],
+  [
+   "p9",
+   "Pip",
+   "Then how do we eat?"
+  ],
+  [
+   "f9",
+   "Fitz",
+   "Put the sandwich down, Brick."
+  ]
+ ],
+ "takes": 3,
+ "chunk": 4,
+ "only": [
+  "Pip#1#1",
+  "Pip#1#2",
+  "Pip#1#3",
+  "Brick_Jett#1#1",
+  "Brick_Jett#1#2",
+  "Brick_Jett#1#3",
+  "Brick_Jett#3#1",
+  "Brick_Jett#3#2",
+  "Brick_Jett#3#3",
+  "Brick_Jett#4#1",
+  "Brick_Jett#4#2",
+  "Fitz_Zane#3#1",
+  "Fitz_Zane#3#2",
+  "Fitz_Zane#3#3"
+ ]
+}
