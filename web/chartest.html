@@ -1,0 +1,20 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// look test: one model per slot, three-quarter view, bright stylized light
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const Q = new URLSearchParams(location.search), files = (Q.get('m') || 'Soldier_Male').split(','), clip = Q.get('clip') || 'Idle';
+const W = 400 * files.length, H = 600, r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); r.setSize(W, H); document.body.appendChild(r.domElement);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; r.shadowMap.enabled = true;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fc9f0);
+scene.add(new THREE.HemisphereLight(0xdff1ff, 0xd9b27a, 1.6)); const sun = new THREE.DirectionalLight(0xfff0d8, 2.6); sun.position.set(4, 8, 6); scene.add(sun);
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({color: 0xe8c48c})); g.rotation.x = -Math.PI / 2; scene.add(g);
+const L = new GLTFLoader(); let x = 0;
+for (const f of files) { const gl = await L.loadAsync('chars/' + f + '.glb'); const o = gl.scene; const box = new THREE.Box3().setFromObject(o); const h = box.max.y - box.min.y; o.scale.setScalar(1.8 / h); o.position.x = x; o.rotation.y = 0.35; scene.add(o);
+  const mx = new THREE.AnimationMixer(o); const a = gl.animations.find(a => a.name.endsWith(clip)) || gl.animations[0]; if (a) { mx.clipAction(a).play(); mx.setTime(0.5); }
+  o.traverse(c => { if (c.isMesh) c.frustumCulled = false; }); x += 1.6; }
+cam.position.set((x - 1.6) / 2, 1.3, 4.6 + files.length * 0.9); cam.lookAt((x - 1.6) / 2, 0.95, 0);
+r.render(scene, cam); window.shot = r.domElement.toDataURL('image/jpeg', 0.92); window.done = true;
+</script></body></html>

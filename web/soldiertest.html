@@ -1,0 +1,24 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// look test for the six soldiers: three-quarter view in bright light
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
+import {buildSoldier} from './soldier.js';
+const Q = new URLSearchParams(location.search), names = (Q.get('n') || 'Ryze,Pip,Fitz,Zane,Brick,Jett').split(','), clip = Q.get('clip') || 'Idle_Loop', yaw = +(Q.get('yaw') || 0.4), dbg = Q.has('dbg');
+const W = 300 * names.length, H = 520, r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); r.setSize(W, H); document.body.appendChild(r.domElement);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.9; r.shadowMap.enabled = true;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fc9f0);
+const hdr = await new RGBELoader().loadAsync('assets/hdri/goegap.hdr'); hdr.mapping = THREE.EquirectangularReflectionMapping; scene.environment = new THREE.PMREMGenerator(r).fromEquirectangular(hdr).texture; scene.environmentIntensity = 0.6;
+scene.add(new THREE.HemisphereLight(0xdff1ff, 0xd9b27a, 1.0)); const sun = new THREE.DirectionalLight(0xfff0d8, 2.4); sun.position.set(4, 8, 6); sun.castShadow = true; scene.add(sun);
+const cam = new THREE.PerspectiveCamera(28, W / H, 0.1, 100);
+const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({color: 0xe8c48c})); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g);
+const gl = await new GLTFLoader().loadAsync('chars/UAL.glb'); let x = 0;
+for (const n of names) { const {body} = buildSoldier(gl, n, dbg); body.position.x = x; body.rotation.y = yaw; scene.add(body);
+  const mx = new THREE.AnimationMixer(body); mx.clipAction(gl.animations.find(a => a.name === clip)).play(); mx.setTime(+(Q.get('t') || 0.6));
+  if (Q.has('arm')) { const [bx, ax] = Q.get('arm').split(':'); const v = {x: 0, y: 0, z: 0}; v[ax] = (+(Q.get('amt') || 1.2)) * (names.indexOf(n) % 2 ? -1 : 1); let bone; body.traverse(o => { if (o.isBone && o.name.replace(/[.]/g, '') === bx) bone = o; }); bone.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(v.x, v.y, v.z))); }
+  x += 0.9; }
+cam.position.set((x - 0.9) / 2, 1.2, 2.0 + names.length * 0.62); cam.lookAt((x - 0.9) / 2, 0.92, 0);
+r.render(scene, cam); window.shot = r.domElement.toDataURL('image/jpeg', 0.92); window.done = true;
+</script></body></html>

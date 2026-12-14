@@ -1,0 +1,17 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const r=new THREE.WebGLRenderer({antialias:true});r.setSize(960,540);r.shadowMap.enabled=true;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(0x9fb4c8);s.fog=new THREE.Fog(0x9fb4c8,20,80);
+const c=new THREE.PerspectiveCamera(35,16/9,.1,200);c.position.set(0,1.6,5);c.lookAt(0,1.1,0);
+s.add(new THREE.HemisphereLight(0xdfe8ff,0x6b5a45,1.2));const d=new THREE.DirectionalLight(0xfff1dd,2.5);d.position.set(5,10,4);d.castShadow=true;s.add(d);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x8a7a5c}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;s.add(g);
+const L=new GLTFLoader();
+const a=await L.loadAsync('Soldier.glb');a.scene.position.x=-1;a.scene.traverse(o=>{if(o.isMesh)o.castShadow=true});s.add(a.scene);
+const b=await L.loadAsync('Xbot.glb');b.scene.position.x=1;b.scene.traverse(o=>{if(o.isMesh)o.castShadow=true});s.add(b.scene);
+const m1=new THREE.AnimationMixer(a.scene);m1.clipAction(a.animations.find(x=>x.name=='Idle')).play();m1.update(.5);
+const m2=new THREE.AnimationMixer(b.scene);m2.clipAction(b.animations.find(x=>x.name=='idle')).play();m2.update(.5);
+r.render(s,c);window.done=true;
+</script></body></html>

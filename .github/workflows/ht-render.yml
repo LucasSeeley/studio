@@ -1,0 +1,41 @@
+# Renders one Season 2 Hostile Terms episode in parallel pieces (frames a..b); each piece's frames are uploaded as a run artifact.
+name: ht-render
+on:
+  push:
+    branches: [ht-render]
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "matrix=$(cat matrix.json)" >> $GITHUB_OUTPUT
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: npm i -s three@0.170.0 playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null
+      - run: |
+          python3 -m http.server 8000 > /dev/null 2>&1 &
+          sleep 2
+          S2=1 PATCH=${{ matrix.a }},${{ matrix.b }} PATCHF='${{ matrix.f }}' DBG='${{ matrix.dbg }}' GLARGS='${{ matrix.gl }}' FILM_URL=http://localhost:8000/web/film_s2.html node render_ep.js episodes/${{ matrix.ep }}.js --vertical
+      - name: send the frames back as a video on their own branch
+        if: always()
+        run: |
+          d=$(ls -d out/*/patch); n=$(ls $d | wc -l); echo "$n frames"; [ "$n" -gt 0 ]
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          if [ -n "${{ matrix.f }}" ]; then mkdir -p /tmp/fix; cp $d/*.jpg /tmp/fix/; git checkout -q --orphan piece; git rm -rqf --cached .; mkdir -p fix; cp /tmp/fix/*.jpg fix/; git add fix
+          else ffmpeg -v error -framerate 30 -start_number ${{ matrix.a }} -i $d/f%05d.jpg -c:v libx264 -preset veryfast -crf 8 -pix_fmt yuv420p /tmp/piece.mp4
+          git checkout -q --orphan piece; git rm -rqf --cached .; split -b 90m -d /tmp/piece.mp4 piece.mp4.part; git add piece.mp4.part*; fi # GitHub refuses files over 100 MB
+          git commit -qm "${{ matrix.ep }} frames ${{ matrix.a }}..$(( ${{ matrix.a }} + n )) ($n of $(( ${{ matrix.b }} - ${{ matrix.a }} )))"
+          git push -qf origin HEAD:refs/heads/ht-out-${{ matrix.ep }}-${{ matrix.a }}

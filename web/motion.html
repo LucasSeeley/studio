@@ -1,0 +1,28 @@
+<!doctype html><html><body style="margin:0;background:#000"><script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// 5-second movement test of one rigged soldier: idle, arm raise, head turn, short walk. Shown front-3/4 under plain studio light.
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const Q=new URLSearchParams(location.search);const W=540,H=810;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(r.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x9fb8c8);sc.add(new THREE.HemisphereLight(0xffffff,0x8a7a60,1.6));
+const dl=new THREE.DirectionalLight(0xffffff,2.2);dl.position.set(3,5,4);dl.castShadow=true;sc.add(dl);r.shadowMap.enabled=true;
+const fl=new THREE.Mesh(new THREE.CircleGeometry(6,48),new THREE.MeshStandardMaterial({color:0xd9c29a}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+const g=await new GLTFLoader().loadAsync('chars/'+Q.get('n')+'.glb');const S=g.scene;S.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const m=o.material;if(m.isMeshStandardMaterial){m.metalness=0.1;m.roughness=0.45;m.side=THREE.DoubleSide;}}});sc.add(S);
+const bones={};S.traverse(o=>{if(o.isBone)bones[o.name.replace(/^mixamorig:?/,'')]=o;});
+const corr=Object.entries(S.userData.corr||{}).map(([b,q])=>[S.getObjectByName(b),new THREE.Quaternion().fromArray(q)]).filter(x=>x[0]);
+const pre=Object.entries(S.userData.pre||{}).map(([b,q])=>[S.getObjectByName(b),new THREE.Quaternion().fromArray(q)]).filter(x=>x[0]);
+const mx=new THREE.AnimationMixer(S),A=n=>{const a=mx.clipAction(g.animations.find(c=>c.name===n));a.play();return a;};
+const idle=A('Idle'),walk=A('Walk'),tp=A('TPose');
+const cam=new THREE.PerspectiveCamera(32,W/H,0.1,100);
+const sm=t=>t<0?0:t>1?1:t*t*(3-2*t);
+window.frame=t=>{ // 0..5 s
+  const raise=sm((t-1.0)/0.5)*(1-sm((t-2.0)/0.5)), w=sm((t-3.4)/0.3);
+  idle.setEffectiveWeight((1-w)*(1-raise*0.6));tp.setEffectiveWeight((1-w)*raise*0.6);walk.setEffectiveWeight(w);
+  mx.setTime(w?t-3.4:t);for(const [b,q] of corr)b.quaternion.multiply(q);for(const [b,q] of pre)b.quaternion.premultiply(q);
+  const turn=Math.sin(Math.max(0,Math.min(1,(t-2.4)/1.0))*Math.PI*2)*0.75; // look left, then right
+  if(bones.Head)bones.Head.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,turn*0.6,0)));if(bones.Neck)bones.Neck.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,turn*0.4,0)));
+  S.position.z=w?(t-3.4)*1.2:0;S.rotation.y=Math.PI; // walks toward the camera
+  if(Q.get('close')){cam.position.set(0.9,1.75,1.6);cam.lookAt(0,1.6,0);}else{cam.position.set(2.2,1.45,4.6+S.position.z);cam.lookAt(0,0.95,S.position.z);}
+  S.updateMatrixWorld(true);r.render(sc,cam);return r.domElement.toDataURL('image/jpeg',0.9);};
+window.done=1;
+</script></body></html>

@@ -1,0 +1,13 @@
+<!doctype html><html><body style="margin:0;background:#9ec7e8"><script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const W=1600,H=900,r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(0xa8cfe8);
+s.add(new THREE.HemisphereLight(0xffffff,0x8a7a60,1.6));const d=new THREE.DirectionalLight(0xffffff,2.2);d.position.set(3,5,4);s.add(d);const d2=new THREE.DirectionalLight(0xffffff,0.8);d2.position.set(-4,2,-3);s.add(d2);
+const names=(new URLSearchParams(location.search).get('n')||'s_brick').split(',');
+const L=new GLTFLoader();const cam=new THREE.OrthographicCamera(-W/H*1.1,W/H*1.1,1.1,-1.1,0.1,20);cam.position.set(0,0,5);
+const groups=[];
+for(const n of names){const g=await L.loadAsync('chars/raw/'+n+'.glb');const o=g.scene;const b=new THREE.Box3().setFromObject(o);const c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3());o.position.sub(c);const k=1.9/sz.y;o.traverse(m=>{if(m.isMesh){m.material.metalness=0.15;m.material.roughness=0.5;m.material.metalnessMap=null;m.material.roughnessMap=null;m.material.needsUpdate=true}});const w=new THREE.Group();w.add(o);w.scale.setScalar(k);groups.push(w);s.add(w);}
+window.shot=(angles)=>{s.children.filter(c=>c.isGroup).forEach(c=>s.remove(c));const out=[];const n=angles.length*groups.length;let i=0;for(const g of groups)for(const a of angles){const x=(i-(n-1)/2)*(2*W/H*1.1/n);const cl=g.clone();cl.rotation.y=a;cl.position.x=x;s.add(cl);i++;}cam.left=-W/H*1.1;r.render(s,cam);return r.domElement.toDataURL('image/jpeg',0.9)};
+window.done=1;
+</script></body></html>
