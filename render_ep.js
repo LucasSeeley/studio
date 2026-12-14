@@ -114,7 +114,8 @@ function state(t, prevBeat) {
   if (cam && c.follow && actors[c.follow]) { const h = headOf(c.follow, actors); cam.look = [h[0], h[1] - 0.45, h[2]]; } // a hand-set pan that walks with one person
   const props = {};
   for (const [k, p] of Object.entries({...(stage.props || {}), ...(b.props || {})})) { props[k] = {...p}; for (const f of Object.keys(p)) if (typeof p[f] === 'function') props[k][f] = p[f](lt, b); }
-  return {t, cam, actors, props};
+  const rv = b.radio ?? stage.radio; const radio = ep.radioSet ? (typeof rv === 'function' ? rv(lt, b) : (rv ?? 0)) : undefined; // the tank radio's dial light
+  return {t, cam, actors, props, radio};
 }
 
 // ---- phone cut: a close-up must show the speaker's face, with nobody in the way. If the hand-set angle sees the back of
@@ -203,12 +204,19 @@ function soundtrack() {
   for (const b of ep.beats) {
     if (b.line) {
       ins.push('-i', L[b.line].file);
-      if (S2) { // season 2: every line goes out over helmet comms: band-limited, mid-forward, squeezed, a touch of grit, a whisper of static under it
+      if (S2 && ep.radioLines && ep.radioLines.includes(b.line)) { // a voice out of the old tank radio: thin AM band, crackle under it, a little quieter than the helmets
+        f.push(`[${n}]aresample=48000,highpass=f=420,lowpass=f=2900,equalizer=f=1300:t=q:w=0.9:g=6,acompressor=threshold=-26dB:ratio=4:attack=3:release=60,volume=2.2,asoftclip=type=tanh,loudnorm=I=-20:TP=-3:LRA=6,aresample=48000[r${n}]`);
+        f.push(`anoisesrc=c=white:r=48000:a=0.018:s=${n}:d=${(L[b.line].dur + 0.3).toFixed(3)},highpass=f=900,lowpass=f=4200,volume='0.6+0.4*sin(2*PI*7*t)*sin(2*PI*2.3*t)':eval=frame[z${n}]`);
+        f.push(`[r${n}][z${n}]amix=inputs=2:normalize=0:duration=longest,adelay=${Math.round(b.lineStart * 1000)}:all=1[v${n}]`);
+      } else if (S2) { // season 2: every line goes out over helmet comms: band-limited, mid-forward, squeezed, a touch of grit, a whisper of static under it
         f.push(`[${n}]aresample=48000,highpass=f=230,lowpass=f=5200,equalizer=f=1800:t=q:w=1.0:g=4.5,equalizer=f=250:t=q:w=1.0:g=-3,acompressor=threshold=-24dB:ratio=3.5:attack=4:release=80,volume=1.8,asoftclip=type=tanh,loudnorm=I=-17:TP=-2:LRA=7,aresample=48000[r${n}]`);
         f.push(`anoisesrc=c=pink:r=48000:a=0.0035:s=${n}:d=${L[b.line].dur.toFixed(3)},highpass=f=1400,lowpass=f=4800[z${n}]`);
         f.push(`[r${n}][z${n}]amix=inputs=2:normalize=0:duration=longest,adelay=${Math.round(b.lineStart * 1000)}:all=1[v${n}]`);
       } else f.push(`[${n}]aresample=48000,loudnorm=I=-17:TP=-2:LRA=7,adelay=${Math.round(b.lineStart * 1000)}:all=1[v${n}]`);
       mix.push(`[v${n}]`); n++;
+    }
+    for (const x of b.sfx || []) { // sound effects: {at: seconds into the beat, f: file, vol}
+      ins.push('-i', path.resolve(x.f)); f.push(`[${n}]aresample=48000,volume=${x.vol ?? 1},adelay=${Math.round((b.start + x.at) * 1000)}:all=1[v${n}]`); mix.push(`[v${n}]`); n++;
     }
     for (const at of b.thuds || []) {
       ins.push('-i', thud); f.push(`[${n}]volume=0.9,adelay=${Math.round((b.start + at) * 1000)}:all=1[v${n}]`); mix.push(`[v${n}]`); n++;

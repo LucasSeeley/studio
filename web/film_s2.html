@@ -497,6 +497,18 @@ const turret = new THREE.Group(); turret.position.set(-0.4, 1.98, 0.6); turret.r
   cyl(0.34, 0.25, tankMat, -0.5, 0.85, 0.45, 0, 0, 0, 20, turret); const lid = cyl(0.33, 0.06, tankMat, -0.6, 1.2, 0.85, 1.25, 0, 0.2, 20, turret);
   box(1.2, 0.35, 0.06, steelDark, -1.95, 0.55, 0.9, turret, 0.01); box(1.2, 0.35, 0.06, steelDark, -1.95, 0.55, -0.9, turret, 0.01); box(0.06, 0.35, 1.86, steelDark, -2.55, 0.55, 0, turret, 0.01);   // stowage basket
   for (const z of [-1.05, 1.05]) for (let i = 0; i < 3; i++) cyl(0.05, 0.2, steelDark, 0.9 + i * 0.1, 0.62 + i * 0.09, z * (1 + i * 0.02), 0, 0, 0.9, 8, turret); }   // smoke dischargers
+// the tank's old radio set, bolted to the hull top on the side facing the meeting spot: only shown when an episode asks (st.radio = 0 dark .. 1 on)
+const RADIO = new THREE.Group(); RADIO.position.set(0.3, 1.78, -1.25); RADIO.rotation.y = Math.PI; tank.add(RADIO); RADIO.visible = false;
+{ const body = M(0x3c4128, 0.55, {metalness: 0.3}), dark = M(0x16170f, 0.7), knobM = M(0x1b1b18, 0.4, {metalness: 0.4});
+  box(0.46, 0.27, 0.22, body, 0, 0.135, 0, RADIO, 0.025);
+  for (let i = 0; i < 6; i++) box(0.2, 0.012, 0.012, dark, -0.1, 0.07 + i * 0.026, 0.112, RADIO, 0.004); // speaker grille
+  RADIO.userData.dial = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.05), new THREE.MeshStandardMaterial({color: 0x2a1a08, emissive: new THREE.Color(0xffa63a), emissiveIntensity: 0, roughness: 0.3}));
+  RADIO.userData.dial.position.set(0.11, 0.18, 0.112); RADIO.add(RADIO.userData.dial);
+  RADIO.userData.lamp = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 8), new THREE.MeshStandardMaterial({color: 0x330800, emissive: new THREE.Color(0xff3a1a), emissiveIntensity: 0}));
+  RADIO.userData.lamp.position.set(0.19, 0.07, 0.115); RADIO.add(RADIO.userData.lamp);
+  for (const x of [0.07, 0.15]) { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.03, 16), knobM); k.rotation.x = Math.PI / 2; k.position.set(x, 0.08, 0.12); RADIO.add(k); }
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.008, 0.75, 6), knobM); ant.position.set(-0.17, 0.62, -0.05); ant.rotation.z = 0.18; RADIO.add(ant);
+  RADIO.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
 place('metal_jerrycan', -2.9, 0.55, {parent: tank, y: 1.83, rot: 0.1}); place('metal_jerrycan', -2.9, 0.15, {parent: tank, y: 1.83, rot: -0.1});
 { const hole = mesh(new THREE.CircleGeometry(0.32, 16), dark); hole.position.set(0.9, 1.15, 1.53); }   // the penetration that killed it
 for (const sz of [-1, 1]) for (const x of [-2.2, -0.6, 1.0]) box(1.2, 0.34, 0.42, tankMat, x, 1.53, sz * 1.88, tank, 0.04);   // stowage bins along the fenders
@@ -814,6 +826,7 @@ window.film = {
   W, H, actors: Object.keys(actors),
   render(st) { // st: {cam:{pos,look,fov}, actors:{name:{pos,yaw,look,talk,pose,poseT,arm}}, t}
     for (const h of Object.values(HELD)) h.visible = false;
+    RADIO.visible = st.radio != null; if (RADIO.visible) { const v = Math.max(0, Math.min(1, st.radio)); RADIO.userData.dial.material.emissiveIntensity = 2.2 * v; RADIO.userData.lamp.material.emissiveIntensity = 3 * v; }
     for (const a of Object.values(actors)) a.root.visible = false; // anyone not in this shot is off set
     for (const [name, s] of Object.entries(st.actors)) {
       const a = actors[name]; a.root.visible = !!s;
