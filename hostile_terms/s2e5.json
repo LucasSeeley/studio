@@ -1,0 +1,299 @@
+{
+ "title": "S2 Ep 5: Long Weekend",
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "Raspy gravelly old Southern drill sergeant. Slow, deliberate drawl. Almost bored but still authoritative. Hits the last word of the line a little harder. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Pip": "Sweet, childlike, and a little weird. Soft and earnest. Slight upward inflection at the end of lines. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Fitz": "Exhausted deadpan. Flat delivery, minimal energy, like he's already done with the conversation. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Zane": "Cocky trash-talker. Confident, a little sharp, but still dry. Not excited. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Brick": "Slow and literal. Simple delivery, small pauses between words if the line allows it. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed.",
+  "Jett": "Snitch energy. Slightly higher and quicker, but still controlled and dry. Bone-dry deadpan over a helmet radio: deliberate and unhurried, real weight on the words and real pauses; plain human timing, never sing-song, announcer-like or rushed."
+ },
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "z1",
+   "Zane",
+   "Alright. I'm back. Nobody panic."
+  ],
+  [
+   "j1",
+   "Jett",
+   "Nobody was panicking."
+  ],
+  [
+   "z2",
+   "Zane",
+   "Good. Stay calm. I've been gone a week."
+  ],
+  [
+   "b1",
+   "Brick",
+   "You were here at breakfast."
+  ],
+  [
+   "z3",
+   "Zane",
+   "Which breakfast?"
+  ],
+  [
+   "b2",
+   "Brick",
+   "This one."
+  ],
+  [
+   "z4",
+   "Zane",
+   "There's been seven breakfasts."
+  ],
+  [
+   "j2",
+   "Jett",
+   "There's been one. I wrote it down. \"Breakfast.\""
+  ],
+  [
+   "z5",
+   "Zane",
+   "Then you wrote down the wrong week."
+  ],
+  [
+   "j3",
+   "Jett",
+   "No, it's this one. You're in it. \"Zane complained about breakfast.\""
+  ],
+  [
+   "z6",
+   "Zane",
+   "That was a week ago."
+  ],
+  [
+   "j4",
+   "Jett",
+   "It was this morning."
+  ],
+  [
+   "z7",
+   "Zane",
+   "That's what I'm saying. This morning was a week ago."
+  ],
+  [
+   "p1",
+   "Pip",
+   "Zane's back!"
+  ],
+  [
+   "f1",
+   "Fitz",
+   "From where?"
+  ],
+  [
+   "p2",
+   "Pip",
+   "He says a week."
+  ],
+  [
+   "f2",
+   "Fitz",
+   "He's been standing in that exact spot all day."
+  ],
+  [
+   "r1",
+   "Ryze",
+   "I've had my eye on him since dawn. Didn't blink once."
+  ],
+  [
+   "f3",
+   "Fitz",
+   "You blink, Ryze."
+  ],
+  [
+   "r2",
+   "Ryze",
+   "Not at Bolt."
+  ],
+  [
+   "p3",
+   "Pip",
+   "Maybe he left while he was standing still."
+  ],
+  [
+   "f4",
+   "Fitz",
+   "That's not leaving."
+  ],
+  [
+   "p4",
+   "Pip",
+   "Ryze said coming back the other way wasn't leaving either. Maybe standing still is."
+  ],
+  [
+   "r3",
+   "Ryze",
+   "The boy's got a point."
+  ],
+  [
+   "f5",
+   "Fitz",
+   "He doesn't."
+  ],
+  [
+   "z8",
+   "Zane",
+   "I was gone seven days. I want it on the record."
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Request denied. You never left."
+  ],
+  [
+   "z9",
+   "Zane",
+   "Jett, back me up."
+  ],
+  [
+   "j5",
+   "Jett",
+   "I can't. The record says you were here."
+  ],
+  [
+   "z10",
+   "Zane",
+   "The record's wrong."
+  ],
+  [
+   "j6",
+   "Jett",
+   "The record's never wrong. It's sometimes early."
+  ],
+  [
+   "z11",
+   "Zane",
+   "Brick."
+  ],
+  [
+   "b3",
+   "Brick",
+   "You were here. I watched you the whole time."
+  ],
+  [
+   "z12",
+   "Zane",
+   "You were asleep."
+  ],
+  [
+   "b4",
+   "Brick",
+   "I watched you in my sleep."
+  ],
+  [
+   "z13",
+   "Zane",
+   "That's worse."
+  ],
+  [
+   "f6",
+   "Fitz",
+   "Where'd you go?"
+  ],
+  [
+   "z14",
+   "Zane",
+   "Somewhere with a lot of hallways."
+  ],
+  [
+   "f7",
+   "Fitz",
+   "What was in the hallways?"
+  ],
+  [
+   "z15",
+   "Zane",
+   "More hallways."
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Sounds made up."
+  ],
+  [
+   "z16",
+   "Zane",
+   "I'm not that creative."
+  ],
+  [
+   "j7",
+   "Jett",
+   "That's true. It's in the book. \"Zane. Not creative.\""
+  ],
+  [
+   "b5",
+   "Brick",
+   "Zane."
+  ],
+  [
+   "z17",
+   "Zane",
+   "What."
+  ],
+  [
+   "b6",
+   "Brick",
+   "What did you eat? For a week."
+  ],
+  [
+   "z18",
+   "Zane",
+   "Nothing."
+  ],
+  [
+   "b7",
+   "Brick",
+   "Me neither. Ever."
+  ],
+  [
+   "z19",
+   "Zane",
+   "Go to sleep, Brick."
+  ],
+  [
+   "b8",
+   "Brick",
+   "Okay. Welcome back."
+  ],
+  [
+   "z20",
+   "Zane",
+   "I thought I never left."
+  ],
+  [
+   "b9",
+   "Brick",
+   "I know. Welcome back anyway."
+  ]
+ ],
+ "takes": 3,
+ "chunk": 4
+}
