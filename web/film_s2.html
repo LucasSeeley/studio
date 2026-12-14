@@ -888,6 +888,7 @@ window.film = {
     }
     for (const [k, o] of Object.entries(props)) { const p = st.props && st.props[k]; o.visible = !!p; if (p) { o.position.set(p.pos[0], p.pos[1] ?? groundY(p.pos[0], p.pos[2]), p.pos[2]); o.rotation.set(0, p.rot || 0, p.tilt || 0);
       const lid = o.userData.lid; if (lid) { if (p.open) { lid.position.set(0, 0.5, 0.75); lid.rotation.set(1.3, 0, 0); } else { lid.position.set(0, 0.98, 0); lid.rotation.set(0, 0, 0); } } } }
+    if (st.warm) return ''; // actors updated (their springs carry on), nothing drawn
     if (!st.cam) { r.setClearColor(0); r.clear(); return r.domElement.toDataURL('image/jpeg', 0.9); }
     const c = st.cam; cam.fov = c.fov || 40; cam.updateProjectionMatrix();
     cam.position.set(...c.pos); cam.lookAt(...c.look);

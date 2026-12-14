@@ -323,7 +323,12 @@ function wordCaptions(ts, esc, TX) {
         const walk = (o, depth) => { for (const c of o.children) { if (!c.visible) continue; c.visible = false; film.render(st); const h = film._holed(); c.visible = true; if (!h) out.push('HIDING FIXES: ' + (c.name || c.type) + ' ' + (c.isMesh ? c.geometry.type + ' ' + (c.material && (c.material.name || c.material.type)) : '') + ' pos ' + c.position.toArray().map(v => v.toFixed(1)).join(',')); if (!h && depth < 3 && c.children.length) walk(c, depth + 1); } };
         walk(sc, 0); return out.join('\n'); }, st)); } await br.close(); return; }
     if (process.env.DBG) { for (const i of list) { const st = state(i / FPS); for (const n of ['all', ...Object.keys(st.actors)]) { const s2 = JSON.parse(JSON.stringify(st)); if (n !== 'all') delete s2.actors[n]; fs.writeFileSync(path.join(pd, `f${String(i).padStart(5, '0')}_${n === 'all' ? 'all' : 'no' + n}.jpg`), Buffer.from((await p.evaluate(s => film.render(s), s2)).split(',')[1], 'base64')); } } await br.close(); return; } // which actor makes GitHub's black box
-    for (const i of list) fs.writeFileSync(path.join(pd, `f${String(i).padStart(5, '0')}.jpg`), Buffer.from((await p.evaluate(s => film.render(s), state(i / FPS))).split(',')[1], 'base64'));
+    // heads, chests and talk bobs ease on springs that carry from frame to frame (here and in the page), so walk the whole clock from frame 0
+    // and update the actors on every frame before each one we keep: a redrawn frame or a piece then matches a straight-through render exactly
+    const want = new Set(list), last = Math.max(...list);
+    for (let i = 0; i <= last; i++) { const st = state(i / FPS);
+      if (want.has(i)) fs.writeFileSync(path.join(pd, `f${String(i).padStart(5, '0')}.jpg`), Buffer.from((await p.evaluate(s => film.render(s), st)).split(',')[1], 'base64'));
+      else await p.evaluate(s => film.render(s), {...st, warm: true}); }
     console.log('patch done', pd, 'redraws:', await p.evaluate(() => film.retries)); await br.close(); return; }
   const t0 = Date.now();
   for (let i = 0; i < N; i++) {
