@@ -60,6 +60,7 @@ const away = {Pip: {...near.Pip, look: RADIO}, ...Object.fromEntries(Object.keys
 // the radio's dial light: dark, flickering on, steady while it plays, a stutter under static
 const flick = (a, b) => lt => lt < a ? 0 : lt > b ? 1 : (Math.sin(lt * 53) > 0.1 ? 1 : 0.15) * sm(a, b, lt);
 const AO = {dist: 2.4, ang: 18, fov: 32, drop: 0.2}; // the singles once they've turned away: close, so the next man along stays out of frame
+const NO = {dist: 2.0, ang: 38, fov: 34}; // the huddle singles: closer and wider round, so the next man along drops out of frame
 const SFX = f => 'web/sfx/' + f + '.wav';
 
 const ep = module.exports = {
@@ -77,7 +78,7 @@ const ep = module.exports = {
     knack_t: {pos: at(1.4, 3.2, 1.75), pos2: at(1.3, 3.0, 1.72), look: at(-2.2, 0, 1.05), fov: 46, push: 0, focus: 4.6},
     zane_t: sgl(T.Zane, T.Ryze, S4), ryze_t: sgl(T.Ryze, T.Zane, S4), jett_t: sgl(T.Jett, T.Fitz, S4), brick_t: sgl(T.Brick, T.Ryze, S4), fitz_t: sgl(T.Fitz, T.Zane, S4),
     // closer to the radio
-    zane_n: sgl(N.Zane, N.Ryze, S4), ryze_n: sgl(N.Ryze, N.Zane, S4), jett_n: sgl(N.Jett, N.Fitz, S4), brick_n: sgl(N.Brick, N.Ryze, S4), fitz_n: sgl(N.Fitz, N.Zane, S4), pip_n: sgl(N.Pip, N.Brick, S4),
+    zane_n: sgl(N.Zane, N.Ryze, S4, NO), ryze_n: sgl(N.Ryze, N.Zane, S4, NO), jett_n: sgl(N.Jett, N.Fitz, S4, NO), brick_n: sgl(N.Brick, N.Ryze, S4, NO), fitz_n: sgl(N.Fitz, N.Zane, S4, NO), pip_n: sgl(N.Pip, N.Brick, S4, NO),
     ryze_ncu: cu(N.Ryze, N.Zane, S4), brick_ncu: cu(N.Brick, N.Ryze, S4), zane_ncu: cu(N.Zane, N.Ryze, S4),
     pip_ncu: cu(N.Pip, RADIO, S4, {dist: 1.7, ang: 34}),
     group_n: {pos: at(0, 6.2, 2.4), pos2: at(0, 5.7, 2.35), look: at(0, -1.6, 1.25), fov: 56, push: 0, focus: 7.8},
