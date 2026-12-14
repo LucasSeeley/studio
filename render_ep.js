@@ -89,6 +89,7 @@ function state(t, prevBeat) {
     const v = typeof target === 'string' ? headOf(target, actors) : target;
     // turn the body toward whoever he's looking at once the head alone can't get there (no owl necks)
     // (no automatic body turns: people stay planted where they were staged and only turn their heads)
+    if (!Number.isFinite(s.yaw)) { const sp0 = smooth[name]; s.yaw = sp0 && Number.isFinite(sp0.yaw) ? sp0.yaw : v && Array.isArray(s.pos) ? Math.atan2(v[0] - s.pos[0], v[2] - s.pos[2]) : 0; } // staged with no facing (a walk that ends): keep facing the way he was going, never a blank number that hides him
     const sm = smooth[name] ||= {look: v, yaw: s.yaw, beat: -1};
     if (sm.beat !== b.run.start) { sm.cut = !b.run.cont; sm.beat = b.run.start; }
     const rate = s.slowLook ? 0.04 : 0.09; // unhurried head turns
