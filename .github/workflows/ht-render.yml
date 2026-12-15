@@ -28,7 +28,7 @@ jobs:
       - run: |
           python3 -m http.server 8000 > /dev/null 2>&1 &
           sleep 2
-          S2=1 PATCH=${{ matrix.a }},${{ matrix.b }} PATCHF='${{ matrix.f }}' DBG='${{ matrix.dbg }}' GLARGS='${{ matrix.gl }}' FILM_URL=http://localhost:8000/web/film_s2.html node render_ep.js episodes/${{ matrix.ep }}.js --vertical ${{ matrix.x }}
+          ONLY='${{ matrix.only }}' FILM_Q='${{ matrix.q }}' S2=1 PATCH=${{ matrix.a }},${{ matrix.b }} PATCHF='${{ matrix.f }}' DBG='${{ matrix.dbg }}' GLARGS='${{ matrix.gl }}' FILM_URL=http://localhost:8000/web/film_s2.html node render_ep.js episodes/${{ matrix.ep }}.js --vertical ${{ matrix.x }}
       - name: send the frames back as a video on their own branch
         if: always()
         run: |

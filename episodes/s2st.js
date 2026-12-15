@@ -88,6 +88,7 @@ s3.env = {xmas: 1, hat: 'Pip'}; s3.props = {stocking: {pos: at(-3.6, -2.3), rot:
 const pipHolds = (what, lift = 0) => ({Pip: {...s3.Pip, hold: what, eat: lift, look: lift ? undefined : undefined}});
 const snowIn = (a, b) => ({...s3.env, snow: lt => sm(a, b, lt)});
 const s3snow = {...s3, env: {...s3.env, snow: 1}};
+const JZ = [A3.Zane[0] * 0.8 + A3.Pip[0] * 0.2, 1.55 + terrain(A3.Zane[0], A3.Zane[2]), A3.Zane[2] * 0.8 + A3.Pip[2] * 0.2]; // Jett's side-eye at Zane: most of the way round, not a full neck twist (his collar tears past ~45 degrees)
 
 const ep = module.exports = {
   id: 's2st', file: 'Hostile Terms - S2 Christmas Special - The Stocking', out: 's2st', keepOpen: true, voiceDir: 'voices_s2st/lines', lockCams: true, quietTitle: true,
@@ -101,7 +102,7 @@ const ep = module.exports = {
     gun_up: lock({pos: at(-1.2, 0.6, 1.5), look: at(-3.6, -3.8, 3.9), fov: 50}),
     pipfitz: lock({pos: at(-1.6, 2.6, 1.7), look: at(-2.45, -2.15, 1.25), fov: 40}),
     group1: lock({pos: at(-0.6, 7.2, 2.4), look: at(-0.9, -1.0, 1.25), fov: 50}),
-    pip1: single('Pip', A1, A1.Zane, {...MS, drop: 0.22}, G1), pip1c: single('Pip', A1, A1.Ryze, {...MCU, drop: 0.1}, G1),
+    pip1: single('Pip', A1, A1.Zane, {...MS, drop: 0.22}, G1), pip1c: single('Pip', A1, A1.Ryze, {...MCU, drop: -0.04}, G1) /* room above for the hat */,
     fitz1: single('Fitz', A1, A1.Pip, MS, G1), zane1: single('Zane', A1, A1.Pip, MS, G1), brick1: single('Brick', A1, A1.Zane, MS, G1), ryze1: single('Ryze', A1, A1.Pip, MS, G1),
     brick1c: single('Brick', A1, A1.Zane, MCU, G1),
     // scene 2
@@ -111,7 +112,7 @@ const ep = module.exports = {
     zane2c: single('Zane', A2, A2.Jett, MCU, G2), jett2c: single('Jett', A2, A2.Zane, MCU, G2),
     // scene 3
     est3: lock({pos: at(1.2, 9.5, 3.0), pos2: at(1.0, 8.8, 2.9), look: at(-2.0, -1.8, 1.6), fov: 52}),
-    group3: lock({pos: at(-0.6, 5.2, 2.2), look: at(-1.4, -1.6, 1.0), fov: 50}),
+    group3: lock({pos: at(-1.3, 9.5, 3.0), look: at(-1.3, -1.6, 1.0), fov: 50}), // far enough back that the whole half-circle, Pip on the ground included, fits the tall frame
     pip3: sitShot(A3.Pip, G3, {dist: 2.3, fov: 36}), pip3c: sitShot(A3.Pip, G3, {dist: 1.8, fov: 32, drop: 0.1}), pip3cc: sitShot(A3.Pip, G3, {dist: 1.5, fov: 28, drop: 0.02, push: 0.12}),
     ryze3: single('Ryze', A3, A3.Pip, MS, F3('Ryze')), fitz3: single('Fitz', A3, A3.Pip, MS, F3('Fitz')), fitz3c: single('Fitz', A3, A3.Pip, MCU, F3('Fitz')), zane3: single('Zane', A3, A3.Pip, MS, F3('Zane')), zane3c: single('Zane', A3, A3.Pip, MCU, F3('Zane')),
     brick3: single('Brick', A3, A3.Pip, MS, F3('Brick')), jett3: single('Jett', A3, A3.Pip, MS, F3('Jett')), ryze3c: single('Ryze', A3, A3.Pip, MCU, F3('Ryze')),
@@ -223,11 +224,11 @@ const ep = module.exports = {
     {shot: 'pip3c', stage: 's3', line: 'p15', pre: 0.5, post: 0.5, acts: pipHolds('card', 1)},
     {shot: 'pip3c', stage: 's3', line: 'p16', pre: 0.4, post: 0.4, acts: pipHolds('card', 1)},
     {shot: 'zane3', stage: 's3', line: 'z26', pre: 0.2, post: 0.2},
-    {shot: 'jett3', stage: 's3', line: 'j8', pre: 0.1, post: 0.2, acts: {Jett: {look: 'Zane'}}},
+    {shot: 'jett3', stage: 's3', line: 'j8', pre: 0.1, post: 0.2, acts: {Jett: {look: JZ}}},
     {shot: 'zane3', stage: 's3', line: 'z27', pre: 0.1, post: 0.5, acts: {Zane: {look: 'Jett'}}},
     {shot: 'pip3c', stage: 's3', line: 'p17', pre: 0.5, post: 0.6, acts: pipHolds('file', 0.9)},
     {shot: 'jett3', stage: 's3', line: 'j9', pre: 0.4, post: 0.4},
-    {shot: 'jett3', stage: 's3', line: 'j10', pre: 0.2, post: 1.0, acts: {Jett: {look: [[0, 'Pip'], [0.4, 'Zane']]}}},
+    {shot: 'jett3', stage: 's3', line: 'j10', pre: 0.2, post: 1.0, acts: {Jett: {look: [[0, 'Pip'], [0.4, JZ]]}}},
     {shot: 'pip3', stage: 's3', line: 'p18', pre: 0.9, post: 0.8, acts: {Pip: {...s3.Pip, look: 'Fitz'}}},
     {shot: 'fitz3', stage: 's3', line: 'f20', pre: 0.5, post: 0.5},
     {shot: 'pip3c', stage: 's3', line: 'p19', pre: 0.6, post: 0.5, acts: {Pip: {...s3.Pip, look: lt => [A3.Pip[0] + 1.2, 0.4, A3.Pip[2] + 0.3]}}},
