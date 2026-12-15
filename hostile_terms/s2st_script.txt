@@ -1,0 +1,120 @@
+TITLE The Stocking
+# 1 The tank. Late afternoon. Colored lights on the tank. A red sock hangs off the end of the cannon. Pip wears a Santa hat.
+Fitz | Pip. What did you do to the tank. | flat, already tired of this, a statement not a question | =f1
+Pip | I made it happy. | proud, sweet and a little weird
+Fitz | It's a tank. It doesn't get happy. | flat, exhausted
+Pip | Not with that attitude. | sweet, gently scolding
+Zane | Why the hell is there a sock on the cannon? | cocky, annoyed
+Pip | It is a stocking. For Santa. | patient, like explaining to a small child
+Fitz | That's my sock. | slow realization, flat | =f2
+Pip | It is a stocking now. It got promoted. | proud, sweet
+Fitz | I've been looking for that fucking sock for three years. | weary, flat, quietly betrayed
+Zane | Three years? How many socks do you have? | sharp, picking at it, enjoying this
+Fitz | One. Now I have one. | flat, dead inside
+Zane | Santa doesn't come out here, dumbass. | cocky, dismissive
+Pip | Why not? | innocent, curious | =p4
+Zane | It's a war zone. | dry, like it's obvious
+Ryze | Was. | bored drawl, correcting him, one word
+Zane | Whatever. | dry, not worth it
+Brick | How does he get in? | slow, genuinely asking
+Pip | Down the chimney. | obvious, cheerful | =p5
+Fitz | We don't have a chimney. | flat
+Pip | It is a chimney if you are Santa. | earnest, certain
+Zane | That's a cannon. If Santa comes down that, he's going out the front at four hundred miles an hour. | dry, building, explaining physics to idiots
+Brick | Cool. | slow, quietly impressed
+Zane | It's not cool, Brick. It's murder. | annoyed
+Brick | Cool murder. | slow, still impressed
+Ryze | Pip. We haven't had mail in eleven years. Santa is mail. | gravelly, patient, like breaking hard news | =r1
+Pip | That is okay. I sent him a letter. | sweet, completely sure
+Fitz | How? | flat
+Pip | I yelled it at the rock. Really loud. | earnest, as if that's obviously how mail works
+Zane | Oh, for fuck's sake. | done with all of them
+Brick | I have a cookie. | slow, out of nowhere, holding it up | =b3
+Zane | No you don't. | flat, instant
+Brick | I've been saving it. | simple, proud | =b4
+Zane | Since when? | impatient
+Brick | Since there were cookies. | simple, sincere
+Zane | Brick, that cookie is like eleven years old. | slowing down, a little disgusted
+Brick | It's for something special. | simple and sincere
+Zane | Nothing special has happened in eleven years. | exasperated, flat
+Brick | Yeah. So I'm still saving it. | plain, no self-pity, just a fact
+Fitz | Can I have my sock back? | tired, hopeful | =f5
+Pip | After Christmas. | sweet, firm | =p8
+# 2 The tank. That night. Dark and blue, the lights glow.
+Ryze | Fitz. | caught off guard, a loud whisper | =r2
+Fitz | Sarge. | caught, a whisper
+Ryze | What the hell are you doing out here? | suspicious gruff whisper
+Fitz | Sleepwalking. | flat whisper, obviously lying
+Ryze | Your eyes are open. | flat gruff whisper
+Fitz | I'm very good at it. | flat whisper, not even trying
+Fitz | What are you doing out here? | flat whisper, turning it around on him
+Ryze | Inspecting the perimeter. | gruff whisper, lying
+Fitz | Of the sock? | dry whisper
+Ryze | The sock is on the perimeter. | gruff whisper, doubling down
+Zane | Oh, come on. | a frustrated whisper, caught | =z8
+Zane | I'm on patrol. | defensive whisper, lying
+Fitz | You don't patrol. | dry whisper
+Zane | I'm patrolling now. Shut up. | defensive whisper
+Brick | Is this where we're being Santa? | loud, cheerful, way too loud for night time
+Zane | Brick! | sharp hissed whisper
+Brick | Is this where we're being Santa. | the same line again as a very slow careful whisper
+Jett | Wow. Logging all of you out after curfew. | swagger, quick, delighted to catch them
+Zane | There's no curfew. | annoyed whisper | =z11
+Jett | There is now. It started when you left. | smug, quick
+Ryze | All right. Everybody show. I brought the bullet. | gruff low whisper, giving in | =r4
+Fitz | That's our only bullet. | flat whisper, alarmed underneath
+Ryze | We weren't using it. | gruff whisper, defensive
+Fitz | Fine. I brought my other sock. | flat whisper, a little embarrassed
+Zane | Why? | confused whisper
+Fitz | So it's a pair. One sock is just sad. | flat whisper, then annoyed at himself for saying it
+Brick | I brought the cookie. | proud, simple
+Zane | Brick. | softer, not angry this time
+Brick | This is special. | simple, sincere, certain
+Jett | Zane wrote him a card. | snitching, quick, pleased with himself
+Zane | I did not write him a fucking card. | too fast, defensive whisper
+Jett | Four drafts. | flat, precise
+Zane | Three of them were practice! | defensive outburst, cracking
+Fitz | Jett. What'd you bring? | dry whisper | =f12
+Jett | His file. | quieter than usual
+Ryze | You stole a personnel file? | gruff whisper, appalled
+Jett | Borrowed. For eleven years. | smug, quick
+Jett | There's nothing bad in it. | quiet, sincere, a little thrown by it
+Zane | Nobody tells him. | low, serious, an order
+Brick | Tells him what? | loud, confused
+Zane | Brick! | hissed
+# 3 The tank. Christmas morning. Bright. The sock is full.
+Pip | He came. | quiet, amazed, delighted | =p9
+Zane | Huh. Weird. | way too casual, fake | =z16
+Pip | A bullet. | delighted | =p10
+Ryze | Santa must've heard we were low. | gravelly, playing along badly | =r7
+Pip | A sock. | happy | =p11
+Fitz | Matches the other one. Weird. | flat, playing along, not looking at anybody
+Pip | A cookie. | happy, a little surprised | =p12
+Brick | It's a good cookie. I've had it a long time. | too fast, proud, giving himself away
+Zane | Brick! | hissed
+Brick | Santa has. Santa's had it a long time. | slow, correcting himself badly
+Pip | A card. Merry Christmas, kid. You're all right. | reading slowly and carefully, touched | =p13
+Pip | Then there is a lot of scribbling. Then it says, don't tell anybody. | reading slowly, puzzled
+Zane | Santa's got shit handwriting. | too casual, covering
+Jett | Four drafts. | flat, under his breath
+Zane | Three! | hissed, defensive | =z18
+Pip | And a file. Nothing bad in it. | quiet, moved, a small pause before the last part | =p14
+Jett | Santa checked it twice. | soft, a small smile in the voice
+Jett | Didn't find anything. Not for lack of trying. | swagger back on, quick, covering
+Pip | I know there is no Santa. | quiet, calm, not sad, just honest
+Fitz | Then why the hell is my sock on the cannon? | soft, careful, the deadpan cracking
+Pip | I hang it every year. | soft and simple
+Pip | It is always just a sock. | soft, no self-pity, which makes it worse
+Ryze | Well. | low, gravel softened, no idea what to say
+Ryze | Mail's slow out here. | low, gentle, holding something back
+Pip | Thank you, Santa. | almost a whisper, happy and choked up at once
+Brick | You're welcome. | slow, sincere, instantly
+Zane | Brick! | exasperated hiss
+Fitz | Can I have my sock back now? | tired, hopeful
+Pip | After Christmas. | sweet, firm | =p8
+Fitz | It is Christmas. | flat
+Pip | After this one. | sweet, unbothered
+Fitz | God damn it. | flat, defeated
+Zane | Is it snowing? | flat, looking up, confused
+Jett | That's not allowed. This is a desert. | official, a little rattled
+Ryze | Nobody look at it. | bored drawl, an order, hitting the last word

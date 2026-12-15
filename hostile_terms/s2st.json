@@ -44,56 +44,92 @@
   [
    "p1",
    "Pip",
-   "I decorated.",
-   "proud and happy"
+   "I made it happy.",
+   "proud, sweet and a little weird"
   ],
   [
-   "z1",
-   "Zane",
-   "Why is there a sock on the cannon?",
-   "annoyed, demanding"
+   "f2",
+   "Fitz",
+   "It's a tank. It doesn't get happy.",
+   "flat, exhausted"
   ],
   [
    "p2",
    "Pip",
-   "It's a stocking. For Santa.",
-   "patient, like explaining to a child"
+   "Not with that attitude.",
+   "sweet, gently scolding"
   ],
   [
-   "f2",
+   "z1",
+   "Zane",
+   "Why the hell is there a sock on the cannon?",
+   "cocky, annoyed"
+  ],
+  [
+   "p3",
+   "Pip",
+   "It is a stocking. For Santa.",
+   "patient, like explaining to a small child"
+  ],
+  [
+   "f3",
    "Fitz",
    "That's my sock.",
    "slow realization, flat"
   ],
   [
-   "p3",
+   "p4",
    "Pip",
-   "It was your sock.",
-   "gentle, matter-of-fact"
+   "It is a stocking now. It got promoted.",
+   "proud, sweet"
   ],
   [
-   "f3",
+   "f4",
    "Fitz",
-   "I've been looking for that for three years.",
-   "weary, quietly betrayed"
+   "I've been looking for that fucking sock for three years.",
+   "weary, flat, quietly betrayed"
   ],
   [
    "z2",
    "Zane",
-   "Santa doesn't come out here.",
-   "dismissive, cocky"
+   "Three years? How many socks do you have?",
+   "sharp, picking at it, enjoying this"
   ],
   [
-   "p4",
+   "f5",
+   "Fitz",
+   "One. Now I have one.",
+   "flat, dead inside"
+  ],
+  [
+   "z3",
+   "Zane",
+   "Santa doesn't come out here, dumbass.",
+   "cocky, dismissive"
+  ],
+  [
+   "p5",
    "Pip",
    "Why not?",
    "innocent, curious"
   ],
   [
-   "z3",
+   "z4",
    "Zane",
-   "Liability.",
-   "one dry word, totally serious"
+   "It's a war zone.",
+   "dry, like it's obvious"
+  ],
+  [
+   "r1",
+   "Ryze",
+   "Was.",
+   "bored drawl, correcting him, one word"
+  ],
+  [
+   "z5",
+   "Zane",
+   "Whatever.",
+   "dry, not worth it"
   ],
   [
    "b1",
@@ -102,27 +138,27 @@
    "slow, genuinely asking"
   ],
   [
-   "p5",
+   "p6",
    "Pip",
    "Down the chimney.",
    "obvious, cheerful"
   ],
   [
-   "f4",
+   "f6",
    "Fitz",
    "We don't have a chimney.",
    "flat"
   ],
   [
-   "p6",
+   "p7",
    "Pip",
-   "It's a chimney if you're Santa.",
+   "It is a chimney if you are Santa.",
    "earnest, certain"
   ],
   [
-   "z4",
+   "z6",
    "Zane",
-   "If Santa comes down that, he's leaving out the front at four hundred miles an hour.",
+   "That's a cannon. If Santa comes down that, he's going out the front at four hundred miles an hour.",
    "dry, building, explaining physics to idiots"
   ],
   [
@@ -132,127 +168,211 @@
    "slow, quietly impressed"
   ],
   [
-   "r1",
+   "z7",
+   "Zane",
+   "It's not cool, Brick. It's murder.",
+   "annoyed"
+  ],
+  [
+   "b3",
+   "Brick",
+   "Cool murder.",
+   "slow, still impressed"
+  ],
+  [
+   "r2",
    "Ryze",
    "Pip. We haven't had mail in eleven years. Santa is mail.",
    "gravelly, patient, like breaking hard news"
   ],
   [
-   "p7",
+   "p8",
    "Pip",
-   "That's okay. I believe enough for everybody.",
-   "soft, warm, completely sure"
+   "That is okay. I sent him a letter.",
+   "sweet, completely sure"
   ],
   [
-   "b3",
+   "f7",
+   "Fitz",
+   "How?",
+   "flat"
+  ],
+  [
+   "p9",
+   "Pip",
+   "I yelled it at the rock. Really loud.",
+   "earnest, as if that's obviously how mail works"
+  ],
+  [
+   "z8",
+   "Zane",
+   "Oh, for fuck's sake.",
+   "done with all of them"
+  ],
+  [
+   "b4",
    "Brick",
    "I have a cookie.",
-   "slow, out of nowhere, offering it up"
+   "slow, out of nowhere, holding it up"
   ],
   [
-   "z5",
+   "z9",
    "Zane",
    "No you don't.",
    "flat, instant"
   ],
   [
-   "b4",
+   "b5",
    "Brick",
    "I've been saving it.",
    "simple, proud"
   ],
   [
-   "z6",
+   "z10",
    "Zane",
-   "For what?",
+   "Since when?",
    "impatient"
-  ],
-  [
-   "b5",
-   "Brick",
-   "Something special.",
-   "simple and sincere"
-  ],
-  [
-   "z7",
-   "Zane",
-   "Brick. It's been eleven years.",
-   "exasperated, slower"
   ],
   [
    "b6",
    "Brick",
-   "Nothing's been special.",
-   "plain and simple, no self-pity, just a fact"
+   "Since there were cookies.",
+   "simple, sincere"
   ],
   [
-   "f5",
+   "z11",
+   "Zane",
+   "Brick, that cookie is like eleven years old.",
+   "slowing down, a little disgusted"
+  ],
+  [
+   "b7",
+   "Brick",
+   "It's for something special.",
+   "simple and sincere"
+  ],
+  [
+   "z12",
+   "Zane",
+   "Nothing special has happened in eleven years.",
+   "exasperated, flat"
+  ],
+  [
+   "b8",
+   "Brick",
+   "Yeah. So I'm still saving it.",
+   "plain, no self-pity, just a fact"
+  ],
+  [
+   "f8",
    "Fitz",
    "Can I have my sock back?",
    "tired, hopeful"
   ],
   [
-   "p8",
+   "p10",
    "Pip",
    "After Christmas.",
    "sweet, firm"
   ],
   [
-   "r2",
+   "r3",
    "Ryze",
    "Fitz.",
    "caught off guard, a loud whisper"
   ],
   [
-   "f6",
+   "f9",
    "Fitz",
    "Sarge.",
    "caught, a whisper"
   ],
   [
-   "r3",
+   "r4",
    "Ryze",
-   "What are you doing out here?",
-   "suspicious whisper"
+   "What the hell are you doing out here?",
+   "suspicious gruff whisper"
   ],
   [
-   "f7",
+   "f10",
    "Fitz",
    "Sleepwalking.",
    "flat whisper, obviously lying"
   ],
   [
-   "z8",
-   "Zane",
-   "Oh, come on.",
-   "a frustrated whisper, caught"
+   "r5",
+   "Ryze",
+   "Your eyes are open.",
+   "flat gruff whisper"
   ],
   [
-   "z9",
-   "Zane",
-   "I'm on patrol.",
-   "defensive whisper, lying"
+   "f11",
+   "Fitz",
+   "I'm very good at it.",
+   "flat whisper, not even trying"
   ],
   [
-   "f8",
+   "f12",
+   "Fitz",
+   "What are you doing out here?",
+   "flat whisper, turning it around on him"
+  ],
+  [
+   "r6",
+   "Ryze",
+   "Inspecting the perimeter.",
+   "gruff whisper, lying"
+  ],
+  [
+   "f13",
    "Fitz",
    "Of the sock?",
    "dry whisper"
   ],
   [
-   "b7",
+   "r7",
+   "Ryze",
+   "The sock is on the perimeter.",
+   "gruff whisper, doubling down"
+  ],
+  [
+   "z13",
+   "Zane",
+   "Oh, come on.",
+   "a frustrated whisper, caught"
+  ],
+  [
+   "z14",
+   "Zane",
+   "I'm on patrol.",
+   "defensive whisper, lying"
+  ],
+  [
+   "f14",
+   "Fitz",
+   "You don't patrol.",
+   "dry whisper"
+  ],
+  [
+   "z15",
+   "Zane",
+   "I'm patrolling now. Shut up.",
+   "defensive whisper"
+  ],
+  [
+   "b9",
    "Brick",
    "Is this where we're being Santa?",
    "loud, cheerful, way too loud for night time"
   ],
   [
-   "z10",
+   "z16",
    "Zane",
    "Brick!",
    "sharp hissed whisper"
   ],
   [
-   "b8",
+   "b10",
    "Brick",
    "Is this where we're being Santa.",
    "the same line again as a very slow careful whisper"
@@ -260,11 +380,11 @@
   [
    "j1",
    "Jett",
-   "Logging everyone out after curfew.",
-   "smug, quick, official"
+   "Wow. Logging all of you out after curfew.",
+   "swagger, quick, delighted to catch them"
   ],
   [
-   "z11",
+   "z17",
    "Zane",
    "There's no curfew.",
    "annoyed whisper"
@@ -276,55 +396,55 @@
    "smug, quick"
   ],
   [
-   "r4",
+   "r8",
    "Ryze",
    "All right. Everybody show. I brought the bullet.",
    "gruff low whisper, giving in"
   ],
   [
-   "f9",
+   "f15",
    "Fitz",
    "That's our only bullet.",
-   "flat, alarmed underneath"
+   "flat whisper, alarmed underneath"
   ],
   [
-   "r5",
+   "r9",
    "Ryze",
-   "Boy needs it more.",
-   "gruff, firm"
+   "We weren't using it.",
+   "gruff whisper, defensive"
   ],
   [
-   "f10",
+   "f16",
    "Fitz",
-   "For what?",
-   "dry"
+   "Fine. I brought my other sock.",
+   "flat whisper, a little embarrassed"
   ],
   [
-   "r6",
-   "Ryze",
-   "Christmas.",
-   "gruff, after a little hesitation, he has no idea"
+   "z18",
+   "Zane",
+   "Why?",
+   "confused whisper"
   ],
   [
-   "f11",
+   "f17",
    "Fitz",
-   "I brought my other sock. So he's got a pair.",
-   "flat, quietly kind, a little embarrassed"
+   "So it's a pair. One sock is just sad.",
+   "flat whisper, then annoyed at himself for saying it"
   ],
   [
-   "b9",
+   "b11",
    "Brick",
    "I brought the cookie.",
    "proud, simple"
   ],
   [
-   "z12",
+   "z19",
    "Zane",
    "Brick.",
    "softer, not angry this time"
   ],
   [
-   "b10",
+   "b12",
    "Brick",
    "This is special.",
    "simple, sincere, certain"
@@ -336,10 +456,10 @@
    "snitching, quick, pleased with himself"
   ],
   [
-   "z13",
+   "z20",
    "Zane",
-   "I did not write him a card.",
-   "too fast, defensive"
+   "I did not write him a fucking card.",
+   "too fast, defensive whisper"
   ],
   [
    "j4",
@@ -348,222 +468,363 @@
    "flat, precise"
   ],
   [
-   "z14",
+   "z21",
    "Zane",
-   "Three of them were bad!",
+   "Three of them were practice!",
    "defensive outburst, cracking"
   ],
   [
-   "f12",
+   "f18",
    "Fitz",
    "Jett. What'd you bring?",
-   "dry"
+   "dry whisper"
   ],
   [
    "j5",
    "Jett",
-   "His file. Eleven years, and there's nothing bad in it.",
-   "quieter than usual, sincere, a little proud of him"
+   "His file.",
+   "quieter than usual"
   ],
   [
-   "z15",
+   "r10",
+   "Ryze",
+   "You stole a personnel file?",
+   "gruff whisper, appalled"
+  ],
+  [
+   "j6",
+   "Jett",
+   "Borrowed. For eleven years.",
+   "smug, quick"
+  ],
+  [
+   "j7",
+   "Jett",
+   "There's nothing bad in it.",
+   "quiet, sincere, a little thrown by it"
+  ],
+  [
+   "z22",
    "Zane",
    "Nobody tells him.",
    "low, serious, an order"
   ],
   [
-   "p9",
+   "b13",
+   "Brick",
+   "Tells him what?",
+   "loud, confused"
+  ],
+  [
+   "z23",
+   "Zane",
+   "Brick!",
+   "hissed"
+  ],
+  [
+   "p11",
    "Pip",
    "He came.",
    "quiet, amazed, delighted"
   ],
   [
-   "z16",
+   "z24",
    "Zane",
    "Huh. Weird.",
    "way too casual, fake"
   ],
   [
-   "p10",
+   "p12",
    "Pip",
    "A bullet.",
    "delighted"
   ],
   [
-   "r7",
+   "r11",
    "Ryze",
    "Santa must've heard we were low.",
    "gravelly, playing along badly"
   ],
   [
-   "p11",
+   "p13",
    "Pip",
    "A sock.",
    "happy"
   ],
   [
-   "f13",
+   "f19",
    "Fitz",
-   "Santa's very thorough.",
-   "flat, playing along"
+   "Matches the other one. Weird.",
+   "flat, playing along, not looking at anybody"
   ],
   [
-   "p12",
+   "p14",
    "Pip",
    "A cookie.",
    "happy, a little surprised"
   ],
   [
-   "b11",
+   "b14",
    "Brick",
-   "It's a good cookie.",
-   "too fast, giving himself away"
+   "It's a good cookie. I've had it a long time.",
+   "too fast, proud, giving himself away"
   ],
   [
-   "p13",
+   "z25",
+   "Zane",
+   "Brick!",
+   "hissed"
+  ],
+  [
+   "b15",
+   "Brick",
+   "Santa has. Santa's had it a long time.",
+   "slow, correcting himself badly"
+  ],
+  [
+   "p15",
    "Pip",
    "A card. Merry Christmas, kid. You're all right.",
    "reading slowly and carefully, touched"
   ],
   [
-   "z17",
+   "p16",
+   "Pip",
+   "Then there is a lot of scribbling. Then it says, don't tell anybody.",
+   "reading slowly, puzzled"
+  ],
+  [
+   "z26",
    "Zane",
-   "Santa's got terrible handwriting.",
+   "Santa's got shit handwriting.",
    "too casual, covering"
   ],
   [
-   "j6",
+   "j8",
    "Jett",
    "Four drafts.",
    "flat, under his breath"
   ],
   [
-   "z18",
+   "z27",
    "Zane",
    "Three!",
    "hissed, defensive"
   ],
   [
-   "p14",
+   "p17",
    "Pip",
    "And a file. Nothing bad in it.",
    "quiet, moved, a small pause before the last part"
   ],
   [
-   "j7",
+   "j9",
    "Jett",
    "Santa checked it twice.",
-   "soft, warm, a small smile in the voice"
+   "soft, a small smile in the voice"
   ],
   [
-   "p15",
-   "Pip",
-   "I know there's no Santa.",
-   "quiet, calm, not sad, just honest"
-  ],
-  [
-   "f14",
-   "Fitz",
-   "Then why'd you hang the sock?",
-   "soft, careful, the deadpan is gone"
-  ],
-  [
-   "p16",
-   "Pip",
-   "I hang it every year. Nobody ever came.",
-   "soft and simple, no self-pity, which makes it worse"
-  ],
-  [
-   "p17",
-   "Pip",
-   "So this year I said it out loud.",
-   "soft, a little shy"
-  ],
-  [
-   "f15",
-   "Fitz",
-   "Why?",
-   "barely above a whisper"
+   "j10",
+   "Jett",
+   "Didn't find anything. Not for lack of trying.",
+   "swagger back on, quick, covering"
   ],
   [
    "p18",
    "Pip",
-   "So somebody would hear.",
-   "soft, a small catch in the voice"
+   "I know there is no Santa.",
+   "quiet, calm, not sad, just honest"
   ],
   [
-   "r8",
-   "Ryze",
-   "We heard, son.",
-   "low, gentle, gravel softened, holding back emotion"
+   "f20",
+   "Fitz",
+   "Then why the hell is my sock on the cannon?",
+   "soft, careful, the deadpan cracking"
   ],
   [
    "p19",
    "Pip",
-   "Everybody came.",
-   "almost a whisper, happy and choked up at once"
+   "I hang it every year.",
+   "soft and simple"
   ],
   [
    "p20",
    "Pip",
-   "Merry Christmas, everybody.",
-   "warm, bright through tears"
+   "It is always just a sock.",
+   "soft, no self-pity, which makes it worse"
   ],
   [
-   "z19",
-   "Zane",
-   "Don't push it.",
-   "gruff, but there's no bite in it"
+   "r12",
+   "Ryze",
+   "Well.",
+   "low, gravel softened, no idea what to say"
   ],
   [
-   "z20",
+   "r13",
+   "Ryze",
+   "Mail's slow out here.",
+   "low, gentle, holding something back"
+  ],
+  [
+   "p21",
+   "Pip",
+   "Thank you, Santa.",
+   "almost a whisper, happy and choked up at once"
+  ],
+  [
+   "b16",
+   "Brick",
+   "You're welcome.",
+   "slow, sincere, instantly"
+  ],
+  [
+   "z28",
    "Zane",
-   "Merry Christmas, kid.",
-   "quiet, gentle, sincere, he means it"
+   "Brick!",
+   "exasperated hiss"
+  ],
+  [
+   "f21",
+   "Fitz",
+   "Can I have my sock back now?",
+   "tired, hopeful"
+  ],
+  [
+   "p22",
+   "Pip",
+   "After Christmas.",
+   "sweet, firm"
+  ],
+  [
+   "f22",
+   "Fitz",
+   "It is Christmas.",
+   "flat"
+  ],
+  [
+   "p23",
+   "Pip",
+   "After this one.",
+   "sweet, unbothered"
+  ],
+  [
+   "f23",
+   "Fitz",
+   "God damn it.",
+   "flat, defeated"
+  ],
+  [
+   "z29",
+   "Zane",
+   "Is it snowing?",
+   "flat, looking up, confused"
+  ],
+  [
+   "j11",
+   "Jett",
+   "That's not allowed. This is a desert.",
+   "official, a little rattled"
+  ],
+  [
+   "r14",
+   "Ryze",
+   "Nobody look at it.",
+   "bored drawl, an order, hitting the last word"
   ]
  ],
  "only": [
+  "p1#1",
+  "f2#1",
+  "p2#1",
   "z1#1",
-  "f3#1",
-  "z3#1",
-  "b1#1",
+  "p3#1",
+  "p4#1",
   "f4#1",
+  "z2#1",
+  "f5#1",
+  "z3#1",
   "z4#1",
-  "b2#1",
+  "r1#1",
   "z5#1",
-  "z6#1",
-  "b5#1",
-  "z7#1",
-  "b6#1",
+  "b1#1",
   "f6#1",
+  "p7#1",
+  "z6#1",
+  "b2#1",
+  "z7#1",
+  "b3#1",
+  "p8#1",
   "f7#1",
+  "p9#1",
+  "z8#1",
   "z9#1",
-  "f8#1",
-  "b7#1",
   "z10#1",
+  "b6#1",
+  "z11#1",
+  "b7#1",
+  "z12#1",
   "b8#1",
+  "f9#1",
+  "r4#1",
+  "f10#1",
+  "r5#1",
+  "f11#1",
+  "f12#1",
+  "r6#1",
+  "f13#1",
+  "r7#1",
+  "z14#1",
+  "f14#1",
+  "z15#1",
+  "b9#1",
+  "z16#1",
+  "b10#1",
   "j1#1",
   "j2#1",
-  "f9#1",
-  "f10#1",
-  "f11#1",
-  "b9#1",
-  "z12#1",
-  "b10#1",
-  "j3#1",
-  "z13#1",
-  "j4#1",
-  "j5#1",
-  "z15#1",
-  "z16#1",
-  "f13#1",
+  "f15#1",
+  "r9#1",
+  "f16#1",
+  "z18#1",
+  "f17#1",
   "b11#1",
-  "z17#1",
+  "z19#1",
+  "b12#1",
+  "j3#1",
+  "z20#1",
+  "j4#1",
+  "z21#1",
+  "j5#1",
+  "r10#1",
   "j6#1",
   "j7#1",
-  "f14#1",
-  "f15#1",
-  "z19#1",
-  "z20#1"
+  "z22#1",
+  "b13#1",
+  "z23#1",
+  "z24#1",
+  "f19#1",
+  "b14#1",
+  "z25#1",
+  "b15#1",
+  "p16#1",
+  "z26#1",
+  "j8#1",
+  "j9#1",
+  "j10#1",
+  "p18#1",
+  "f20#1",
+  "p19#1",
+  "p20#1",
+  "r12#1",
+  "r13#1",
+  "p21#1",
+  "b16#1",
+  "z28#1",
+  "f21#1",
+  "f22#1",
+  "p23#1",
+  "f23#1",
+  "z29#1",
+  "j11#1",
+  "r14#1"
  ]
 }
