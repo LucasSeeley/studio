@@ -66,7 +66,7 @@ function state(t, prevBeat) {
   const bi = ep.beats.findIndex(b => t >= b.start && t < b.start + b.len); const b = ep.beats[bi < 0 ? ep.beats.length - 1 : bi];
   const lt = t - b.start, actors = {};
   const stage = ep.stages[b.stage] || {};
-  for (const [name, base] of Object.entries(stage)) if (name !== 'props') actors[name] = {...base};
+  for (const [name, base] of Object.entries(stage)) if (name !== 'props' && name !== 'env' && name !== 'radio') actors[name] = {...base};
   for (const [name, a] of Object.entries(b.acts || {})) {
     const s = actors[name] = {...(actors[name] || {}), ...a};
     if (a.poseAt !== undefined) { s.poseT = (lt - a.poseAt) / (a.poseDur || 0.7); if (s.poseT < 0 && !a.poseBefore) delete s.pose; }
@@ -115,13 +115,14 @@ function state(t, prevBeat) {
   const props = {};
   for (const [k, p] of Object.entries({...(stage.props || {}), ...(b.props || {})})) { props[k] = {...p}; for (const f of Object.keys(p)) if (typeof p[f] === 'function') props[k][f] = p[f](lt, b); }
   const rv = b.radio ?? stage.radio; const radio = ep.radioSet ? (typeof rv === 'function' ? rv(lt, b) : (rv ?? 0)) : undefined; // the tank radio's dial light
-  return {t, cam, actors, props, radio};
+  const env = {}; for (const [k, v] of Object.entries({...(stage.env || {}), ...(b.env || {})})) env[k] = typeof v === 'function' ? v(lt, b) : v; // Christmas special: night, lights, the sock, snow, the hat
+  return {t, cam, actors, props, radio, ...env};
 }
 
 // ---- phone cut: a close-up must show the speaker's face, with nobody in the way. If the hand-set angle sees the back of
 // his helmet or someone's body blocks him, swing the camera round him (same distance, same height) until both are fine.
 const camFixes = [];
-async function fixCams(p) { if (!VERT) return;
+async function fixCams(p) { if (!VERT || ep.lockCams) return; // lockCams: every shot was set by hand for the phone frame; never swing one
   const rot = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)], norm = v => { const n = Math.hypot(...v) || 1; return [v[0] / n, v[1] / n]; };
   for (const [i, b] of ep.beats.entries()) {
     if (!CAMS[b.shot]) continue;
@@ -223,7 +224,7 @@ function soundtrack() {
       ins.push('-i', thud); f.push(`[${n}]volume=0.9,adelay=${Math.round((b.start + at) * 1000)}:all=1[v${n}]`); mix.push(`[v${n}]`); n++;
     }
   }
-  if (ep.title && S2) { // season 2 title sting (theme_s2.py): a short roll, then impact + ringing brass exactly as the card appears
+  if (ep.title && S2 && !ep.quietTitle) { // season 2 title sting (theme_s2.py): a short roll, then impact + ringing brass exactly as the card appears
     ins.push('-i', path.resolve('web/outro_s2.wav')); f.push(`[${n}]volume=0.75,adelay=${Math.round((ep.title.at - 0.8) * 1000)}:all=1[v${n}]`); mix.push(`[v${n}]`); n++;
   } else if (ep.title) { // title sting: a snare roll into a low boom
     const snare = path.join(OUT, 'snare.wav');

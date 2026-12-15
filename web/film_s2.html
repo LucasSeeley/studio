@@ -56,9 +56,9 @@ const side = fn => { const s0 = seed; seed = 4242; const v = fn(); seed = s0; re
 // ---------- sky: saturated blue with big soft cartoon clouds ----------
 const HORIZON = new THREE.Color(0xf0d6b0), ZENITH = new THREE.Color(0x2f78d0); // late afternoon: warm dusty horizon under a deep blue
 const skyMat = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: {hz: {value: HORIZON}, zn: {value: ZENITH}, sunDir: {value: new THREE.Vector3()}},
+  uniforms: {hz: {value: HORIZON.clone()}, zn: {value: ZENITH.clone()}, sunDir: {value: new THREE.Vector3()}, nt: {value: 0}},
   vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform vec3 hz; uniform vec3 zn; uniform vec3 sunDir; varying vec3 vD;
+  fragmentShader: `uniform vec3 hz; uniform vec3 zn; uniform vec3 sunDir; uniform float nt; varying vec3 vD;
     float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
     float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * n(p); p *= 2.03; a *= 0.5; } return v; }
@@ -68,8 +68,9 @@ const skyMat = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false
       vec2 p = vD.xz / (vD.y + 0.18) * 1.3;                       // cloud layer
       float cl = smoothstep(0.52, 0.72, fbm(p + vec2(3.1, 7.7))) * smoothstep(0.02, 0.2, vD.y);
       float shade = smoothstep(0.45, 0.85, fbm(p * 1.3 + vec2(1.7, 2.9)));
-      c = mix(c, mix(vec3(1.0), vec3(0.82, 0.88, 0.96), shade * 0.6), cl * 0.92);
-      c += vec3(1.0, 0.85, 0.6) * pow(max(dot(vD, sunDir), 0.0), 200.0) * 2.0;   // sun disc glow
+      c = mix(c, mix(vec3(1.0), vec3(0.82, 0.88, 0.96), shade * 0.6) * mix(1.0, 0.13, nt), cl * mix(0.92, 0.7, nt));
+      c += mix(vec3(1.0, 0.85, 0.6) * pow(max(dot(vD, sunDir), 0.0), 200.0) * 2.0, vec3(0.85, 0.9, 1.0) * smoothstep(0.9993, 0.9996, dot(vD, sunDir)) * 1.4 + vec3(0.5, 0.6, 0.9) * pow(max(dot(vD, sunDir), 0.0), 60.0) * 0.35, nt);   // sun disc glow (at night: the moon)
+      { vec2 sp = floor(vD.xz / (vD.y + 0.25) * 260.0); float st = step(0.9965, h(sp)) * (0.5 + 0.5 * h(sp + 3.7)); c += vec3(0.9, 0.93, 1.0) * st * nt * smoothstep(0.08, 0.35, vD.y) * (1.0 - cl); } // stars
       gl_FragColor = vec4(c, 1.0); }`});
 const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 48, 24), skyMat); scene.add(sky);
 const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(Number(Q.get('sunpolar') || 70)), THREE.MathUtils.degToRad(Number(Q.get('sunaz') || 125)));
@@ -84,13 +85,13 @@ skyMat.uniforms.sunDir.value.copy(sunDir);
     float hzf = smoothstep(14.0, 150.0, vFogDepth) * exp(-max(vFogW.y, 0.0) / ${+(Q.get('hfh') || 9)}.0) * ${(+(Q.get('hfk') || 0.32)).toFixed(3)};
     fogFactor = 1.0 - (1.0 - fogFactor) * (1.0 - hzf);
     float sgl = pow(max(dot(normalize(vFogW - cameraPosition), ${S}), 0.0), 3.0);
-    gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, vec3(1.0, 0.8, 0.55), sgl * 0.65), fogFactor);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, min(fogColor * 1.25 + vec3(0.18, 0.12, 0.05), vec3(1.0, 0.8, 0.55)), sgl * 0.65), fogFactor);
   #endif`; }
 scene.fog = new THREE.Fog(0xe8c49a, +(Q.get('fog0') || 40), 420); // warm aerial haze: the far canyon falls back
 
 // ---------- light: bright cartoon sun, lots of sky fill so nothing goes muddy ----------
-scene.add(new THREE.HemisphereLight(0xc9e2ff, 0xd8955a, +(Q.get('hemi') || 0.45))); // cool sky above, warm sand bounce below
-{ const fill = new THREE.DirectionalLight(0xffe9d2, +(Q.get('fill') || 0.15)); fill.position.set(-30, 25, 60); scene.add(fill); }
+const hemiL = new THREE.HemisphereLight(0xc9e2ff, 0xd8955a, +(Q.get('hemi') || 0.45)); scene.add(hemiL); // cool sky above, warm sand bounce below
+const fillL = new THREE.DirectionalLight(0xffe9d2, +(Q.get('fill') || 0.15)); fillL.position.set(-30, 25, 60); scene.add(fillL);
 const sun = new THREE.DirectionalLight(0xffc68a, +(Q.get('sun') || 4.3)); // golden late-afternoon sun: the shape and the long shadows
 const camKey = new THREE.DirectionalLight(0xfff0e0, +(Q.get('key') || 0.55)); // soft fill from the lens side: faces never go dark
 const rim = new THREE.DirectionalLight(0xffe0b0, +(Q.get('rim') || 1.0)); scene.add(rim, rim.target); // warm edge light from behind every shot: separates soldiers from the set
@@ -561,6 +562,89 @@ const HELD = {};
   layer(0.018, 0xd8a866, 1, 0); layer(0.006, 0x8fbf4a, 1.06, 0.022, 0.7); layer(0.009, 0xe39a96, 1.03, 0.028, 0.6); layer(0.018, 0xd8a866, 1, 0.039);
   g.visible = false; scene.add(g); HELD.sandwich = g; }
 
+// ---------- Christmas (The Stocking): lights on the tank, a sock on a string from the cannon, things to hold, a Santa hat, snow, night ----------
+// all hidden unless a frame asks (st.xmas = 1 lights + sock on; st.sock = how full the hanging sock is; st.night 0..1; st.snow 0..1; st.hat = who wears it)
+const XM = {bulbs: [], mats: []};
+{ const ghost = o => { o.traverse(c => { c.userData.ghost = true; }); return o; }; // decorations never block a camera, a walk or the sun check
+  const cols = [0xff2a22, 0x2ee05a, 0x3a7bff, 0xffb021, 0xff4fd0];
+  XM.mats = cols.map(c => new THREE.MeshStandardMaterial({color: c, emissive: new THREE.Color(c), emissiveIntensity: 3.2, roughness: 0.3}));
+  const wireM = M(0x14361c, 0.7), V = THREE.Vector3;
+  const string = (pts, parent, every = 0.3, r = 0.045) => { // a green wire through the points with a bulb every ~30 cm
+    const curve = new THREE.CatmullRomCurve3(pts), L = curve.getLength(), w = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(8, Math.round(L * 12)), 0.012, 5, false), wireM); parent.add(ghost(w));
+    const n = Math.max(2, Math.round(L / every)); for (let i = 0; i <= n; i++) { const k = XM.bulbs.length % cols.length, b = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), XM.mats[k]); b.scale.set(0.8, 1.25, 0.8); b.position.copy(curve.getPointAt(i / n)).add(new V(0, -r * 0.9, 0)); parent.add(ghost(b)); XM.bulbs.push(b); } };
+  XM.group = new THREE.Group(); tank.add(XM.group); XM.tgroup = new THREE.Group(); turret.add(XM.tgroup);
+  // round the gun barrel: a loose spiral from the mantlet to the muzzle brake
+  { const pts = []; for (let i = 0; i <= 40; i++) { const x = 2.0 + i / 40 * 3.65, a = i / 40 * Math.PI * 2 * 4.2; pts.push(new V(x, 0.38 + Math.cos(a) * 0.17, Math.sin(a) * 0.17)); } string(pts, XM.tgroup, 0.28, 0.05); }
+  // along the hull's edge on the meeting-spot side: swags hung between hooks a metre apart
+  { const pts = []; for (let x = -3.1; x <= 3.11; x += 0.25) { const f = ((x + 3.1) % 1.0) / 1.0; pts.push(new V(x, 1.72 - Math.sin(f * Math.PI) * 0.14, -2.13)); } string(pts, XM.group, 0.3, 0.05); }
+  // round the turret ring
+  { const pts = []; for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI * 2; pts.push(new V(0.1 + Math.cos(a) * 1.35, -0.02 + Math.sin(a * 3) * 0.03, Math.sin(a) * 1.35)); } string(pts, XM.tgroup, 0.33, 0.05); }
+  XM.group.visible = XM.tgroup.visible = false;
+  // a red sock with a white band at the top (Fitz's: Pip calls it a stocking). Origin at the top of the band, hanging down -y, toe pointing +z.
+  XM.makeSock = (full = 0) => { const g = new THREE.Group(), red = M(0xc8231e, 0.9), white = M(0xf2efe6, 0.95), fat = 1 + full * 0.45;
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.068 * fat, 0.062 * fat, 0.34, 16), red); leg.position.y = -0.24; g.add(leg);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.074 * fat, 0.072 * fat, 0.09, 16), white); band.position.y = -0.045; g.add(band);
+    for (const y of [-0.115, -0.135]) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.0705 * fat, 0.0705 * fat, 0.01, 16), white); s.position.y = y; g.add(s); } // two stripes
+    const heel = new THREE.Mesh(new THREE.SphereGeometry(0.066 * fat, 14, 10), red); heel.position.set(0, -0.41, 0); g.add(heel);
+    const foot = new THREE.Mesh(new THREE.CapsuleGeometry(0.06 * fat, 0.12, 6, 12), red); foot.rotation.x = Math.PI / 2; foot.position.set(0, -0.43, 0.1); g.add(foot);
+    const toe = new THREE.Mesh(new THREE.SphereGeometry(0.058 * fat, 12, 8), white); toe.scale.set(1, 0.9, 0.7); toe.position.set(0, -0.43, 0.19); g.add(toe);
+    if (full) for (const [x, y, z, r] of [[0.02, -0.02, 0.0, 0.05], [-0.03, 0.01, 0.02, 0.04]]) { const k = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), M(0x8a6a3a, 0.8)); k.position.set(x, y, z); g.add(k); } // things poking out of the top
+    shadowed(g); return ghost(g); };
+  // the sock hanging from the muzzle brake on a string of lights
+  XM.hang = new THREE.Group(); scene.add(XM.hang); XM.hang.visible = false;
+  XM.sockEmpty = XM.makeSock(0); XM.sockFull = XM.makeSock(1); XM.hang.add(XM.sockEmpty, XM.sockFull);
+  scene.updateMatrixWorld(true); XM.anchor = turret.localToWorld(new V(6.02, 0.2, 0));
+  XM.sockTop = +(Q.get('socky') || 2.05);
+  { const top = XM.anchor.clone(), L = top.y - XM.sockTop, pts = []; for (let i = 0; i <= 10; i++) pts.push(new V(Math.sin(i * 1.7) * 0.015, -L * i / 10, Math.cos(i * 1.3) * 0.015));
+    XM.cord = new THREE.Group(); XM.cord.position.copy(top); scene.add(XM.cord); XM.cord.visible = false; string(pts, XM.cord, 0.3, 0.045); ghost(XM.cord); }
+  XM.hang.position.set(XM.anchor.x, XM.sockTop, XM.anchor.z);
+  // a Santa hat: white brim, red cone that flops to the back, white pompom. Built facing -z (the soldiers' rest forward), so the tip droops to +z.
+  { const h = new THREE.Group(), red = M(0xcc1f1c, 0.85), white = M(0xf6f3ec, 1);
+    const cg = new THREE.ConeGeometry(0.145, 0.36, 22, 10, true); cg.translate(0, 0.18, 0); const pa = cg.attributes.position;
+    for (let i = 0; i < pa.count; i++) { const y = pa.getY(i), k = y / 0.36; pa.setZ(i, pa.getZ(i) + 0.2 * k * k); pa.setY(i, y - 0.1 * k * k * k); } cg.computeVertexNormals();
+    const cone = new THREE.Mesh(cg, red); cone.material.side = THREE.DoubleSide; h.add(cone);
+    const brim = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.04, 10, 28), white); brim.rotation.x = Math.PI / 2; brim.position.y = 0.01; h.add(brim);
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), white); pom.position.set(0, 0.36 - 0.1, 0.2); h.add(pom);
+    shadowed(h); ghost(h); h.visible = false; scene.add(h); XM.hat = h; }
+  // snow: soft flakes drifting down round the camera's subject
+  XM.snow = (() => { const n = 2600, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), sd = new Float32Array(n);
+    let s0 = 7; const rr = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < n; i++) { p[i * 3] = rr() * 30 - 15; p[i * 3 + 1] = rr() * 9; p[i * 3 + 2] = rr() * 30 - 15; sd[i] = rr(); }
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('seed', new THREE.BufferAttribute(sd, 1));
+    const m = new THREE.ShaderMaterial({transparent: true, depthWrite: false, fog: false,
+      uniforms: {t: {value: 0}, ctr: {value: new THREE.Vector3()}, px: {value: H / 1280}, amt: {value: 0}},
+      vertexShader: `uniform float t; uniform vec3 ctr; uniform float px; attribute float seed; varying float vA;
+        void main(){ vec3 q = position; q.y -= t * (0.55 + seed * 0.35); q.x += sin(t * 0.6 + seed * 30.0) * 0.35 + t * 0.12; q.z += cos(t * 0.45 + seed * 21.0) * 0.3;
+          q.xz = mod(q.xz - ctr.xz + 15.0, 30.0) - 15.0 + ctr.xz; q.y = mod(q.y, 9.0) + ctr.y - 2.5;
+          vec4 mv = modelViewMatrix * vec4(q, 1.0); gl_Position = projectionMatrix * mv;
+          float d = -mv.z; gl_PointSize = min(px * (2.2 + seed * 2.6) * 60.0 / max(d, 0.1), 60.0); if (d < 1.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+          vA = smoothstep(1.5, 3.0, d) * (1.0 - smoothstep(16.0, 24.0, d)) * (0.55 + seed * 0.45); }`,
+      fragmentShader: `uniform float amt; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(1.0), vA * amt * smoothstep(0.5, 0.15, r)); }`});
+    const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.visible = false; scene.add(pts); m.userData.pts = pts; return m; })();
+}
+// held things: origins in the fist. Flat ones lie in the hand like the sandwich; the bullet stands up; the sock hangs down.
+{ const add = (k, g) => { shadowed(g); g.visible = false; scene.add(g); HELD[k] = g; };
+  { const g = new THREE.Group(), brass = new THREE.MeshStandardMaterial({color: 0xd9a63c, roughness: 0.3, metalness: 0.9}), cu = new THREE.MeshStandardMaterial({color: 0xb5653a, roughness: 0.35, metalness: 0.85});
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.075, 16), brass); c.position.y = 0.0375; g.add(c);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.0165, 0.045, 16), cu); tip.position.y = 0.075 + 0.0225; g.add(tip); g.position.y = 0; add('bullet', g); }
+  { const s = XM.makeSock(0); s.scale.setScalar(0.8); s.rotation.y = Math.PI / 2; const g = new THREE.Group(); g.add(s); add('sock', g); }
+  { const g = new THREE.Group(), dough = M(0xc99a5a, 0.9), chip = M(0x3a2414, 0.8);
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.062, 0.016, 24), dough); g.add(d);
+    for (const [x, z] of [[0.02, 0.01], [-0.025, 0.02], [0.0, -0.03], [-0.03, -0.015], [0.035, -0.025], [0.01, 0.04]]) { const k = new THREE.Mesh(new THREE.SphereGeometry(0.008, 6, 4), chip); k.position.set(x, 0.008, z); g.add(k); } add('cookie', g); }
+  { const g = new THREE.Group(), out = M(0xc2241f, 0.8), inn = M(0xf5f1e6, 0.95); // a folded card, held open a little
+    const a = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.003, 0.15), out); a.position.set(-0.052, 0.006, 0); a.rotation.z = 0.12; g.add(a);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.003, 0.15), inn); b.position.set(0.054, 0.006, 0); b.rotation.z = -0.12; g.add(b);
+    for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.001, 0.006), M(0x334466, 0.9)); l.position.set(0.054, 0.0085 - 0.0005, -0.035 + i * 0.025); l.rotation.z = -0.12; g.add(l); } // handwriting
+    add('card', g); }
+  { const g = new THREE.Group(), manila = M(0xd8bd7a, 0.9);
+    const f = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.012, 0.31), manila); g.add(f);
+    const tab = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.012, 0.03), manila); tab.position.set(-0.05, 0, -0.165); g.add(tab);
+    const stamp = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.002, 0.04), M(0xb0201a, 0.9)); stamp.position.set(0.02, 0.007, 0.06); stamp.rotation.y = 0.2; g.add(stamp);
+    add('file', g); }
+  { const s = XM.makeSock(1); s.rotation.y = Math.PI / 2; const g = new THREE.Group(); g.add(s); add('stocking', g); } }
+// a full sock lying on the ground (scene 3, beside Pip)
+{ const g = new THREE.Group(), s = XM.makeSock(1); s.rotation.set(Math.PI / 2 - 0.12, 0, 0); s.position.y = 0.11; g.add(s); g.visible = false; scene.add(g); props.stocking = g; }
+
 // ---------- soldiers ----------
 const gltf = await gl.loadAsync('Soldier.glb');
 const clips = Object.fromEntries(gltf.animations.map(a => [a.name, a]));
@@ -774,6 +858,8 @@ function nodAboutRim(a, pitch) { const H = a.bones.Head; H.updateWorldMatrix(tru
 const BULK = {Pip: 1.1, Brick: 1.18, Jett: 0.93}; // chest width; the neck is scaled back so heads stay the same size
 const SCALE = 1.64 / actors.Ryze.bones.Head.getWorldPosition(new THREE.Vector3()).y; // head joint sits ~0.16 m below the helmet top
 // (characters stay at model scale: every camera was framed for that)
+for (const a of Object.values(actors)) { a.root.rotation.set(0, 0, 0); a.root.updateMatrixWorld(true); a.headQ0 = a.bones.Head.getWorldQuaternion(new THREE.Quaternion()).invert(); }
+const HAT = (Q.get('hat') || '0.1,0.02,0.12').split(',').map(Number); // up from the head joint, back, tilt back
 
 // ---------- per-frame posing ----------
 const q = new THREE.Quaternion(), e = new THREE.Euler();
@@ -814,6 +900,18 @@ if (Q.get('post') !== '0') {
   if (Q.get('grade') !== '0') composer.addPass(grade);
 }
 
+
+// night (st.night 0..1): blue moonlight from the same side as the sun, a dark starry sky, faces still lit from the lens side
+const DAY = {sun: [sun.color.clone(), sun.intensity], hemi: [hemiL.color.clone(), hemiL.groundColor.clone(), hemiL.intensity], key: [camKey.color.clone(), camKey.intensity], rim: [rim.color.clone(), rim.intensity], fill: fillL.intensity,
+  fog: scene.fog.color.clone(), hz: skyMat.uniforms.hz.value.clone(), zn: skyMat.uniforms.zn.value.clone(), env: scene.environmentIntensity, exp: r.toneMappingExposure};
+const NIGHT = {sun: [new THREE.Color(0x9db8ff), 1.15], hemi: [new THREE.Color(0x3b5490), new THREE.Color(0x1c1a26), 0.5], key: [new THREE.Color(0xc4d2ff), 0.62], rim: [new THREE.Color(0x8fb0ff), 1.5], fill: 0.05,
+  fog: new THREE.Color(0x0b1222), hz: new THREE.Color(0x1a2850), zn: new THREE.Color(0x040814), env: 0.07, exp: 1.12};
+let nightNow = -1;
+function setNight(n) { if (n === nightNow) return; nightNow = n; const L = (a, b) => a + (b - a) * n, C = (o, a, b) => o.copy(a).lerp(b, n);
+  C(sun.color, DAY.sun[0], NIGHT.sun[0]); sun.intensity = L(DAY.sun[1], NIGHT.sun[1]); C(hemiL.color, DAY.hemi[0], NIGHT.hemi[0]); C(hemiL.groundColor, DAY.hemi[1], NIGHT.hemi[1]); hemiL.intensity = L(DAY.hemi[2], NIGHT.hemi[2]);
+  C(camKey.color, DAY.key[0], NIGHT.key[0]); camKey.intensity = L(DAY.key[1], NIGHT.key[1]); C(rim.color, DAY.rim[0], NIGHT.rim[0]); rim.intensity = L(DAY.rim[1], NIGHT.rim[1]); fillL.intensity = L(DAY.fill, NIGHT.fill);
+  C(scene.fog.color, DAY.fog, NIGHT.fog); C(skyMat.uniforms.hz.value, DAY.hz, NIGHT.hz); C(skyMat.uniforms.zn.value, DAY.zn, NIGHT.zn); skyMat.uniforms.nt.value = n;
+  scene.environmentIntensity = L(DAY.env, NIGHT.env); r.toneMappingExposure = L(DAY.exp, NIGHT.exp); DUST.visible = n < 0.5; }
 let SHADE_SOLIDS = null;
 const HOLE = Object.assign(document.createElement('canvas'), {width: 54, height: 96}), HCX = HOLE.getContext('2d', {willReadFrequently: true});
 function holed() { // any 6x6 patch of the 54x96 thumbnail (about 120 px of the real frame) that is pure black
@@ -826,6 +924,13 @@ window.film = {
   W, H, actors: Object.keys(actors),
   render(st) { // st: {cam:{pos,look,fov}, actors:{name:{pos,yaw,look,talk,pose,poseT,arm}}, t}
     for (const h of Object.values(HELD)) h.visible = false;
+    setNight(Math.max(0, Math.min(1, st.night || 0)));
+    { const on = !!st.xmas; XM.group.visible = XM.tgroup.visible = on; XM.cord.visible = on && st.sock != null;
+      const tw = (st.night || 0) > 0.3 ? 3.4 : 2.6; XM.mats.forEach((m, i) => { m.emissiveIntensity = tw * (0.86 + 0.14 * Math.sin(st.t * 1.3 + i * 2.1)); });
+      const held = Object.values(st.actors || {}).some(s => s && s.hold === 'stocking');
+      XM.hang.visible = on && st.sock != null && !held; XM.sockEmpty.visible = !(st.sock > 0.5); XM.sockFull.visible = st.sock > 0.5;
+      XM.hang.rotation.set(Math.sin(st.t * 0.9) * 0.025, 0.4, Math.sin(st.t * 0.7 + 1) * 0.03);
+      XM.snow.userData.pts.visible = (st.snow || 0) > 0; XM.snow.uniforms.amt.value = st.snow || 0; XM.snow.uniforms.t.value = st.t; XM.hat.visible = false; }
     RADIO.visible = st.radio != null; if (RADIO.visible) { const v = Math.max(0, Math.min(1, st.radio)); RADIO.userData.dial.material.emissiveIntensity = 2.2 * v; RADIO.userData.lamp.material.emissiveIntensity = 3 * v; }
     for (const a of Object.values(actors)) a.root.visible = false; // anyone not in this shot is off set
     for (const [name, s] of Object.entries(st.actors)) {
@@ -945,10 +1050,12 @@ window.film = {
           const face = B.Head.getWorldPosition(new V()).addScaledVector(fwd, 0.3).addScaledVector(up, -0.02), el = B.RightForeArm.getWorldPosition(new V());
           swingTo(B.RightForeArm, B.RightHand, dv(-0.12, 0.22, 1).lerp(face.sub(el).normalize(), ke).normalize(), 1); // forearm out in front, then up to the visor
           const h = HELD[s.hold]; if (h) { const hp = B.RightHand.getWorldPosition(new V()), d = hp.clone().sub(B.RightForeArm.getWorldPosition(new V())).normalize();
-            h.visible = true; h.position.copy(hp).addScaledVector(d, 0.08); h.rotation.set(0, Math.atan2(fwd.x, fwd.z), 0); h.rotateX(-0.25 - 0.9 * ke); } // in the fist, tipping toward his face as it comes up
+            h.visible = true; h.position.copy(hp).addScaledVector(d, 0.08); h.rotation.set(0, Math.atan2(fwd.x, fwd.z), 0); if (/sock|stocking/.test(s.hold)) h.rotateX(-0.15 * ke); else h.rotateX((s.hold === 'card' || s.hold === 'file' ? -0.25 - 1.15 * ke : -0.25 - 0.9 * ke)); } // in the fist, tipping toward his face as it comes up
         }
       }
     }
+    if (st.hat && actors[st.hat] && actors[st.hat].root.visible) { const a = actors[st.hat]; a.root.updateMatrixWorld(true); const hq = a.bones.Head.getWorldQuaternion(new THREE.Quaternion()).multiply(a.headQ0), hp = a.bones.Head.getWorldPosition(new THREE.Vector3());
+      XM.hat.quaternion.copy(hq); XM.hat.position.copy(hp).add(new THREE.Vector3(0, HAT[0], HAT[1]).applyQuaternion(hq)); XM.hat.rotateX(HAT[2]); XM.hat.visible = true; }
     for (const [k, o] of Object.entries(props)) { const p = st.props && st.props[k]; o.visible = !!p; if (p) { o.position.set(p.pos[0], p.pos[1] ?? groundY(p.pos[0], p.pos[2]), p.pos[2]); o.rotation.set(0, p.rot || 0, p.tilt || 0);
       const lid = o.userData.lid; if (lid) { if (p.open) { lid.position.set(0, 0.5, 0.75); lid.rotation.set(1.3, 0, 0); } else { lid.position.set(0, 0.98, 0); lid.rotation.set(0, 0, 0); } } } }
     if (st.warm) return ''; // actors updated (their springs carry on), nothing drawn
@@ -957,7 +1064,7 @@ window.film = {
     cam.position.set(...c.pos); cam.lookAt(...c.look);
     { cam.updateMatrixWorld(); const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0); camKey.position.copy(cam.position).addScaledVector(rt, 2.5).add(new THREE.Vector3(0, 3, 0)); camKey.target.position.set(...c.look); camKey.target.updateMatrixWorld(); }
     { const lk = new THREE.Vector3(...c.look), back = lk.clone().sub(cam.position).setY(0).normalize(); rim.position.copy(lk).addScaledVector(back, 20).add(new THREE.Vector3(0, 14, 0)); rim.target.position.copy(lk); rim.target.updateMatrixWorld();
-      DUST.uniforms.t.value = st.t; DUST.uniforms.ctr.value.copy(lk); FLAGT.value = st.t;
+      DUST.uniforms.t.value = st.t; DUST.uniforms.ctr.value.copy(lk); XM.snow.uniforms.ctr.value.copy(lk); FLAGT.value = st.t;
       if (bokeh) { const fw = lk.clone().sub(cam.position).normalize(); let far = 0; // farthest soldier in front of the lens
         for (const a of Object.values(actors)) if (a.root.visible) { const d = a.root.position.clone().sub(cam.position); const z = d.dot(fw); if (z > 0.5 && d.length() < 40 && Math.acos(Math.min(1, z / d.length())) < 0.75) far = Math.max(far, d.length()); }
         bokeh.uniforms.focus.value = (far || cam.position.distanceTo(lk)) + 1.5; } if (grade) grade.uniforms.t.value = st.t; }
