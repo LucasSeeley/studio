@@ -30,6 +30,36 @@ def voice_old(turns, hosts, model):
 
 failed = []
 
+if cfg.get("solo"):  # one request per line, each with its own acting note: no cutting apart, no drift between lines
+    TAKES = cfg.get("takes", 1)
+    ONLY = set(cfg.get("only", []))  # a redo: just these "<line>#<take>" requests
+    for lid, spk, text, note in cfg["lines"]:
+        name = next(("_".join(p) for p in cfg["pairs"] if spk in p), spk)
+        kind, model = cfg.get("lock", {}).get(name) or LOCK.get(name) or LOCK[spk]
+        style = cfg["style"][spk]
+        for take in range(1, TAKES + 1):
+            if ONLY and f"{lid}#{take}" not in ONLY:
+                continue
+            try:
+                if kind == "old":
+                    body = {"contents": [{"parts": [{"text": f"Say this line as {spk}, a character in a dry comedy, speaking over a helmet radio. Voice: {style} How to say this line: {note}. Plain human timing, never sing-song or announcer-like.\n\n{text}"}]}],
+                            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": cfg["voices"][spk]}}}}}
+                    resp = me.gemini(f"models/{model}:generateContent", body, key)
+                    pcm = base64.b64decode(resp["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+                else:
+                    me.TTS_MODELS = [model]
+                    pcm = me.voice([{"speaker": spk, "text": text, "style": f"{style} How to say this line: {note}. Plain human timing, never sing-song or announcer-like."}], key, hosts={spk: cfg["voices"][spk]})
+            except Exception as e:
+                print(lid, take, model, "failed:", str(e)[:600].replace("\n", " "), file=sys.stderr)
+                failed.append(f"{lid}#{take}")
+                continue
+            with wave.open(os.path.join(OUT, f"raw_{lid}_t{take}.wav"), "wb") as w:
+                w.setnchannels(1), w.setsampwidth(2), w.setframerate(me.RATE), w.writeframes(pcm)
+            print(lid, spk, "take", take, "ok", round(len(pcm) / 2 / me.RATE, 1), "s")
+    if failed:
+        print("failed:", " ".join(failed), file=sys.stderr)
+    sys.exit(0)
+
 TAKES = cfg.get("takes", 1)  # several takes per pair: the best-matching one is picked afterwards by ear-matching against the reference voices
 CHUNK = cfg.get("chunk", 0)  # with takes: lines per request; long requests drift (a voice changes partway through)
 jobs = []
