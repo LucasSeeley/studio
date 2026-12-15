@@ -598,13 +598,31 @@ const XM = {bulbs: [], mats: []};
   { const top = XM.anchor.clone(), L = top.y - XM.sockTop, pts = []; for (let i = 0; i <= 10; i++) pts.push(new V(Math.sin(i * 1.7) * 0.015, -L * i / 10, Math.cos(i * 1.3) * 0.015));
     XM.cord = new THREE.Group(); XM.cord.position.copy(top); scene.add(XM.cord); XM.cord.visible = false; string(pts, XM.cord, 0.3, 0.045); ghost(XM.cord); }
   XM.hang.position.set(XM.anchor.x, XM.sockTop, XM.anchor.z);
-  // a Santa hat: white brim, red cone that flops to the back, white pompom. Built facing -z (the soldiers' rest forward), so the tip droops to +z.
-  { const h = new THREE.Group(), red = M(0xcc1f1c, 0.85), white = M(0xf6f3ec, 1);
-    const cg = new THREE.ConeGeometry(0.135, 0.26, 22, 10, true); cg.translate(0, 0.13, 0); const pa = cg.attributes.position;
-    for (let i = 0; i < pa.count; i++) { const y = pa.getY(i), k = y / 0.26; pa.setZ(i, pa.getZ(i) + 0.17 * k * k); pa.setY(i, y - 0.09 * k * k * k); } cg.computeVertexNormals();
-    const cone = new THREE.Mesh(cg, red); cone.material.side = THREE.DoubleSide; h.add(cone);
-    const brim = new THREE.Mesh(new THREE.TorusGeometry(0.137, 0.028, 10, 28), white); brim.rotation.x = Math.PI / 2; brim.position.y = 0.01; h.add(brim);
-    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), white); pom.position.set(0, 0.26 - 0.09, 0.17); h.add(pom);
+  // a Santa hat made like a real one: a thick plush fur cuff shaped to the helmet (longer front to back), a soft red velvet body
+  // that rises and flops over to the back and side with a few creases, and a fluffy pompom hanging off the tip. Built facing -z.
+  { const h = new THREE.Group(); let sd = 11; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const tex = (n, len, wid, a) => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256); g.lineCap = 'round';
+      for (let i = 0; i < n; i++) { const x = rr() * 256, y = rr() * 256, l = len * (0.5 + rr()), t = rr() * 6.283, v = Math.floor(rr() * 255); g.strokeStyle = `rgba(${v},${v},${v},${a})`; g.lineWidth = wid; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(t) * l, y + Math.sin(t) * l); g.stroke(); }
+      const T = new THREE.CanvasTexture(c); T.wrapS = T.wrapT = THREE.RepeatWrapping; return T; };
+    const furT = tex(14000, 5, 1.2, 0.55); furT.repeat.set(6, 2); const velT = tex(6000, 2, 0.8, 0.25); velT.repeat.set(5, 5);
+    const fur = new THREE.MeshPhysicalMaterial({color: 0xf2eee6, roughness: 1, metalness: 0, sheen: 1, sheenRoughness: 0.9, sheenColor: new THREE.Color(0xffffff), bumpMap: furT, bumpScale: +(Q.get('furb') || 3)});
+    const vel = new THREE.MeshPhysicalMaterial({color: 0xa50f18, roughness: 0.82, metalness: 0, sheen: 1, sheenRoughness: 0.4, sheenColor: new THREE.Color(0xff5a5a), bumpMap: velT, bumpScale: 0.6, side: THREE.DoubleSide});
+    const lump = (x, y, z) => Math.sin(x * 61.3 + y * 17.9) * Math.cos(z * 47.1 - x * 13.7) * 0.6 + Math.sin(y * 83.1 + z * 29.3) * 0.4;
+    const R0 = 0.128, TH = 0.042, HT = 0.075, EZ = 1.12; // cuff: inner radius, thickness, height; oval to the helmet
+    { const pr = []; for (let k = 0; k <= 24; k++) { const th = -Math.PI / 2 + k / 24 * 2 * Math.PI, c = Math.cos(th), sn = Math.sin(th);
+        pr.push(new THREE.Vector2(R0 + TH / 2 + TH / 2 * Math.sign(c) * Math.abs(c) ** 0.55, HT / 2 + HT / 2 * Math.sign(sn) * Math.abs(sn) ** 0.55)); }
+      const g = new THREE.LatheGeometry(pr, 56), pa = g.attributes.position;
+      for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), r = Math.hypot(x, z), f = 1 + lump(x * 2, y * 2, z * 2) * 0.006 / r; pa.setXYZ(i, x * f, y, z * f * EZ); }
+      g.computeVertexNormals(); const cuff = new THREE.Mesh(g, fur); cuff.material.side = THREE.DoubleSide; h.add(cuff); }
+    const curve = new THREE.CubicBezierCurve3(new THREE.Vector3(0, 0.05, 0), new THREE.Vector3(0, 0.21, -0.01), new THREE.Vector3(0.04, 0.28, 0.1), new THREE.Vector3(0.1, 0.15, 0.19));
+    { const NT = 44, NA = 28, fr = curve.computeFrenetFrames(NT, false), pos = [], uv = [], idx = [];
+      for (let i = 0; i <= NT; i++) { const t = i / NT, C = curve.getPointAt(t), N = fr.normals[i], B = fr.binormals[i], r0 = 0.136 * (1 - t) ** 0.85 + 0.011, ez = 1 + (EZ - 1) * (1 - t) ** 2;
+        for (let j = 0; j <= NA; j++) { const a = j / NA * 2 * Math.PI, w = 1 + (0.05 * Math.sin(a * 3 + t * 8) + 0.03 * Math.sin(a * 5 - t * 13)) * Math.sin(Math.PI * Math.min(1, t * 1.6)), r = r0 * w;
+          const o = N.clone().multiplyScalar(Math.cos(a) * r).addScaledVector(B, Math.sin(a) * r); o.z *= ez; pos.push(C.x + o.x, C.y + o.y, C.z + o.z); uv.push(j / NA, t); } }
+      for (let i = 0; i < NT; i++) for (let j = 0; j < NA; j++) { const A = i * (NA + 1) + j, Bq = A + NA + 1; idx.push(A, Bq, A + 1, Bq, Bq + 1, A + 1); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); h.add(new THREE.Mesh(g, vel)); }
+    { const g = new THREE.IcosahedronGeometry(0.036, 4), pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(pa, i); v.multiplyScalar(1 + lump(v.x * 3, v.y * 3, v.z * 3) * 0.12); pa.setXYZ(i, v.x, v.y, v.z); }
+      g.computeVertexNormals(); const pom = new THREE.Mesh(g, fur); pom.position.copy(curve.getPointAt(1)).add(new THREE.Vector3(0.012, -0.03, 0.01)); h.add(pom); }
     shadowed(h); ghost(h); h.visible = false; scene.add(h); XM.hat = h; }
   // snow: soft flakes drifting down round the camera's subject
   XM.snow = (() => { const n = 2600, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), sd = new Float32Array(n);
