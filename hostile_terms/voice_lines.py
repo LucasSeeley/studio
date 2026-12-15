@@ -48,7 +48,8 @@ if cfg.get("solo"):  # one request per line, each with its own acting note: no c
                     pcm = base64.b64decode(resp["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
                 else:
                     me.TTS_MODELS = [model]
-                    pcm = me.voice([{"speaker": spk, "text": text, "style": f"{style} How to say this line: {note}. Plain human timing, never sing-song or announcer-like."}], key, hosts={spk: cfg["voices"][spk]})
+                    pair = next((p for p in cfg["pairs"] if spk in p), [spk])  # this call needs 2-10 voices listed, so the partner's voice rides along unused
+                    pcm = me.voice([{"speaker": spk, "text": text, "style": f"{style} How to say this line: {note}. Plain human timing, never sing-song or announcer-like."}], key, hosts={s: cfg["voices"][s] for s in pair})
             except Exception as e:
                 print(lid, take, model, "failed:", str(e)[:600].replace("\n", " "), file=sys.stderr)
                 failed.append(f"{lid}#{take}")
