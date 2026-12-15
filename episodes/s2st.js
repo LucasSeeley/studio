@@ -102,7 +102,7 @@ const ep = module.exports = {
     gun_up: lock({pos: at(-1.2, 0.6, 1.5), look: at(-3.6, -3.8, 3.9), fov: 50}),
     pipfitz: lock({pos: at(-1.6, 2.6, 1.7), look: at(-2.45, -2.15, 1.25), fov: 40}),
     group1: lock({pos: at(-0.6, 7.2, 2.4), look: at(-0.9, -1.0, 1.25), fov: 50}),
-    pip1: single('Pip', A1, A1.Zane, {...MS, drop: 0.22}, G1), pip1c: single('Pip', A1, A1.Ryze, {...MCU, drop: -0.04}, G1) /* room above for the hat */,
+    pip1: single('Pip', A1, A1.Zane, {...MS, drop: 0.22}, G1), pip1c: single('Pip', A1, A1.Ryze, {...MCU, drop: 0.05}, G1) /* room above for the hat */,
     fitz1: single('Fitz', A1, A1.Pip, MS, G1), zane1: single('Zane', A1, A1.Pip, MS, G1), brick1: single('Brick', A1, A1.Zane, MS, G1), ryze1: single('Ryze', A1, A1.Pip, MS, G1),
     brick1c: single('Brick', A1, A1.Zane, MCU, G1),
     // scene 2

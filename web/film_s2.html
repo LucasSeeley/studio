@@ -859,7 +859,7 @@ const BULK = {Pip: 1.1, Brick: 1.18, Jett: 0.93}; // chest width; the neck is sc
 const SCALE = 1.64 / actors.Ryze.bones.Head.getWorldPosition(new THREE.Vector3()).y; // head joint sits ~0.16 m below the helmet top
 // (characters stay at model scale: every camera was framed for that)
 for (const a of Object.values(actors)) { a.root.rotation.set(0, 0, 0); a.root.updateMatrixWorld(true); a.headQ0 = a.bones.Head.getWorldQuaternion(new THREE.Quaternion()).invert(); }
-const HAT = (Q.get('hat') || '0.07,0.03,0.3').split(',').map(Number), HATS = +(Q.get('hats') || 1); // up from the head joint, back, tilt back; size
+const HAT = (Q.get('hat') || '0.18,0.01,0.2').split(',').map(Number), HATS = +(Q.get('hats') || 0.85); // up from the head joint, back, tilt back; size
 
 // ---------- per-frame posing ----------
 const q = new THREE.Quaternion(), e = new THREE.Euler();
