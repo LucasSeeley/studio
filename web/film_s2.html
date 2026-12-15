@@ -600,11 +600,11 @@ const XM = {bulbs: [], mats: []};
   XM.hang.position.set(XM.anchor.x, XM.sockTop, XM.anchor.z);
   // a Santa hat: white brim, red cone that flops to the back, white pompom. Built facing -z (the soldiers' rest forward), so the tip droops to +z.
   { const h = new THREE.Group(), red = M(0xcc1f1c, 0.85), white = M(0xf6f3ec, 1);
-    const cg = new THREE.ConeGeometry(0.145, 0.36, 22, 10, true); cg.translate(0, 0.18, 0); const pa = cg.attributes.position;
-    for (let i = 0; i < pa.count; i++) { const y = pa.getY(i), k = y / 0.36; pa.setZ(i, pa.getZ(i) + 0.2 * k * k); pa.setY(i, y - 0.1 * k * k * k); } cg.computeVertexNormals();
+    const cg = new THREE.ConeGeometry(0.135, 0.26, 22, 10, true); cg.translate(0, 0.13, 0); const pa = cg.attributes.position;
+    for (let i = 0; i < pa.count; i++) { const y = pa.getY(i), k = y / 0.26; pa.setZ(i, pa.getZ(i) + 0.17 * k * k); pa.setY(i, y - 0.09 * k * k * k); } cg.computeVertexNormals();
     const cone = new THREE.Mesh(cg, red); cone.material.side = THREE.DoubleSide; h.add(cone);
-    const brim = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.04, 10, 28), white); brim.rotation.x = Math.PI / 2; brim.position.y = 0.01; h.add(brim);
-    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), white); pom.position.set(0, 0.36 - 0.1, 0.2); h.add(pom);
+    const brim = new THREE.Mesh(new THREE.TorusGeometry(0.137, 0.028, 10, 28), white); brim.rotation.x = Math.PI / 2; brim.position.y = 0.01; h.add(brim);
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), white); pom.position.set(0, 0.26 - 0.09, 0.17); h.add(pom);
     shadowed(h); ghost(h); h.visible = false; scene.add(h); XM.hat = h; }
   // snow: soft flakes drifting down round the camera's subject
   XM.snow = (() => { const n = 2600, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), sd = new Float32Array(n);
@@ -617,7 +617,7 @@ const XM = {bulbs: [], mats: []};
         void main(){ vec3 q = position; q.y -= t * (0.55 + seed * 0.35); q.x += sin(t * 0.6 + seed * 30.0) * 0.35 + t * 0.12; q.z += cos(t * 0.45 + seed * 21.0) * 0.3;
           q.xz = mod(q.xz - ctr.xz + 15.0, 30.0) - 15.0 + ctr.xz; q.y = mod(q.y, 9.0) + ctr.y - 2.5;
           vec4 mv = modelViewMatrix * vec4(q, 1.0); gl_Position = projectionMatrix * mv;
-          float d = -mv.z; gl_PointSize = min(px * (2.2 + seed * 2.6) * 60.0 / max(d, 0.1), 60.0); if (d < 1.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+          float d = -mv.z; gl_PointSize = min(px * (0.9 + seed * 1.2) * 60.0 / max(d, 0.1), 24.0); if (d < 1.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
           vA = smoothstep(1.5, 3.0, d) * (1.0 - smoothstep(16.0, 24.0, d)) * (0.55 + seed * 0.45); }`,
       fragmentShader: `uniform float amt; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(1.0), vA * amt * smoothstep(0.5, 0.15, r)); }`});
     const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.visible = false; scene.add(pts); m.userData.pts = pts; return m; })();
@@ -859,7 +859,7 @@ const BULK = {Pip: 1.1, Brick: 1.18, Jett: 0.93}; // chest width; the neck is sc
 const SCALE = 1.64 / actors.Ryze.bones.Head.getWorldPosition(new THREE.Vector3()).y; // head joint sits ~0.16 m below the helmet top
 // (characters stay at model scale: every camera was framed for that)
 for (const a of Object.values(actors)) { a.root.rotation.set(0, 0, 0); a.root.updateMatrixWorld(true); a.headQ0 = a.bones.Head.getWorldQuaternion(new THREE.Quaternion()).invert(); }
-const HAT = (Q.get('hat') || '0.1,0.02,0.12').split(',').map(Number); // up from the head joint, back, tilt back
+const HAT = (Q.get('hat') || '0.07,0.03,0.3').split(',').map(Number); // up from the head joint, back, tilt back
 
 // ---------- per-frame posing ----------
 const q = new THREE.Quaternion(), e = new THREE.Euler();
