@@ -125,6 +125,7 @@ async function fixCams(p) { if (!VERT) return;
   const rot = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)], norm = v => { const n = Math.hypot(...v) || 1; return [v[0] / n, v[1] / n]; };
   for (const [i, b] of ep.beats.entries()) {
     if (!CAMS[b.shot]) continue;
+    if (ep.beats.some(o => o !== b && o.run && b.run && o.run.start === b.run.start)) continue; // part of one continuous shot: swinging the camera for just this line would jump away and back mid-shot
     const who = b.shot.split('_')[0], silent = !b.line && ep.speakers && Object.values(ep.speakers).some(n => n.toLowerCase() === who); // a reaction shot on one person
     if (!b.line && !silent) continue;
     const c = CAMS[b.shot], spk = b.line ? L[b.line].spk : who[0].toUpperCase() + who.slice(1), st = state(b.line ? b.lineStart + L[b.line].dur * 0.5 : b.start + b.len * 0.5), s = st.actors[spk];
