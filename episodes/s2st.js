@@ -88,7 +88,7 @@ const snowIn = (a, b) => ({...s3.env, snow: lt => sm(a, b, lt)});
 const s3snow = {...s3, env: {...s3.env, snow: 1}};
 
 const ep = module.exports = {
-  id: 's2st', file: 'Hostile Terms - S2 Christmas Special - The Stocking', out: 's2st', keepOpen: true, voiceDir: 'voices_s2st/lines', lockCams: true,
+  id: 's2st', file: 'Hostile Terms - S2 Christmas Special - The Stocking', out: 's2st', keepOpen: true, voiceDir: 'voices_s2st/lines', lockCams: true, quietTitle: true,
   speakers: {},
   title: {sub: 'Christmas Special'},
   stages: {s1, s1c, n_empty, n_in1, n_a, n_in2, n_b, n_in3, n_c, n_in4, n_all, s3, s3snow},
@@ -197,7 +197,7 @@ const ep = module.exports = {
     {shot: 'zane3', stage: 's3', line: 'z18', pre: 0.1, post: 0.5, acts: {Zane: {look: 'Jett'}}},
     {shot: 'pip3c', stage: 's3', line: 'p14', pre: 0.5, post: 0.6, acts: pipHolds('file', 0.9)},
     {shot: 'jett3', stage: 's3', line: 'j7', pre: 0.4, post: 1.0},
-    {shot: 'pip3', stage: 's3', line: 'p15', pre: 1.0, post: 0.8, acts: {Pip: {...s3.Pip, look: 'Fitz'}}, sfx: [{at: 0.2, f: 'web/silent_night_box.wav', vol: 0.32}]},
+    {shot: 'pip3', stage: 's3', line: 'p15', pre: 1.0, post: 0.8, acts: {Pip: {...s3.Pip, look: 'Fitz'}}},
     {shot: 'fitz3', stage: 's3', line: 'f14', pre: 0.5, post: 0.5},
     {shot: 'pip3c', stage: 's3', line: 'p16', pre: 0.6, post: 0.6, acts: {Pip: {...s3.Pip, look: lt => [A3.Pip[0] + 1.2, 0.4, A3.Pip[2] + 0.3]}}},
     {shot: 'pip3c', stage: 's3', line: 'p17', pre: 0.5, post: 0.6, acts: {Pip: {...s3.Pip, look: 'Fitz'}}},
@@ -208,7 +208,8 @@ const ep = module.exports = {
     {shot: 'group3', stage: 's3snow', line: 'p20', pre: 0.6, post: 0.6, acts: {Pip: {...s3.Pip, look: 'Zane'}}},
     {shot: 'zane3c', stage: 's3snow', line: 'z19', pre: 0.4, post: 0.8},
     {shot: 'zane3c', stage: 's3snow', line: 'z20', pre: 0.6, post: 1.2},
-    {shot: 'end_hold', stage: 's3snow', dur: 6.0, titleCard: true, acts: Object.fromEntries(Object.keys(A3).filter(k => k !== 'Pip').map(k => [k, {look: 'Pip', slowLook: true}]))},
+    {shot: 'end_hold', stage: 's3snow', dur: 6.0, titleCard: true, sfx: [{at: 1.2 - 40.32, f: 'web/silent_night_box.wav', vol: 0.32}], // the music box's last chord lands as the title comes up
+      acts: Object.fromEntries(Object.keys(A3).filter(k => k !== 'Pip').map(k => [k, {look: 'Pip', slowLook: true}]))},
   ],
 };
 for (const b of ep.beats) if (b.line) ep.speakers[b.line] = {r: 'Ryze', f: 'Fitz', p: 'Pip', z: 'Zane', b: 'Brick', j: 'Jett'}[b.line[0]];
