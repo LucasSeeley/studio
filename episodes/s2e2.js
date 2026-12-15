@@ -31,9 +31,10 @@ const bolt = {Jett: {pos: J2, yaw: yawTo(J2, FT2) - 0.25, idleLook: 'speaker'}, 
 
 // ---------- scene 3: in front of Knack's bunker; Pip walks out toward the ridge and straight back, twice ----------
 const R3 = [-16.9, null, 0.5], P3 = [-16.0, null, 2.4], F3 = [-17.9, null, 3.7], S3 = [-6, 0, 3], EAST = [6, 1.6, 7];
-const pipIn = walker([[-12.4, null, 3.9], P3], 1.4);
-const pipOut = walker([P3, [-12.4, null, 3.9], [-6.0, null, 5.6]], 1.45);
-const pipBack = walker([[-11.2, null, 4.2], P3], 1.4);
+const ROUND = [-15.0, null, 1.9]; // the path between the ridge and Pip's spot bends round the small rock at (-15.4, 3)
+const pipIn = walker([[-12.4, null, 3.9], ROUND, P3], 1.4);
+const pipOut = walker([P3, ROUND, [-12.4, null, 3.9], [-6.0, null, 5.6]], 1.45);
+const pipBack = walker([[-11.2, null, 4.2], ROUND, P3], 1.4);
 const watchers = look => ({Ryze: {pos: R3, yaw: yawTo(R3, EAST), look}, Fitz: {pos: F3, yaw: yawTo(F3, EAST), look}});
 const front_in = {...watchers('Pip'), Pip: walking(pipIn, 's3', {look: 'Ryze'})};
 const front2 = {Ryze: {pos: R3, yaw: yawTo(R3, P3) - 0.2, idleLook: 'speaker'}, Fitz: {pos: F3, yaw: yawTo(F3, P3) + 0.2, idleLook: 'speaker'}, Pip: {pos: P3, yaw: yawTo(P3, [-17.4, 0, 2.1]), idleLook: 'speaker'}};
