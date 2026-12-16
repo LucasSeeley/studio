@@ -864,7 +864,7 @@ for (const a of Object.values(actors)) { a.root.rotation.set(0, 0, 0); a.root.up
 // painted colour), so the fur cuff hugs the helmet everywhere, sits low on the crown just clear of the visor and tips slightly back;
 // the red body covers the crown and flops over to the back. Hat frame = the head joint, +z = the face.
 function fitHat(a, visorCol) {
-  const HP = (Q.get('hatp') || '0.014,0.018,0.014,0.006,0.115,0.12,0.92').split(',').map(Number); // visor gap, cuff thickness, tip back, tip side, height, flop back, size
+  const HP = (Q.get('hatp') || '0.03,0.017,0.025,0.006,0.115,0.09,0.92').split(',').map(Number); // visor gap, cuff thickness, tip back, tip side, height, flop back, size
   const [GAP, T, TB, TS, LIFT, BACK, SZ] = HP, H = 0.038 * SZ, side = 1, V3 = THREE.Vector3;
   a.root.updateMatrixWorld(true); const hp = a.bones.Head.getWorldPosition(new V3()), v = new V3(), TR = [];
   let pix = null; // the painted texture, to find the visor
@@ -890,7 +890,7 @@ function fitHat(a, visorCol) {
   const phi = vh.length ? Math.atan2(sx, sz) : 0, fx = Math.sin(phi), fz = Math.cos(phi), dA = th => Math.atan2(Math.sin(th - phi), Math.cos(th - phi));
   let vt = null; for (const [th, y] of vh) if (Math.abs(dA(th)) < 0.6) vt = Math.max(vt ?? -1, y);
   if (vt != null) for (let th = phi - 0.6; th <= phi + 0.6; th += 0.05) for (let y = vt + 0.03; y > vt - 0.004; y -= 0.002) { const r = rad(th, y); if (r && isVisor(r.hit)) { vt = Math.max(vt, y); break; } }
-  cx -= 0.01 * fx; cz -= 0.01 * fz; // centred on the crown, a touch to the back
+  cx -= 0.02 * fx; cz -= 0.02 * fz; // centred on the crown, a touch to the back
   const NA = 72, Y0 = yt - 0.17, DY = 0.004, NY = Math.round(0.17 / DY) + 1, G = [];
   for (let i = 0; i < NA; i++) { const row = []; for (let j = 0; j < NY; j++) { const r = rad(i / NA * 2 * Math.PI, Y0 + j * DY); row.push(r ? r.r : null); } G.push(row); }
   for (let i = 0; i < NA; i++) for (let j = 0; j < NY; j++) if (G[i][j] == null) { let s = 0, n = 0; for (const di of [-1, 1, -2, 2]) { const q = G[(i + di + NA) % NA][j]; if (q != null) { s += q; n++; } } G[i][j] = n ? s / n : 0; }
@@ -907,7 +907,7 @@ function fitHat(a, visorCol) {
   h.add(grid(120, 20, (s, q) => { const th = s * 2 * Math.PI, ph = q * 2 * Math.PI, u = Math.cos(ph), w = Math.sin(ph), uu = Math.sign(u) * Math.abs(u) ** 0.6, ww = Math.sign(w) * Math.abs(w) ** 0.6;
     const y = yb(th) + H / 2 + H / 2 * ww, k = 0.5 + 0.5 * uu, r = rs(th, y) + 0.002 + (T + 0.004 * lump(th * 3, y * 40)) * k;
     return [cx + Math.sin(th) * r, y, cz + Math.cos(th) * r]; }, fur));
-  const P = [new V3(cx, yt - D + H, cz), new V3(cx, yt + LIFT * SZ * 0.6, cz), new V3(cx - BACK * SZ * 0.45 * fx + 0.015 * side * fz, yt + LIFT * SZ, cz - BACK * SZ * 0.45 * fz - 0.015 * side * fx), new V3(cx - BACK * SZ * fx + 0.04 * side * fz, yt + LIFT * SZ * 0.35, cz - BACK * SZ * fz - 0.04 * side * fx)]; // flops over the back, a little to one side
+  const P = [new V3(cx, yt - D + H, cz), new V3(cx, yt + LIFT * SZ * 0.6, cz), new V3(cx - BACK * SZ * 0.45 * fx + 0.035 * side * fz, yt + LIFT * SZ, cz - BACK * SZ * 0.45 * fz - 0.035 * side * fx), new V3(cx - BACK * SZ * fx + 0.1 * side * fz, yt + LIFT * SZ * 0.3, cz - BACK * SZ * fz - 0.1 * side * fx)]; // flops over the back, a little to one side
   const curve = new THREE.CubicBezierCurve3(...P), NT = 50, C = [], Nn = [], Bn = []; let N = new V3(0, 0, 1), B = new V3(1, 0, 0), tp = new V3(0, 1, 0);
   for (let i = 0; i <= NT; i++) { const tg = curve.getTangentAt(i / NT).normalize(), q = new THREE.Quaternion().setFromUnitVectors(tp, tg); N = N.clone().applyQuaternion(q); B = B.clone().applyQuaternion(q); tp = tg; C.push(curve.getPointAt(i / NT)); Nn.push(N); Bn.push(B); }
   h.add(grid(NT, 72, (s, q) => { const i = Math.round(s * NT), t = s, th = q * 2 * Math.PI, e = (1 - t) ** 2;
@@ -916,7 +916,7 @@ function fitHat(a, visorCol) {
     if (p.y < yt + 0.005) { const rr = Math.hypot(p.x - cx, p.z - cz), need = rs(th, Math.min(p.y, yt - 0.002)) + 0.005; if (rr < need) { p.x = cx + Math.sin(th) * need; p.z = cz + Math.cos(th) * need; } } // never inside the helmet
     return [p.x, p.y, p.z]; }, vel));
   { const g = new THREE.SphereGeometry(0.026 * SZ, 40, 28), pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const q = new V3().fromBufferAttribute(pa, i); q.multiplyScalar(1 + lump(q.x * 30, q.y * 30 + q.z * 20) * 0.06); pa.setXYZ(i, q.x, q.y, q.z); }
-    g.computeVertexNormals(); const pom = new THREE.Mesh(g, fur); pom.position.copy(P[3]).add(new V3(-0.006 * fx, -0.02, -0.006 * fz)); h.add(pom); }
+    g.computeVertexNormals(); const pom = new THREE.Mesh(g, fur); pom.position.copy(P[3]).add(new V3(0.008 * side * fz, -0.022, -0.008 * side * fx)); h.add(pom); }
   shadowed(h); h.userData.ghost(h); h.userData.fit = {yt, vt, D, phi, n: vh.length}; console.log("hatfit", JSON.stringify(h.userData.fit));
 }
 if (actors.Pip) fitHat(actors.Pip, new THREE.Color(CAST.Pip.visor).r > 0.5);
