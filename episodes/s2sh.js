@@ -55,16 +55,16 @@ const ep = module.exports = {
     // the gag in one frame: Ryze in front, facing us and the canyon; Pip creeping out of the doorway behind him
     wide: aim([-5.0, 1.55, 2.4], [-15.55, 1.0, 0.54], 30),
     // Pip creeping, the camera panning with him (south-east of his path, so we see the front of him)
-    pip_s: aim([-12.0, 1.45, 3.0], hd(TR, -0.45), 15, {follow: 'Pip'}),
+    pip_s: aim([-12.0, 1.3, 3.0], hd(TR, -0.6), 15, {follow: 'Pip'}),
     // Pip face down in the sand, from above and to the side
-    pip_down: aim([-13.2, 2.5, 1.1], [-16.7, 0.2, 0.75], 34), // from past his head, high and far enough back that all of him, head to boots, and the pebble are in frame
+    pip_down: aim([-16.95, 5.2, 3.6], [-16.95, 0.2, 0.3], 44), // high overhead from the open side, centred between his boots and his helmet: from along his length the camera saw only his legs
     // the trip and the scramble up, whole body in frame (no follow: the fall stays put)
     pip_trip: aim([-12.4, 1.3, 3.6], [-16.53, 0.7, 0.33], 48),
     // Ryze, close, not moving a muscle
     ryze_cu: aim([-9.43, 1.5, 2.09], hd(R, -0.1), 10),
     // Pip creeping again, then frozen
-    pip_s2: aim([-12.4, 1.45, 4.5], hd(T2, -0.45), 14, {follow: 'Pip'}),
-    pip_frz: aim([-12.4, 1.45, 4.5], hd(T2, -0.4), 14),
+    pip_s2: aim([-12.4, 1.3, 4.5], hd(T2, -0.6), 14, {follow: 'Pip'}), // aimed lower: in the crouch his helmet is ~0.3 m down
+    pip_frz: aim([-12.4, 1.3, 4.5], hd(T2, -0.55), 14),
     // the deep two-shot: Ryze sharp in front, Pip frozen mid-creep a couple of metres behind his shoulder
     deep: aim([-8.2, 1.5, 1.32], [-14.6, 1.1, 0.32], 28, {focus: 5.4}),
     deep_w: aim([-8.2, 1.5, 1.32], [-14.6, 1.05, 0.32], 34, {focus: 5.4}), // the same, a touch wider, so Pip's wave stays in frame

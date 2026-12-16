@@ -101,15 +101,20 @@ const rock_in = {Pip: rock.Pip, Brick: rock.Brick, ...Object.fromEntries(Object.
 const RC = [-0.37, null, 9.4], ZC = [0.37, null, 9.4];
 const stepR = walker([sp.Ryze, RC], 1.2), stepZ = walker([sp.Zane, ZC], 1.2);
 const contest = {...rock, Ryze: {pos: RC, yaw: PI / 2, look: hd(ZC)}, Zane: {pos: ZC, yaw: -PI / 2, look: hd(RC)}};
+// Fitz's last line: he has turned round toward Knack's base, so the camera in front of him sees his visor, not the back of his helmet
+const contestEnd = {...contest, Fitz: {pos: sp.Fitz, yaw: yawTo(sp.Fitz, [-24, 0, 0]), look: [-24, 2.6, 0]}};
 const stepUp = {...rock, Ryze: walking(stepR, 's4c', {look: hd(ZC)}), Zane: walking(stepZ, 's4c', {look: hd(RC)})};
 const C4 = sp, C4c = {...sp, Ryze: RC, Zane: ZC};
 const KNACK = [-24, 2.6, 0];
+// the Bolt huddle and the contest stand much closer together than scenes 1 and 3, so the camera sits further back and wider
+// of the listener, or his shoulder fills the frame
+const OT2 = {back: 2.0, side: 1.35}, OTC = {back: 1.6, side: 1.5, fov: 20};
 
 const ep = module.exports = {
   id: 's2e2', file: 'Hostile Terms - S2 Ep 2 - The Rock', out: 's2e2', keepOpen: true, voiceDir: 'voices_s2e2v/lines', lockCams: true, checkCams: true,
   speakers: {},
   title: {sub: 'Season 2'},
-  stages: {roof, bolt, pipRock, pipIn, rock3, rock3face, rock_in, rock, stepUp, contest},
+  stages: {roof, bolt, pipRock, pipIn, rock3, rock3face, rock_in, rock, stepUp, contest, contestEnd},
   cams: {
     // scene 1: the roof. Ryze on the right, Fitz and Pip on the left; every camera on the south side
     roof_est: lock({pos: [-9.5, 2.1, 11.5], look: [-22, 4.4, 0], fov: 40}),
@@ -122,10 +127,11 @@ const ep = module.exports = {
     pip_1: single('Pip', C1, R1, S1, MS), pip_1c: single('Pip', C1, R1, S1, CU), pip_1f: single('Pip', C1, F1, S1, MS, F1),
     // scene 2: Bolt
     bolt_est: lock({pos: [4.5, 1.9, -8.5], look: [17, 1.6, 7], fov: 44}),
-    bolt_grp: two('Jett', 'Brick', C2, S2, {ang: 10, fov: 22, pad: 0.9}),
+    bolt_grp: two('Jett', 'Brick', C2, S2, {ang: 50, fov: 42, pad: 0.7}), // swung round toward the open side, 7.5 m back: straight-on it needed 12+ m and sat inside Bolt's bunker
     jett_2: single('Jett', C2, Z2, S2, MS), jett_2c: single('Jett', C2, Z2, S2, CU),
-    zane_2: single('Zane', C2, J2, S2, MS), zane_2c: single('Zane', C2, J2, S2, CU), zane_2b: single('Zane', C2, B2, S2, MS, B2),
-    zane_o: ots('Zane', 'Jett', C2, S2), jett_o: ots('Jett', 'Zane', C2, S2),
+    // zane_2c is checked against the way his body faces (FT2): his head can't turn far enough to show the visor to a camera behind his shoulder
+    zane_2: single('Zane', C2, J2, S2, MS), zane_2c: single('Zane', C2, J2, S2, CU, FT2), zane_2b: single('Zane', C2, B2, S2, MS, B2),
+    zane_o: ots('Zane', 'Jett', C2, S2, OT2), jett_o: ots('Jett', 'Zane', C2, S2, OT2),
     brick_2: single('Brick', C2, Z2, S2, MS), brick_2c: single('Brick', C2, Z2, S2, CU),
     // scene 3: Pip and Brick at the rock
     rock_pov: lock({pos: [-0.75, gy([-0.75, null, 5.15]) + 1.42, 5.15], look: [P3[0], gy(P3) + 1.35, P3[2]], fov: 24, focus: 2.2}), // the rock's point of view
@@ -146,7 +152,7 @@ const ep = module.exports = {
     jett_4: single('Jett', C4, sp.Fitz, S4, MS), jett_4c: single('Jett', C4c, ZC, S4, MS, sp.Fitz),
     rz_two: two('Ryze', 'Zane', C4c, S4, {ang: 0, fov: 15, pad: 0.55, drop: 0.3}),
     rz_wide: two('Ryze', 'Zane', C4c, S4, {ang: 0, fov: 22, pad: 2.9, drop: 0.45}),
-    zane_oc: ots('Zane', 'Ryze', C4c, S4, {back: 1.2, side: 0.55}), ryze_oc: ots('Ryze', 'Zane', C4c, S4, {back: 1.2, side: 0.55}),
+    zane_oc: ots('Zane', 'Ryze', C4c, S4, OTC), ryze_oc: ots('Ryze', 'Zane', C4c, S4, OTC),
     fitz_end: single('Fitz', C4c, KNACK, S4, CU, KNACK, 70),
     end_hold: {pos: [-0.6, 2.6, 25], pos2: [-0.6, 8, 33], look: [-0.6, 1.2, 8.8], look2: [-0.6, 2.2, 4], fov: 46, push: 0, locked: true},
   },
@@ -269,8 +275,8 @@ ep.beats = [
   Ln('z19', 'zane_oc', 'contest', {acts: {Zane: {look: FACE}}}),
   Ln('b21', 'brick_4c', 'contest', {acts: {Brick: {look: 'Zane'}}}),
   Ln('j10', 'jett_4c', 'contest', {acts: {Jett: {look: FACE}}}),
-  hold('fitz_end', 'contest', 0.7, {acts: {Fitz: {look: KNACK, slowLook: true}}}),
-  Ln('f12', 'fitz_end', 'contest', {pre: 0, post: 0.6, acts: {Fitz: {look: KNACK}}}),
+  hold('fitz_end', 'contestEnd', 0.7, {acts: {Fitz: {look: KNACK, slowLook: true}}}),
+  Ln('f12', 'fitz_end', 'contestEnd', {pre: 0, post: 0.6, acts: {Fitz: {look: KNACK}}}),
   {shot: 'end_hold', stage: 'contest', dur: 4.2, titleCard: true},
 ];
 for (const b of ep.beats) if (b.line) ep.speakers[b.line] = {r: 'Ryze', f: 'Fitz', p: 'Pip', z: 'Zane', b: 'Brick', j: 'Jett'}[b.line[0]];

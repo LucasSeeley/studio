@@ -1111,11 +1111,11 @@ window.film = {
           bone.quaternion.copy(pq.invert().multiply(qw.multiply(bq))); a.root.updateMatrixWorld(true); };
         const f0 = footY(), fy = sd => B[sd + 'Foot'] ? B[sd + 'Foot'].getWorldPosition(new V()).y : 0, dl = s.walk ? (fy('Left') - fy('Right')) / 0.07 : 0; // which foot is in the air
         for (const sd of ['Left', 'Right']) { const lift = Math.max(0, Math.min(1, sd === 'Left' ? dl : -dl)) * (s.walk || 0); // the swinging leg comes up high, knee to the chest, on tiptoe
-          addRot(B[sd + 'UpLeg'], -(0.62 + 0.75 * lift) * kk, 0, 0); addRot(B[sd + 'Leg'], (1.0 + 0.6 * lift) * kk, 0, 0); if (B[sd + 'Foot']) addRot(B[sd + 'Foot'], (0.35 + 0.25 * lift) * kk, 0, 0); }
-        addRot(B.Spine, 0.38 * kk, 0, 0); addRot(B.Spine1, 0.2 * kk, 0, 0); if (B.Neck) addRot(B.Neck, -0.3 * kk, 0, 0); addRotH(B.Head, -0.12 * kk, 0, 0);
+          addRot(B[sd + 'UpLeg'], -(0.48 + 0.5 * lift) * kk, 0, 0); addRot(B[sd + 'Leg'], (0.85 + 0.5 * lift) * kk, 0, 0); if (B[sd + 'Foot']) addRot(B[sd + 'Foot'], (0.3 + 0.2 * lift) * kk, 0, 0); } // kept short of the extreme: past ~70 degrees at the hip the thigh armor tears
+        addRot(B.Spine, 0.3 * kk, 0, 0); addRot(B.Spine1, 0.14 * kk, 0, 0); if (B.Neck) addRot(B.Neck, -0.3 * kk, 0, 0); addRotH(B.Head, -0.12 * kk, 0, 0);
         a.root.updateMatrixWorld(true); a.body.position.y += (f0 - footY()) / (a.root.scale.y || 1); a.root.updateMatrixWorld(true);
         const fwd = new V(Math.sin(s.yaw), 0, Math.cos(s.yaw)), right = new V(-fwd.z, 0, fwd.x), up = new V(0, 1, 0), dv = (x, y, z) => new V().addScaledVector(right, x).addScaledVector(up, y).addScaledVector(fwd, z).normalize();
-        for (const [sd, x] of [['Left', -1], ['Right', 1]]) { swingTo(B[sd + 'Arm'], B[sd + 'ForeArm'], dv(0.3 * x, -0.75, 0.55), kk); swingTo(B[sd + 'ForeArm'], B[sd + 'Hand'], dv(-0.2 * x, 0.55, 0.8), kk); if (B[sd + 'Hand']) addRot(B[sd + 'Hand'], 0.7 * kk, 0, 0); } // elbows tucked, forearms up, wrists drooping
+        for (const [sd, x] of [['Left', -1], ['Right', 1]]) { swingTo(B[sd + 'Arm'], B[sd + 'ForeArm'], dv(0.18 * x, -1, 0.35), kk); swingTo(B[sd + 'ForeArm'], B[sd + 'Hand'], dv(-0.08 * x, 0.2, 1), kk); if (B[sd + 'Hand']) addRot(B[sd + 'Hand'], 0.8 * kk, 0, 0); } // elbows tucked at his sides, forearms out level at chest height, wrists hanging limp like paws (not up at the visor)
       }
       if (a.fresh && (s.sit || s.hold || s.eat)) { // season 2: sit on the ground against something (sit 0..1, slump 0..1 = asleep), hold a prop in the right hand (hold: 'sandwich'), lift it to the helmet (eat 0..1)
         a.root.updateMatrixWorld(true);
