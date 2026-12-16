@@ -1,1 +1,1 @@
-{"include": [{"a": 1, "b": 2, "ep": "s2st", "f": "s", "dbg": "", "gl": "", "x": "--stills", "only": "28,30,32"}]}
+{"include": [{"a": 1, "b": 2, "ep": "s2st", "f": "s", "dbg": "", "gl": "", "x": "--stills", "only": "30,32", "q": "&weldsp=0.5&weldy=0.92"}, {"a": 2, "b": 3, "ep": "s2st", "f": "s", "dbg": "", "gl": "", "x": "--stills", "only": "30,32", "q": "&weldsp=0.2&weldy=0.92"}, {"a": 3, "b": 4, "ep": "s2st", "f": "s", "dbg": "", "gl": "", "x": "--stills", "only": "30,32", "q": "&weldsp=2"}]}
