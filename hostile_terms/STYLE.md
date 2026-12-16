@@ -47,6 +47,17 @@ When writing a new scene, default to the above rules unless I specifically overr
 - Faster, more natural speaking pace: lines come right on top of each other, people griping and one-upping each other constantly. Short gaps between lines.
 - Animation and camera still need work: no stretching on the soldiers, deliberate camera work. Episodes will be rendered both vertical (TikTok) and landscape (YouTube).
 
+## Camera (Lucas, Dec 16, on a call)
+Every shot is planned with the script, line by line, around who is talking and who is reacting. Nothing is left to an automatic camera.
+- The speaker is always in frame, facing the camera enough to read, and placed on purpose: centered, or on a third line in the vertical frame. Never cut off at the frame edge, never seen from behind.
+- If a line is said to someone, the shot either shows both of them (two-shot), or is a proper over-the-shoulder: the listener's shoulder and helmet in the near corner, the speaker clear and facing us. Never a back of a head with the other person missing (the S2 Ep 1 bathroom shot is the example of what not to do).
+- Reaction shots are half the joke: after a dumb line, cut to the dead stare of whoever heard it and hold it for a beat. Plan at least one per scene.
+- Keep the 180-degree line in every scene, so the two sides always face the same way on screen.
+- Open each scene on a wide that shows where everyone is, then mediums for groups of two or three, and close-ups only for lines that matter.
+- Red vs Blue style: mostly still, locked shots of people standing and talking; the comedy is in the cutting, not in camera moves.
+- Every shot gets checked in a still before the full render: speaker in frame and readable, the person they're talking to placed, nobody blocking, nothing stretched.
+- Landscape (YouTube) versions get their own framing pass, not a crop of the vertical one.
+
 ## Checklist before voicing a script
 1. Read every line in each character's voice (Ryze: bored Southern drill sergeant; Pip: sweet, weird, Caboose-like; Fitz: exhausted, flat; Zane: cocky, dry; Brick: slow and literal; Jett: swagger and snitching). Rewrite any line that doesn't sound like them.
 2. Count: roughly two thirds of each scene is arguing about something that doesn't matter.
@@ -58,3 +69,4 @@ When writing a new scene, default to the above rules unless I specifically overr
 8. At least one "dumb and specific" misunderstanding and one tiny grudge that escalates; the jokes don't all have the same shape.
 9. The episode moves the season story forward and plants a seed for something bigger.
 10. No quiet stretch without a reason; lines come quickly.
+11. Shot list planned next to the script: who's framed on every line, where the reaction cuts go.
