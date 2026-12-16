@@ -17,7 +17,8 @@
 .ht-item summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:8px 12px 8px 8px}
 .ht-item summary::-webkit-details-marker{display:none}
 .ht-poster{width:40px;height:56px;border-radius:6px;object-fit:cover;display:grid;place-items:center;font-size:11px;font-weight:900;letter-spacing:.04em;color:#fff;text-align:center;line-height:1.05}
-.ht-mid{min-width:0;display:grid;gap:5px}
+.ht-mid{min-width:0;display:grid;gap:4px}
+.ht-when{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
 .ht-name{font-weight:700;font-size:14px;line-height:1.25}
 .ht-step{font-size:12px;color:var(--dim)}
 .ht-bar{height:3px;border-radius:2px;background:#2a2f3b;overflow:hidden}
@@ -64,7 +65,7 @@
   </header>
   <div class="ht-cols">
     <section id="in-progress" data-embeddable>
-      <h2>In progress <span>tap for every stage</span></h2>
+      <h2>In progress <span>in posting order · tap for stages</span></h2>
       <div class="ht-list" data-draw="work" data-source="pipeline">—</div>
       <h2 style="margin-top:22px">Recently posted</h2>
       <ul class="ht-recent" data-draw="recent" data-source="posts"></ul>
@@ -85,7 +86,7 @@
 <script>
 dash.loader('pipeline', {description: 'Reads the list of episodes in the works from the studio file.', fn: ({answer}) => {
   const rows = (answer && answer.rows) || [];
-  return {data: rows, columns: ['order','id','title','step','script','voices','render_done','render_total','checked','posted','note','thumb']};
+  return {data: rows, columns: ['order','id','title','post','step','script','voices','render','checked','posted','note','thumb']};
 }});
 dash.loader('posts', {description: 'Keeps each TikTok post\'s title, when it went out, and its views, likes, comments and shares.', fn: ({answer, items}) => {
   const pick = (x) => {
@@ -127,7 +128,6 @@ dash.draw('work', (el) => {
   const rows = d.data.slice().sort((a, b) => Number(a.order) - Number(b.order));
   el.replaceChildren(...rows.map((r, idx) => {
     const where = 'id=' + window.htEnc(r.id);
-    const total = Number(r.render_total) || 0, done = Number(r.render_done) || 0;
     const item = E('details', 'ht-item'); item.open = !!window.htOpen[r.id];
     item.addEventListener('toggle', () => { window.htOpen[r.id] = item.open; });
     const sum = E('summary');
@@ -145,20 +145,13 @@ dash.draw('work', (el) => {
     const list = E('ul', 'ht-stages');
     let score = 0, count = 0;
     for (const [k, label] of STAGES) {
-      let state, frac, text = label;
-      if (k === 'render') {
-        frac = total ? done / total : 0;
-        state = total && done >= total ? 'done' : done > 0 ? 'now' : 'next';
-        if (total) text = label + ': ' + done + ' of ' + total + ' pieces';
-      } else {
-        state = r[k];
-        frac = state === 'done' ? 1 : state === 'now' ? 0.5 : 0;
-      }
-      if (state === 'skip') text = label + ': not for posting'; else { score += frac; count++; }
-      const li = E('li', state); li.append(E('b'), text); list.append(li);
+      const state = r[k];
+      const li = E('li', state); li.append(E('b'), state === 'skip' ? label + ': not for posting' : label); list.append(li);
+      if (state !== 'skip') { score += state === 'done' ? 1 : state === 'now' ? 0.5 : 0; count++; }
     }
     const bar = E('div', 'ht-bar'), fill = E('i'); fill.style.width = Math.round(100 * score / Math.max(1, count)) + '%'; bar.append(fill);
-    mid.append(name, step, bar);
+    const when = E('span', 'ht-when', r.post || ''); when.dataset.source = 'pipeline'; when.dataset.field = 'post'; when.dataset.where = where;
+    mid.append(when, name, step, bar);
     sum.append(poster, mid, E('span', 'ht-chev', '▾'));
     const more = E('div', 'ht-more');
     more.append(list, E('p', 'ht-note', r.note || ''));
