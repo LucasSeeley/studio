@@ -905,7 +905,7 @@ function fitHat(a, visorCol) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals(); return new THREE.Mesh(g, m); };
   const h = XM.hat, {fur, vel} = h.userData.mats;
   h.add(grid(120, 20, (s, q) => { const th = s * 2 * Math.PI, ph = q * 2 * Math.PI, u = Math.cos(ph), w = Math.sin(ph), uu = Math.sign(u) * Math.abs(u) ** 0.6, ww = Math.sign(w) * Math.abs(w) ** 0.6;
-    const y = yb(th) + H / 2 + H / 2 * ww, k = 0.5 + 0.5 * uu, r = rs(th, y) + 0.002 + (T + 0.004 * lump(th * 3, y * 40)) * k;
+    const y = yb(th) + H / 2 + H / 2 * ww, k = 0.5 + 0.5 * uu, r = rs(th, y) + 0.002 + (T * (1 - 0.45 * Math.max(0, Math.cos(th - phi)) ** 2) + 0.004 * lump(th * 3, y * 40)) * k; // slimmer over the brow so nothing juts past the visor
     return [cx + Math.sin(th) * r, y, cz + Math.cos(th) * r]; }, fur));
   const P = [new V3(cx, yt - D + H, cz), new V3(cx, yt + LIFT * SZ * 0.6, cz), new V3(cx - BACK * SZ * 0.45 * fx + 0.035 * side * fz, yt + LIFT * SZ, cz - BACK * SZ * 0.45 * fz - 0.035 * side * fx), new V3(cx - BACK * SZ * fx + 0.1 * side * fz, yt + LIFT * SZ * 0.3, cz - BACK * SZ * fz - 0.1 * side * fx)]; // flops over the back, a little to one side
   const curve = new THREE.CubicBezierCurve3(...P), NT = 50, C = [], Nn = [], Bn = []; let N = new V3(0, 0, 1), B = new V3(1, 0, 0), tp = new V3(0, 1, 0);
