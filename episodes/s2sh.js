@@ -59,7 +59,7 @@ const ep = module.exports = {
     // Pip face down in the sand, from above and to the side
     pip_down: aim([-11.6, 2.9, 1.2], [-16.6, 0.25, 0.74], 30), // from past his head, high, looking down the length of him
     // the trip and the scramble up, whole body in frame (no follow: the fall stays put)
-    pip_trip: aim([-12.4, 1.3, 3.6], [-16.8, 0.7, 0.75], 34),
+    pip_trip: aim([-12.4, 1.3, 3.6], [-16.53, 0.7, 0.33], 48),
     // Ryze, close, not moving a muscle
     ryze_cu: aim([-9.43, 1.5, 2.09], hd(R, -0.1), 10),
     // Pip creeping again, then frozen

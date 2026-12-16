@@ -1,4 +1,4 @@
-// HOSTILE TERMS Season 2, Episode 3 "Flags" (Lucas's idea, Dec 16). Both teams plant a flag on the big rock; the flags vanish whenever
+// HOSTILE TERMS Season 2, Episode 3 "Flags" (Lucas's idea, Dec 16). The rock's name is a surprise for Lucas: keep it out of anything he reads. Both teams plant a flag on the big rock; the flags vanish whenever
 // nobody's looking and each team blames the other. Brick finds both, side by side, way past the ridge, and felt like someone was watching.
 // The last shot is the watcher's shadow: we never see him (Seven, watching for a while now). The flags are never seen moving: every
 // disappearance happens across a cut or behind somebody's back.
@@ -259,7 +259,10 @@ ep.beats = [
   Ln('r2', 'ryze_1c', 'k1', {acts: {Ryze: {look: 'Fitz'}}}),
   Ln('p1', 'pip_1', 'k1'),
   Ln('r3', 'ryze_1', 'k1', {acts: {Ryze: {look: 'Pip'}}}),
-  Ln('p2', 'pip_1c', 'k1'),
+  Ln('f10', 'fitz_1', 'k1', {acts: {Fitz: {look: 'Pip'}}}),            // hearing the rock's name for the first time
+  Ln('p18', 'pip_1c', 'k1', {acts: {Pip: {look: 'Fitz'}}}),
+  hold('fitz_1c', 'k1', 0.7, {acts: {Fitz: {look: 'Pip'}}}),            // a beat on Fitz
+  Ln('p2', 'pip_1c', 'k1', {pre: 0}),
   Ln('r4', 'k_two', 'k1'),
   Ln('f2', 'fitz_1', 'k1'),
   Ln('r5', 'ryze_1c', 'k1', {post: 0.3}),

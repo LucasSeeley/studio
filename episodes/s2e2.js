@@ -1,4 +1,4 @@
-// HOSTILE TERMS Season 2, Episode 2 "Neutral" (Dec 16, written from Lucas's call: enemies, the neutral rock, Pip's friend "Neutral",
+// HOSTILE TERMS Season 2, Episode 2 "The Rock" (was "Neutral") (Dec 16, written from Lucas's call: enemies, the neutral rock, Pip's friend "Neutral",
 // Zane's staring-contest grudge, Fitz's ladder). Four scenes: Knack's roof, in front of Bolt's bunker, Pip and Brick at the big rock,
 // the standoff and the staring-contest rematch at the rock.
 // Camera rules (STYLE.md, Camera and Animation): every shot is set by hand and locked; singles on a long lens from about 5 m
@@ -106,7 +106,7 @@ const C4 = sp, C4c = {...sp, Ryze: RC, Zane: ZC};
 const KNACK = [-24, 2.6, 0];
 
 const ep = module.exports = {
-  id: 's2e2', file: 'Hostile Terms - S2 Ep 2 - Neutral', out: 's2e2', keepOpen: true, voiceDir: 'voices_s2e2v/lines', lockCams: true, checkCams: true,
+  id: 's2e2', file: 'Hostile Terms - S2 Ep 2 - The Rock', out: 's2e2', keepOpen: true, voiceDir: 'voices_s2e2v/lines', lockCams: true, checkCams: true,
   speakers: {},
   title: {sub: 'Season 2'},
   stages: {roof, bolt, pipRock, pipIn, rock3, rock3face, rock_in, rock, stepUp, contest},
