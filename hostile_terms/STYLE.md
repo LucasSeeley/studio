@@ -36,10 +36,12 @@ When writing a new scene, default to the above rules unless I specifically overr
 ## Humor bar and story arc (Lucas, Dec 16, 2026, on a call)
 - The bar is Red vs Blue at its best: Caboose and Tucker arguing over Caboose's "girlfriend" who is really an email, and the "I demand cookies" grudge. Don't copy those bits. Hit that level.
 - Jokes come from who the guys are, not from setups and punchlines. Two kinds to lean on:
-  1. A dumb, very specific misunderstanding that a character takes completely seriously and keeps building on (Pip hears "procedure" and thinks surgery).
-  2. A petty grudge about something tiny that keeps escalating, even while something huge is happening (Jett's toll and the one dollar).
+  1. A dumb, very specific misunderstanding that a character takes completely seriously and keeps building on (Pip decides "Neutral" is the rock's name and that they're friends).
+  2. A petty grudge about something tiny that keeps escalating, even while something huge is happening (Zane still sure Ryze blinked in a staring contest three years ago, through two visors).
 - Don't use the same joke shape over and over. Mix it up from scene to scene.
-- Every episode belongs to one long story, like RvB: it starts small in the canyon and keeps getting bigger, season after season. Each episode pushes that story forward a little and plants at least one seed for something bigger later, played deadpan and mostly by accident.
+- Every episode belongs to one long story that builds slowly over 36 episodes. Most of each episode is new dumb stuff between enemies; the story moves in one quiet scene at a time. Don't rush it, and no outsider shows up early. The season plan is in scripts/"Season 2 Plan - 36 Episodes.md".
+- Bolt and Knack are real enemies who hate each other and talk shit. The rock is neutral ground.
+- No pee jokes. No copying Red vs Blue bits.
 - Seasons are 36 episodes of about 5 minutes. A season also gets cut together as one long landscape video for YouTube.
 
 ## Pace (Lucas, Dec 16)
@@ -58,6 +60,20 @@ Every shot is planned with the script, line by line, around who is talking and w
 - Every shot gets checked in a still before the full render: speaker in frame and readable, the person they're talking to placed, nobody blocking, nothing stretched.
 - Landscape (YouTube) versions get their own framing pass, not a crop of the vertical one.
 
+## Voices (Lucas, Dec 16, on a call)
+- The voices must sound like people, not AI. Natural pacing, natural emphasis, real pauses. Nobody performs, announces or sings a line.
+- Every voice prompt ends with a plain conversational direction (cfg "delivery" in the voice job): talking to a guy standing right there, mid-conversation, stress on the word a person would stress, no over-acting.
+- Pauses inside a line are kept short: the cutter caps any silence inside a take at about 0.6 seconds (was 1.1), so lines don't drag.
+- Interruptions are not required. Use one only where a real person would cut in. When a line is cut off, the next speaker starts on the cut word with a short overlap (beat "cut" in seconds), and the cut line is trimmed and faded so it stops like a person stopped, not like audio was chopped (beat "trim").
+- Never swap the TTS model a character uses (model lock).
+
+## Animation and camera pass (Dec 16)
+- No stretching: bodies, armor and helmets keep their shape in every frame. Limbs never lengthen to reach a pose; if a pose doesn't fit, change the pose.
+- What reads as stretching in S2 so far is the lens: cameras 2 m from a soldier, wide and below him, blow up the near shoulder and helmet (S2 Ep 3 Zane "You're the oldest", S2 Ep 1 Brick close-up). Singles are shot from about 5 m on a long lens (vertical field about 12 to 16 degrees), close-ups from about 4.5 m (about 9 degrees), camera at chest to eye height, never looking up at a helmet.
+- Locked shots that fail the framing check (behind the speaker, someone blocking, someone sliced by the frame edge) are rebuilt, never shipped.
+- Every scene is planned shot by shot before rendering: establishing wide, then two-shots and over-the-shoulders, with reaction shots on the jokes. The 180-degree line holds within a scene.
+- Stills of every shot are checked before the full render.
+
 ## Checklist before voicing a script
 1. Read every line in each character's voice (Ryze: bored Southern drill sergeant; Pip: sweet, weird, Caboose-like; Fitz: exhausted, flat; Zane: cocky, dry; Brick: slow and literal; Jett: swagger and snitching). Rewrite any line that doesn't sound like them.
 2. Count: roughly two thirds of each scene is arguing about something that doesn't matter.
@@ -67,6 +83,6 @@ Every shot is planned with the script, line by line, around who is talking and w
 6. Swearing where the character would swear, not sanded off.
 7. Every line follows from the one before and fits what's on screen.
 8. At least one "dumb and specific" misunderstanding and one tiny grudge that escalates; the jokes don't all have the same shape.
-9. The episode moves the season story forward and plants a seed for something bigger.
+9. The season story moves only as much as the plan says for this episode: slow, subtle, easy to miss.
 10. No quiet stretch without a reason; lines come quickly.
 11. Shot list planned next to the script: who's framed on every line, where the reaction cuts go.

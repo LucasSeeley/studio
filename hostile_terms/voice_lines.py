@@ -37,19 +37,20 @@ if cfg.get("solo"):  # one request per line, each with its own acting note: no c
         name = next(("_".join(p) for p in cfg["pairs"] if spk in p), spk)
         kind, model = cfg.get("lock", {}).get(name) or LOCK.get(name) or LOCK[spk]
         style = cfg["style"][spk]
+        human = cfg.get("delivery", "Plain human timing, never sing-song or announcer-like.")  # per-episode extra direction for natural, non-AI delivery
         for take in range(1, TAKES + 1):
             if ONLY and f"{lid}#{take}" not in ONLY:
                 continue
             try:
                 if kind == "old":
-                    body = {"contents": [{"parts": [{"text": f"Say this line as {spk}, a character in a dry comedy, speaking over a helmet radio. Voice: {style} How to say this line: {note}. Plain human timing, never sing-song or announcer-like.\n\n{text}"}]}],
+                    body = {"contents": [{"parts": [{"text": f"Say this line as {spk}, a character in a dry comedy, speaking over a helmet radio. Voice: {style} How to say this line: {note}. {human}\n\n{text}"}]}],
                             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": cfg["voices"][spk]}}}}}
                     resp = me.gemini(f"models/{model}:generateContent", body, key)
                     pcm = base64.b64decode(resp["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
                 else:
                     me.TTS_MODELS = [model]
                     pair = next((p for p in cfg["pairs"] if spk in p), [spk])  # this call needs 2-10 voices listed, so the partner's voice rides along unused
-                    pcm = me.voice([{"speaker": spk, "text": text, "style": f"{style} How to say this line: {note}. Plain human timing, never sing-song or announcer-like."}], key, hosts={s: cfg["voices"][s] for s in pair})
+                    pcm = me.voice([{"speaker": spk, "text": text, "style": f"{style} How to say this line: {note}. {human}"}], key, hosts={s: cfg["voices"][s] for s in pair})
             except Exception as e:
                 print(lid, take, model, "failed:", str(e)[:600].replace("\n", " "), file=sys.stderr)
                 failed.append(f"{lid}#{take}")

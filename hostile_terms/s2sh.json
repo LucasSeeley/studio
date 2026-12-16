@@ -1,0 +1,98 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "Raspy gravelly old Southern drill sergeant. Slow, deliberate drawl. Almost bored but still authoritative. Hits the last word of the line a little harder.",
+  "Pip": "Sweet, childlike, and a little weird. Soft and earnest. Slight upward inflection at the end of lines.",
+  "Fitz": "Exhausted deadpan. Flat delivery, minimal energy, like he's already done with the conversation.",
+  "Zane": "Cocky trash-talker. Confident, a little sharp, but still dry. Not excited.",
+  "Brick": "Slow and literal. Simple delivery, small pauses between words if the line allows it.",
+  "Jett": "Snitch energy. Slightly higher and quicker, but still controlled and dry."
+ },
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "delivery": "Talk like a real guy mid-conversation with someone standing right next to you: not performing, no announcer voice, no sing-song, stress the word a person would naturally stress, natural pauses only where a person would take them.",
+ "title": "S2 Short: Stealth",
+ "solo": true,
+ "takes": 2,
+ "lines": [
+  [
+   "p1",
+   "Pip",
+   "Pip moves like a shadow.",
+   "a loud stage whisper, very serious, narrating himself like a movie"
+  ],
+  [
+   "p2",
+   "Pip",
+   "Silent. Deadly.",
+   "a stage whisper, proud, a beat between the two words"
+  ],
+  [
+   "p3",
+   "Pip",
+   "...The shadow is fine.",
+   "a pained whisper after tripping, pretending he is okay"
+  ],
+  [
+   "p4",
+   "Pip",
+   "Closing in on the target. He suspects nothing.",
+   "a stage whisper, thrilled, too loud"
+  ],
+  [
+   "p5",
+   "Pip",
+   "He definitely suspects nothing.",
+   "a whisper, a little out of breath, reassuring himself"
+  ],
+  [
+   "rs1",
+   "Ryze",
+   "Pip. I can hear you. Bolt can hear you.",
+   "slow, flat, not turning around, completely unbothered, a little tired"
+  ],
+  [
+   "p6",
+   "Pip",
+   "...Hi, Bolt.",
+   "small, caught, sheepish, friendly"
+  ]
+ ],
+ "only": [
+  "p1#1",
+  "p1#2",
+  "p2#1",
+  "p2#2",
+  "p3#1",
+  "p3#2",
+  "p4#1",
+  "p4#2",
+  "p5#1",
+  "p5#2",
+  "p6#1",
+  "p6#2",
+  "rs1#1",
+  "rs1#2"
+ ]
+}
