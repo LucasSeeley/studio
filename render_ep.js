@@ -122,7 +122,7 @@ function state(t, prevBeat) {
 // ---- phone cut: a close-up must show the speaker's face, with nobody in the way. If the hand-set angle sees the back of
 // his helmet or someone's body blocks him, swing the camera round him (same distance, same height) until both are fine.
 const camFixes = [];
-async function fixCams(p) { if (!VERT || ep.lockCams) return; // lockCams: every shot was set by hand for the phone frame; never swing one
+async function fixCams(p) { const CHECK = ep.lockCams && ep.checkCams && !process.env.REFINISH; if (!VERT || (ep.lockCams && !CHECK)) return; // lockCams: every shot was set by hand for the phone frame; never swing one (checkCams: only test each hand-set shot and log any that fail)
   const rot = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)], norm = v => { const n = Math.hypot(...v) || 1; return [v[0] / n, v[1] / n]; };
   for (const [i, b] of ep.beats.entries()) {
     if (!CAMS[b.shot]) continue;
@@ -154,9 +154,9 @@ async function fixCams(p) { if (!VERT || ep.lockCams) return; // lockCams: every
         if (d < Math.hypot(S[0] - P[0], S[2] - P[2]) - 1.0) return ang > hf + w; // nobody stands between the lens and him: no shooting over the other team
         return ang < hf - w || ang > hf + w; }); };
     let best = null;
-    for (const mt of [55, 70, 85]) { if (best) break; maxTurn = mt;
+    for (const mt of CHECK ? [70] : [55, 70, 85]) { if (best) break; maxTurn = mt;
     const cand = [{v: v0, O: S, LK: c.look, deg: 0, sc: 1, orig: true}];  // the hand-set camera first, then the smallest swing, pulling back before swinging further
-    const gen = (O, LK, base, tag) => { for (let k = 0; k <= 12; k++) for (const sc of [1, 1.3, 1.6, 2.0, 2.4, 3.0]) for (const sg of k ? [1, -1] : [1]) { const v = rot(base, sg * k * 15 * Math.PI / 180).map(x => x * sc); if (ok(v, O, LK)) cand.push({v, O, LK, deg: sg * k * 15, sc, tag}); } };
+    const gen = (O, LK, base, tag) => { if (CHECK) return; for (let k = 0; k <= 12; k++) for (const sc of [1, 1.3, 1.6, 2.0, 2.4, 3.0]) for (const sg of k ? [1, -1] : [1]) { const v = rot(base, sg * k * 15 * Math.PI / 180).map(x => x * sc); if (ok(v, O, LK)) cand.push({v, O, LK, deg: sg * k * 15, sc, tag}); } };
     gen(S, c.look, v0, '');
     // standing in a row with his team: frame the whole row (Red vs Blue three-shot) instead of slicing his neighbours
     const mates = Object.entries(st.actors).filter(([, a]) => a && a.pos && Math.hypot(a.pos[0] - s.pos[0], a.pos[2] - s.pos[2]) < 2.0).map(([n]) => headOf(n, st.actors));
@@ -170,7 +170,8 @@ async function fixCams(p) { if (!VERT || ep.lockCams) return; // lockCams: every
     const fg = await p.evaluate(q => film.foreground(q), cand.map(o => { const P = [o.O[0] + o.v[0], c.pos[1], o.O[2] + o.v[1]]; return [...P, o.LK[0], c.look[1], o.LK[2], vf, Math.max(0.5, Math.hypot(S[0] - P[0], S[2] - P[2]) - 1.2)]; }));
     best = cand.find((o, j) => !hit.has(j) && !fg[j] && !blk.slice(RAYS * j, RAYS * j + RAYS).some(x => x) && (!o.orig || ok(o.v, o.O, o.LK)));
     }
-    if (!best) { camFixes.push(`${i} ${b.shot} ${b.line}: NO CLEAN ANGLE, kept as set`); continue; }
+    if (!best) { camFixes.push(`${i} ${b.shot} ${b.line}: ${CHECK ? 'LOCKED SHOT FAILS CHECK' : 'NO CLEAN ANGLE, kept as set'}`); continue; }
+    if (CHECK) continue;
     if (best.orig) continue;
     b.vcam = {...c, pos: [best.O[0] + best.v[0], c.pos[1], best.O[2] + best.v[1]], pos2: undefined, look: [best.LK[0], c.look[1], best.LK[2]], look2: undefined};
     camFixes.push(`${i} ${b.shot} ${b.line}: swung ${best.deg} deg${best.sc > 1 ? ', pulled back x' + best.sc : ''}${best.tag || ''}`);
