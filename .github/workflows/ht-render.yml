@@ -3,6 +3,7 @@ name: ht-render
 on:
   push:
     branches: [ht-render]
+    paths-ignore: ['dashshot/**', '.github/workflows/dashshot.yml']
 jobs:
   plan:
     runs-on: ubuntu-latest

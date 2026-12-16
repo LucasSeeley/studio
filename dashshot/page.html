@@ -1,63 +1,73 @@
 <meta name="dash-one-writer">
 <meta name="dash-form" content="freeform">
 <style>
-.ht{container-type:inline-size;--ht-bg:#14130f;--ht-panel:#1f1d17;--ht-line:#3a352a;--ht-fg:#efe8d8;--ht-dim:#a39b88;--ht-sand:#e0a93b;--ht-blue:#4f7fd6;--ht-red:#c8504a;--ht-green:#6fae5c;background:var(--ht-bg);color:var(--ht-fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px 14px 28px;border-radius:14px}
+.ht{container-type:inline-size;--bg:#0a0c10;--card:#151820;--card2:#1c2029;--line:#262b36;--fg:#f2f4f8;--dim:#8d94a3;--blue:#2f6bd8;--white:#e9edf3;--orange:#ff8a1f;--green:#4f8f2f;--red:#d2323c;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 0 22px;border-radius:14px;overflow:hidden}
 .ht *{box-sizing:border-box}
-.ht-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 16px;border-bottom:2px solid var(--ht-sand);padding-bottom:10px}
-.ht-head h1{margin:0;font-size:22px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
-.ht-head h1 span{color:var(--ht-sand)}
-.ht-head p{margin:0;color:var(--ht-dim);font-size:13px}
-.ht-cols{display:grid;gap:22px}
-.ht h2{margin:0 0 10px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--ht-sand);font-weight:700}
-.ht-cards{display:grid;gap:12px}
-.ht-card{display:grid;grid-template-columns:64px 1fr;gap:12px;background:var(--ht-panel);border:1px solid var(--ht-line);border-radius:12px;padding:12px}
-.ht-thumb{width:64px;height:114px;border-radius:8px;object-fit:cover;background:#2a271f;display:block}
-.ht-ph{width:64px;height:114px;border-radius:8px;background:repeating-linear-gradient(135deg,#2a271f 0 8px,#24211a 8px 16px);display:flex;align-items:center;justify-content:center;color:var(--ht-dim);font-size:11px;text-align:center;padding:4px}
-.ht-title{margin:0 0 8px;font-weight:700;font-size:16px;line-height:1.25}
-.ht-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.ht-seg{display:flex;flex-direction:column;gap:4px;min-width:0}
-.ht-track{height:8px;border-radius:4px;background:#34302580;overflow:hidden;border:1px solid var(--ht-line)}
-.ht-fill{height:100%;background:var(--ht-green);width:0}
-.ht-seg.now .ht-fill{background:var(--ht-sand)}
-.ht-seg.skip .ht-track{border-style:dashed;background:transparent}
-.ht-lab{font-size:11px;color:var(--ht-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ht-seg.done .ht-lab{color:var(--ht-fg)}
-.ht-seg.now .ht-lab{color:var(--ht-sand);font-weight:600}
-.ht-note{margin:8px 0 0;font-size:13px;color:var(--ht-dim)}
-.ht-recent{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-.ht-mini{background:var(--ht-panel);border:1px solid var(--ht-line);border-radius:10px;padding:8px 10px;min-width:0}
-.ht-mini b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ht-mini span{font-size:12px;color:var(--ht-dim)}
+.ht-hero{position:relative;padding:22px 16px 16px;background:radial-gradient(120% 140% at 0% 0%,#16306a 0%,#0d1a36 38%,var(--bg) 75%)}
+.ht-hero small{display:block;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--orange);margin-bottom:4px}
+.ht-hero h1{margin:0;font-size:30px;line-height:1;font-weight:900;letter-spacing:.02em;text-transform:uppercase}
+.ht-hero p{margin:8px 0 0;color:var(--dim);font-size:13px}
+.ht-stripe{display:flex;height:4px;margin-top:14px;border-radius:2px;overflow:hidden;max-width:220px}
+.ht-stripe i{flex:1}
+.ht-cols{display:grid;gap:22px;padding:6px 16px 0}
+.ht h2{margin:0 0 10px;font-size:17px;font-weight:800;letter-spacing:.01em}
+.ht h2 span{color:var(--dim);font-weight:500;font-size:13px;margin-left:6px}
+.ht-list{display:grid;gap:8px}
+.ht-item{background:var(--card);border-radius:10px;overflow:hidden}
+.ht-item summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:8px 12px 8px 8px}
+.ht-item summary::-webkit-details-marker{display:none}
+.ht-poster{width:40px;height:56px;border-radius:6px;object-fit:cover;display:grid;place-items:center;font-size:11px;font-weight:900;letter-spacing:.04em;color:#fff;text-align:center;line-height:1.05}
+.ht-mid{min-width:0;display:grid;gap:5px}
+.ht-name{font-weight:700;font-size:14px;line-height:1.25}
+.ht-step{font-size:12px;color:var(--dim)}
+.ht-bar{height:3px;border-radius:2px;background:#2a2f3b;overflow:hidden}
+.ht-bar i{display:block;height:100%;background:var(--orange)}
+.ht-chev{color:var(--dim);font-size:13px;transition:transform .15s}
+.ht-item[open] .ht-chev{transform:rotate(180deg)}
+.ht-more{padding:4px 14px 14px 60px;background:var(--card)}
+.ht-stages{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}
+.ht-stages li{display:flex;gap:8px;align-items:center;color:var(--dim)}
+.ht-stages li b{width:8px;height:8px;border-radius:50%;border:1px solid #3a4050;flex:none}
+.ht-stages li.done{color:var(--fg)} .ht-stages li.done b{background:var(--green);border-color:var(--green)}
+.ht-stages li.now{color:var(--orange);font-weight:600} .ht-stages li.now b{background:var(--orange);border-color:var(--orange)}
+.ht-note{margin:8px 0 0;font-size:12px;color:var(--dim)}
+.ht-recent,.ht-top{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ht-mini{display:grid;grid-template-columns:4px 1fr auto;gap:12px;align-items:center;background:var(--card);border-radius:10px;padding:10px 12px 10px 0;overflow:hidden}
+.ht-mini::before{content:"";align-self:stretch;background:var(--blue)}
+.ht-mini b{font-size:14px;line-height:1.3;font-weight:600}
+.ht-mini span{font-size:12px;color:var(--dim);white-space:nowrap;text-align:right}
 .ht-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.ht-chip{font:inherit;font-size:13px;border:1px solid var(--ht-line);background:var(--ht-panel);color:var(--ht-fg);border-radius:999px;padding:6px 12px;cursor:pointer}
-.ht-chip.on{background:var(--ht-sand);border-color:var(--ht-sand);color:#1a1712;font-weight:700}
-.ht-top{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.ht-row{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;background:var(--ht-panel);border:1px solid var(--ht-line);border-radius:10px;padding:10px 12px}
-.ht-rank{font-weight:800;color:var(--ht-sand);font-size:16px;text-align:center}
+.ht-chip{font:inherit;font-size:13px;font-weight:600;border:0;background:var(--card2);color:var(--fg);border-radius:999px;padding:6px 13px;cursor:pointer}
+.ht-chip.on{background:var(--white);color:#0a0c10}
+.ht-row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:8px 12px 8px 6px}
+.ht-rank{font-weight:900;font-size:34px;line-height:1;text-align:center;color:var(--bg);-webkit-text-stroke:1.5px var(--white);font-family:Impact,"Arial Black",system-ui,sans-serif}
+.ht-row:first-child .ht-rank{-webkit-text-stroke-color:var(--orange)}
 .ht-rt{min-width:0}
-.ht-rt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
-.ht-rt small{color:var(--ht-dim);font-size:12px}
-.ht-big{font-weight:800;font-size:20px;text-align:right}
-.ht-big small{display:block;font-size:11px;font-weight:500;color:var(--ht-dim);text-transform:uppercase;letter-spacing:.08em}
-.ht-later{margin:18px 0 0;font-size:12px;color:var(--ht-dim);border-top:1px dashed var(--ht-line);padding-top:10px}
+.ht-rt b{display:block;font-size:14px;line-height:1.3;font-weight:600}
+.ht-rt small{color:var(--dim);font-size:12px}
+.ht-big{font-weight:800;font-size:18px;text-align:right}
+.ht-big small{display:block;font-size:10px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.ht-later{margin:20px 16px 0;font-size:12px;color:var(--dim)}
 @container (min-width:860px){
- .ht{padding:26px 28px 32px}
- .ht-head h1{font-size:28px}
- .ht-cols{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
- .ht-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ht-hero{padding:34px 30px 22px}
+ .ht-hero h1{font-size:44px}
+ .ht-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;padding:10px 30px 0;align-items:start}
+ .ht-later{margin:24px 30px 0}
 }
 </style>
 <div class="ht" id="hostile-terms">
-  <header class="ht-head">
-    <h1>Hostile <span>Terms</span></h1>
-    <p>Studio board</p>
+  <header class="ht-hero">
+    <small>Studio</small>
+    <h1>Hostile Terms</h1>
+    <p>Season 2 · what's in the works and what's landing</p>
+    <div class="ht-stripe" aria-hidden="true"><i style="background:#2f6bd8"></i><i style="background:#e9edf3"></i><i style="background:#ff8a1f"></i><i style="background:#4f8f2f"></i><i style="background:#d2323c"></i></div>
   </header>
   <div class="ht-cols">
     <section id="in-progress" data-embeddable>
-      <h2>In progress</h2>
-      <div class="ht-cards" data-draw="work" data-source="pipeline">—</div>
-      <h2 style="margin-top:20px">Recently posted</h2>
-      <div class="ht-recent" data-draw="recent" data-source="posts">—</div>
+      <h2>In progress <span>tap for every stage</span></h2>
+      <div class="ht-list" data-draw="work" data-source="pipeline">—</div>
+      <h2 style="margin-top:22px">Recently posted</h2>
+      <ul class="ht-recent" data-draw="recent" data-source="posts"></ul>
     </section>
     <section id="top-posts" data-embeddable>
       <h2>Top posts on TikTok</h2>
@@ -75,7 +85,7 @@
 <script>
 dash.loader('pipeline', {description: 'Reads the list of episodes in the works from the studio file.', fn: ({answer}) => {
   const rows = (answer && answer.rows) || [];
-  return {data: rows, columns: ['order','id','title','script','voices','render_done','render_total','checked','posted','note','thumb']};
+  return {data: rows, columns: ['order','id','title','step','script','voices','render_done','render_total','checked','posted','note','thumb']};
 }});
 dash.loader('posts', {description: 'Keeps each TikTok post\'s title, when it went out, and its views, likes, comments and shares.', fn: ({answer, items}) => {
   const pick = (x) => {
@@ -104,62 +114,69 @@ dash.loader('posts', {description: 'Keeps each TikTok post\'s title, when it wen
 }});
 window.htEnc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
 window.htSort = 'views';
+window.htOpen = window.htOpen || {};
 window.htEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 </script>
 <script>
 const STAGES = [['script','Script'],['voices','Voices'],['render','Render'],['checked','Checked'],['posted','Posted']];
+const TILES = ['linear-gradient(160deg,#2f6bd8,#173a7d)','linear-gradient(160deg,#d2323c,#6e151b)','linear-gradient(160deg,#4f8f2f,#1c2a15)','linear-gradient(160deg,#ff8a1f,#9a4a0b)','linear-gradient(160deg,#e9edf3,#8e97a6)'];
 dash.draw('work', (el) => {
   const d = dash.data('pipeline');
   if (d.status !== 'ok') { el.textContent = '—'; return; }
   const E = window.htEl;
   const rows = d.data.slice().sort((a, b) => Number(a.order) - Number(b.order));
-  el.replaceChildren(...rows.map((r) => {
-    const card = E('article', 'ht-card'); card.id = 'ep-' + r.id;
+  el.replaceChildren(...rows.map((r, idx) => {
     const where = 'id=' + window.htEnc(r.id);
-    let pic;
-    if (r.thumb && String(r.thumb).startsWith('/_blob/')) { pic = E('img', 'ht-thumb'); pic.src = r.thumb; pic.alt = ''; }
-    else { pic = E('div', 'ht-ph', 'Still coming'); }
-    const body = E('div');
-    const t = E('h3', 'ht-title', r.title); t.dataset.source = 'pipeline'; t.dataset.field = 'title'; t.dataset.where = where;
-    const bar = E('div', 'ht-bar');
     const total = Number(r.render_total) || 0, done = Number(r.render_done) || 0;
+    const item = E('details', 'ht-item'); item.open = !!window.htOpen[r.id];
+    item.addEventListener('toggle', () => { window.htOpen[r.id] = item.open; });
+    const sum = E('summary');
+    let poster;
+    if (r.thumb && String(r.thumb).startsWith('/_blob/')) { poster = E('img', 'ht-poster'); poster.src = r.thumb; poster.alt = ''; }
+    else {
+      const ep = /Ep\s*(\d+)/i.exec(String(r.title || ''));
+      poster = E('div', 'ht-poster', ep ? 'EP ' + ep[1] : 'HT');
+      poster.style.background = TILES[idx % TILES.length];
+      if (idx % TILES.length === 4) poster.style.color = '#0a0c10';
+    }
+    const mid = E('div', 'ht-mid');
+    const name = E('span', 'ht-name', r.title); name.dataset.source = 'pipeline'; name.dataset.field = 'title'; name.dataset.where = where;
+    const step = E('span', 'ht-step', r.step || ''); step.dataset.source = 'pipeline'; step.dataset.field = 'step'; step.dataset.where = where;
+    const list = E('ul', 'ht-stages');
+    let score = 0, count = 0;
     for (const [k, label] of STAGES) {
-      let state, frac, lab = label;
+      let state, frac, text = label;
       if (k === 'render') {
         frac = total ? done / total : 0;
         state = total && done >= total ? 'done' : done > 0 ? 'now' : 'next';
+        if (total) text = label + ': ' + done + ' of ' + total + ' pieces';
       } else {
         state = r[k];
         frac = state === 'done' ? 1 : state === 'now' ? 0.5 : 0;
       }
-      if (k === 'posted' && state === 'skip') lab = 'Not posting';
-      const seg = E('div', 'ht-seg ' + state);
-      const tr = E('div', 'ht-track'), f = E('div', 'ht-fill'); f.style.width = Math.round(frac * 100) + '%'; tr.append(f);
-      const l = E('div', 'ht-lab');
-      if (k === 'render' && total) {
-        const n = E('span', null, String(done)); n.dataset.source = 'pipeline'; n.dataset.field = 'render_done'; n.dataset.where = where;
-        l.append(label + ' ', n, ' of ' + total);
-        l.title = label + ' ' + done + ' of ' + total + ' pieces';
-      } else l.textContent = lab;
-      seg.append(tr, l); bar.append(seg);
+      if (state === 'skip') text = label + ': not for posting'; else { score += frac; count++; }
+      const li = E('li', state); li.append(E('b'), text); list.append(li);
     }
-    const note = E('p', 'ht-note', r.note || '');
-    body.append(t, bar, note);
-    card.append(pic, body);
-    return card;
+    const bar = E('div', 'ht-bar'), fill = E('i'); fill.style.width = Math.round(100 * score / Math.max(1, count)) + '%'; bar.append(fill);
+    mid.append(name, step, bar);
+    sum.append(poster, mid, E('span', 'ht-chev', '▾'));
+    const more = E('div', 'ht-more');
+    more.append(list, E('p', 'ht-note', r.note || ''));
+    item.append(sum, more);
+    return item;
   }));
 });
 dash.draw('recent', (el) => {
   const d = dash.data('posts');
-  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  if (d.status !== 'ok') { el.replaceChildren(); return; }
   const E = window.htEl;
   const rows = d.data.slice().sort((a, b) => String(b.sentAt).localeCompare(String(a.sentAt))).slice(0, 3);
   el.replaceChildren(...rows.map((r) => {
-    const m = E('div', 'ht-mini');
+    const m = E('li', 'ht-mini');
     const b = E('b', null, r.title); b.dataset.source = 'posts'; b.dataset.field = 'title'; b.dataset.where = 'title=' + window.htEnc(r.title);
     const when = new Date(r.sentAt);
     const v = E('span', null, String(r.views)); v.dataset.source = 'posts'; v.dataset.field = 'views'; v.dataset.where = 'title=' + window.htEnc(r.title);
-    const s = E('span'); s.append(when.toLocaleDateString(undefined, {month: 'short', day: 'numeric'}) + ' · ', v, ' views');
+    const s = E('span'); s.append(when.toLocaleDateString(undefined, {month: 'short', day: 'numeric'}) + ' · ', v, r.views === 1 ? ' view' : ' views');
     m.append(b, s);
     return m;
   }));
@@ -190,7 +207,7 @@ dash.draw('top', {
       const others = ['views', 'likes', 'comments', 'shares'].filter((k) => k !== key);
       others.forEach((k, j) => {
         const n = E('span', null, String(r[k])); n.dataset.source = 'posts'; n.dataset.field = k; n.dataset.where = where;
-        sm.append(n, ' ' + names[k] + (j < others.length - 1 ? ' · ' : ''));
+        sm.append(n, ' ' + (r[k] === 1 ? names[k].replace(/s$/, '') : names[k]) + (j < others.length - 1 ? ' · ' : ''));
       });
       rt.append(b, sm);
       const big = E('div', 'ht-big');

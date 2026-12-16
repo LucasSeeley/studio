@@ -1,7 +1,74 @@
-{"rows":[
-{"order":1,"id":"s2e2","title":"S2 Ep 2 · The Rock","script":"done","voices":"next","render_done":0,"render_total":33,"checked":"next","posted":"next","note":"Voices record Thursday morning, then it renders straight through.","thumb":""},
-{"order":2,"id":"short","title":"Stealth short · Pip sneaks up on Ryze","script":"done","voices":"done","render_done":0,"render_total":4,"checked":"next","posted":"skip","note":"New sneak, framing and armor fixes in test stills now. Not for posting.","thumb":"/_blob/7f502253b8d43260ad0ab9a53ddcc06f"},
-{"order":3,"id":"xmas","title":"Christmas special · The Stocking","script":"done","voices":"done","render_done":44,"render_total":50,"checked":"next","posted":"next","note":"Last pieces rendering.","thumb":"/_blob/3db8ccf44f6d30737215306a9d28e7f5"},
-{"order":4,"id":"s2e3","title":"S2 Ep 3 · Flags","script":"done","voices":"next","render_done":0,"render_total":41,"checked":"next","posted":"next","note":"Voices record Friday morning; renders right after Ep 2.","thumb":""},
-{"order":5,"id":"s2e4","title":"S2 Ep 4 · Lunch Truce","script":"now","voices":"next","render_done":0,"render_total":0,"checked":"next","posted":"next","note":"Up next: the story outline comes to you first.","thumb":""}
-]}
+{
+"rows": [
+{
+"order": 1,
+"id": "s2e2",
+"title": "S2 Ep 2 \u00b7 The Rock",
+"script": "done",
+"voices": "next",
+"render_done": 0,
+"render_total": 33,
+"checked": "next",
+"posted": "next",
+"note": "Voices record Thursday morning, then it renders straight through.",
+"thumb": "",
+"step": "Voices Thursday morning"
+},
+{
+"order": 2,
+"id": "short",
+"title": "Stealth short \u00b7 Pip sneaks up on Ryze",
+"script": "done",
+"voices": "done",
+"render_done": 0,
+"render_total": 4,
+"checked": "next",
+"posted": "skip",
+"note": "New sneak, framing and armor fixes in test stills now. Not for posting.",
+"thumb": "/_blob/7f502253b8d43260ad0ab9a53ddcc06f",
+"step": "Checking new test stills"
+},
+{
+"order": 3,
+"id": "xmas",
+"title": "Christmas special \u00b7 The Stocking",
+"script": "done",
+"voices": "done",
+"render_done": 46,
+"render_total": 50,
+"checked": "next",
+"posted": "next",
+"note": "Last pieces rendering.",
+"thumb": "/_blob/3db8ccf44f6d30737215306a9d28e7f5",
+"step": "Rendering, 46 of 50"
+},
+{
+"order": 4,
+"id": "s2e3",
+"title": "S2 Ep 3 \u00b7 Flags",
+"script": "done",
+"voices": "next",
+"render_done": 0,
+"render_total": 41,
+"checked": "next",
+"posted": "next",
+"note": "Voices record Friday morning; renders right after Ep 2.",
+"thumb": "",
+"step": "Voices Friday morning"
+},
+{
+"order": 5,
+"id": "s2e4",
+"title": "S2 Ep 4 \u00b7 Lunch Truce",
+"script": "now",
+"voices": "next",
+"render_done": 0,
+"render_total": 0,
+"checked": "next",
+"posted": "next",
+"note": "Up next: the story outline comes to you first.",
+"thumb": "",
+"step": "Outline waiting on you"
+}
+]
+}
