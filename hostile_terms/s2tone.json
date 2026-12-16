@@ -1,0 +1,233 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "Raspy gravelly old Southern drill sergeant. Slow, deliberate drawl. Almost bored but still authoritative. Hits the last word of the line a little harder.",
+  "Pip": "Sweet, childlike, and a little weird. Soft and earnest. Slight upward inflection at the end of lines.",
+  "Fitz": "Exhausted deadpan. Flat delivery, minimal energy, like he's already done with the conversation.",
+  "Zane": "Cocky trash-talker. Confident, a little sharp, but still dry. Not excited.",
+  "Brick": "Slow and literal. Simple delivery, small pauses between words if the line allows it.",
+  "Jett": "Snitch energy. Slightly higher and quicker, but still controlled and dry."
+ },
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "title": "Tone sample: the Christmas stick",
+ "solo": true,
+ "takes": 2,
+ "lines": [
+  [
+   "r1",
+   "Ryze",
+   "Pip. Why is there a tree in my bunker.",
+   "flat and tired, not really a question"
+  ],
+  [
+   "p1",
+   "Pip",
+   "It is a Christmas tree.",
+   "proud, sweet, matter of fact"
+  ],
+  [
+   "r2",
+   "Ryze",
+   "It's a stick.",
+   "flat, unimpressed"
+  ],
+  [
+   "p2",
+   "Pip",
+   "It is a Christmas stick.",
+   "patient, correcting him gently"
+  ],
+  [
+   "f1",
+   "Fitz",
+   "He taped a rock to it.",
+   "flat, exhausted, just reporting it"
+  ],
+  [
+   "p3",
+   "Pip",
+   "That is the star.",
+   "sweet, proud"
+  ],
+  [
+   "f2",
+   "Fitz",
+   "It's a rock, Pip.",
+   "flat, a little annoyed"
+  ],
+  [
+   "p4",
+   "Pip",
+   "It is a star that is a rock.",
+   "earnest, like this settles it"
+  ],
+  [
+   "r3",
+   "Ryze",
+   "Where the hell'd you get a stick? There's no trees in this canyon.",
+   "grumpy, suspicious, getting louder"
+  ],
+  [
+   "p5",
+   "Pip",
+   "I got it off the tank.",
+   "innocent, cheerful"
+  ],
+  [
+   "f3",
+   "Fitz",
+   "Oh, for f...",
+   "exhausted, cutting himself off mid-swear with a sigh"
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Pip, did you snap off the goddamn tank antenna?",
+   "angry, slow, building"
+  ],
+  [
+   "p6",
+   "Pip",
+   "It was not doing anything.",
+   "innocent, a little defensive"
+  ],
+  [
+   "r5",
+   "Ryze",
+   "It was receiving!",
+   "yelling, outraged"
+  ],
+  [
+   "f4",
+   "Fitz",
+   "Receiving what? Nobody's called in four years.",
+   "flat, dry"
+  ],
+  [
+   "p7",
+   "Pip",
+   "My mom used to put the star on.",
+   "quiet, soft, sincere, a little far away"
+  ],
+  [
+   "p8",
+   "Pip",
+   "She was bad at it. It was always crooked.",
+   "soft, small smile in the voice"
+  ],
+  [
+   "f5",
+   "Fitz",
+   "Yours is crooked.",
+   "quiet, flat, but not mean"
+  ],
+  [
+   "p9",
+   "Pip",
+   "I know.",
+   "quiet, gentle"
+  ],
+  [
+   "r6",
+   "Ryze",
+   "Well, it's a shit star.",
+   "gruff, covering for a soft moment"
+  ],
+  [
+   "f6",
+   "Fitz",
+   "Yeah.",
+   "flat, quiet agreement"
+  ],
+  [
+   "r7",
+   "Ryze",
+   "Leave it up.",
+   "gruff, quick, like he doesn't want to talk about it"
+  ],
+  [
+   "f7",
+   "Fitz",
+   "Wait, so we're keeping the stick?",
+   "flat, confused, back to annoyed"
+  ],
+  [
+   "r8",
+   "Ryze",
+   "I didn't say keep it. I said leave it up. Those are different things, Fitz.",
+   "stubborn, petty, needlessly precise"
+  ],
+  [
+   "f8",
+   "Fitz",
+   "How.",
+   "flat, one word, done with this"
+  ],
+  [
+   "r9",
+   "Ryze",
+   "One of 'em's a direct order.",
+   "gruff, smug, final"
+  ]
+ ],
+ "only": [
+  "r1#1",
+  "r1#2",
+  "p1#1",
+  "p1#2",
+  "r2#1",
+  "r2#2",
+  "p2#1",
+  "p2#2",
+  "p3#1",
+  "p3#2",
+  "p4#1",
+  "p4#2",
+  "r3#1",
+  "r3#2",
+  "p5#1",
+  "p5#2",
+  "r4#1",
+  "r4#2",
+  "p6#1",
+  "p6#2",
+  "r5#1",
+  "r5#2",
+  "p7#1",
+  "p7#2",
+  "p8#1",
+  "p8#2",
+  "p9#1",
+  "p9#2",
+  "r6#1",
+  "r6#2",
+  "r7#1",
+  "r7#2",
+  "r8#1",
+  "r8#2",
+  "r9#1",
+  "r9#2"
+ ]
+}
