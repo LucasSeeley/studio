@@ -38,11 +38,11 @@ const creep = (w, from, to) => { const span = () => Math.max(0.5, sceneT(to) - s
 const pebble = {pebble: {pos: PEB, rot: 0.7}};
 
 const ryze = {pos: R, yaw: PI / 2, look: OUT, slowLook: true};
-const sneak1 = {props: pebble, Ryze: ryze, Pip: {...creep(w1, 's1', 'trip'), look: hd(R), sneak: 1}};
+const sneak1 = {props: pebble, Ryze: ryze, Pip: {...creep(w1, 's1', 'trip'), look: hd(R), sneak: 1, sneakArms: 0}};
 const down = {props: pebble, Ryze: ryze, Pip: {pos: TR, yaw: PI / 2, pose: 'topple', poseT: 1}};
-const sneak2 = {props: pebble, Ryze: ryze, Pip: {...creep(w2, 's2', 'snap'), look: hd(R), sneak: 1}};
+const sneak2 = {props: pebble, Ryze: ryze, Pip: {...creep(w2, 's2', 'snap'), look: hd(R), sneak: 1, sneakArms: 0}};
 const up = {props: pebble, Ryze: ryze, Pip: {pos: TR, yaw: PI / 2, look: hd(R)}};
-const frozen = {props: pebble, Ryze: ryze, Pip: {pos: T2, yaw: yawTo(T2, R), look: hd(R), sneak: 1}};
+const frozen = {props: pebble, Ryze: ryze, Pip: {pos: T2, yaw: yawTo(T2, R), look: hd(R), sneak: 1, sneakArms: 0}};
 const waving = {props: pebble, Ryze: ryze, Pip: {pos: T2, yaw: PI / 2 - 0.1, look: hd(BR, -0.2), wave: 1}};
 const boltRoof = {...waving, Brick: {pos: BR, yaw: -PI / 2 + 0.05, look: hd(T2), wave: lt => clamp((lt - 0.35) / 0.25)}, Jett: {pos: JT, yaw: -PI / 2 - 0.05, look: hd(T2)}};
 const turn = {...waving, Ryze: {pos: R, yaw: lt => PI / 2 - (k => k * k * (3 - 2 * k))(clamp((lt - 0.3) / 1.2)) * 1.7, look: 'Pip', slowLook: true}}; // a slow, flat quarter turn; his head finishes the job
@@ -55,7 +55,7 @@ const ep = module.exports = {
     // the gag in one frame: Ryze in front, facing us and the canyon; Pip creeping out of the doorway behind him
     wide: aim([-5.0, 1.55, 2.4], [-15.55, 1.0, 0.54], 30),
     // Pip creeping, the camera panning with him (south-east of his path, so we see the front of him)
-    pip_s: aim([-12.0, 1.3, 3.0], hd(TR, -0.6), 15, {follow: 'Pip'}),
+    pip_s: aim([-12.0, 1.3, 3.0], hd(TR, -0.45), 18, {follow: 'Pip'}),
     // Pip face down in the sand, from above and to the side
     pip_down: aim([-16.95, 5.2, 3.6], [-16.95, 0.2, 0.3], 44), // high overhead from the open side, centred between his boots and his helmet: from along his length the camera saw only his legs
     // the trip and the scramble up, whole body in frame (no follow: the fall stays put)
@@ -63,8 +63,8 @@ const ep = module.exports = {
     // Ryze, close, not moving a muscle
     ryze_cu: aim([-9.43, 1.5, 2.09], hd(R, -0.1), 10),
     // Pip creeping again, then frozen
-    pip_s2: aim([-12.4, 1.3, 4.5], hd(T2, -0.6), 14, {follow: 'Pip'}), // aimed lower: in the crouch his helmet is ~0.3 m down
-    pip_frz: aim([-12.4, 1.3, 4.5], hd(T2, -0.55), 14),
+    pip_s2: aim([-12.4, 1.3, 4.5], hd(T2, -0.45), 18, {follow: 'Pip'}), // aimed lower: in the crouch his helmet is ~0.3 m down
+    pip_frz: aim([-12.4, 1.3, 4.5], hd(T2, -0.45), 18),
     // the deep two-shot: Ryze sharp in front, Pip frozen mid-creep a couple of metres behind his shoulder
     deep: aim([-8.2, 1.5, 1.32], [-14.6, 1.1, 0.32], 28, {focus: 5.4}),
     deep_w: aim([-8.2, 1.5, 1.32], [-14.6, 1.05, 0.32], 34, {focus: 5.4}), // the same, a touch wider, so Pip's wave stays in frame
