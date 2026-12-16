@@ -1115,7 +1115,7 @@ window.film = {
         addRot(B.Spine, 0.3 * kk, 0, 0); addRot(B.Spine1, 0.14 * kk, 0, 0); if (B.Neck) addRot(B.Neck, -0.3 * kk, 0, 0); addRotH(B.Head, -0.12 * kk, 0, 0);
         a.root.updateMatrixWorld(true); a.body.position.y += (f0 - footY()) / (a.root.scale.y || 1); a.root.updateMatrixWorld(true);
         const fwd = new V(Math.sin(s.yaw), 0, Math.cos(s.yaw)), right = new V(-fwd.z, 0, fwd.x), up = new V(0, 1, 0), dv = (x, y, z) => new V().addScaledVector(right, x).addScaledVector(up, y).addScaledVector(fwd, z).normalize();
-        for (const [sd, x] of [['Left', -1], ['Right', 1]]) { swingTo(B[sd + 'Arm'], B[sd + 'ForeArm'], dv(0.18 * x, -1, 0.35), kk); swingTo(B[sd + 'ForeArm'], B[sd + 'Hand'], dv(-0.08 * x, 0.2, 1), kk); if (B[sd + 'Hand']) addRot(B[sd + 'Hand'], 0.8 * kk, 0, 0); } // elbows tucked at his sides, forearms out level at chest height, wrists hanging limp like paws (not up at the visor)
+        for (const [sd, x] of [['Left', -1], ['Right', 1]]) { swingTo(B[sd + 'Arm'], B[sd + 'ForeArm'], dv(0.22 * x, -1, 0.85), kk); swingTo(B[sd + 'ForeArm'], B[sd + 'Hand'], dv(-0.04 * x, 0.12, 1), kk); if (B[sd + 'Hand']) addRot(B[sd + 'Hand'], 0.8 * kk, 0, 0); } // upper arms a little ahead of the leaning chest (behind it, the armpit armor tears), forearms out level at chest height, wrists hanging limp like paws (not up at the visor)
       }
       if (a.fresh && (s.sit || s.hold || s.eat)) { // season 2: sit on the ground against something (sit 0..1, slump 0..1 = asleep), hold a prop in the right hand (hold: 'sandwich'), lift it to the helmet (eat 0..1)
         a.root.updateMatrixWorld(true);
