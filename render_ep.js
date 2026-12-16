@@ -35,13 +35,21 @@ for (const [id, spk] of Object.entries(ep.speakers)) {
 // cold open: TikTok viewers left after ~8 s of silent establishing wide, so the episode opens straight on its first line
 while (!ep.keepOpen && !ep.beats[0].line && ep.beats[0].shot !== 'title') ep.beats.shift();
 ep.beats[0].pre = 0.15;
-let clock = 0;
+let clock = 0, prevB = null;
 for (const b of ep.beats) {
   b.pre = b.pre ?? 0.12; b.start = clock;
+  // natural talk: a line with cut: x starts x seconds before the line right before it ends (the cut lands as he jumps in);
+  // trim: y also stops the line he talked over y seconds after he starts, like a real interruption
+  if (b.line && b.cut && prevB && prevB.line) {
+    b.pre = 0; b.start = Math.max(prevB.lineStart + 0.35, prevB.lineStart + L[prevB.line].dur - b.cut);
+    prevB.len = b.start - prevB.start;
+    if (b.trim != null) prevB.playDur = Math.min(L[prevB.line].dur, b.start + b.trim - prevB.lineStart);
+  }
   b.lineStart = b.start + b.pre;
   b.len = b.line ? b.pre + L[b.line].dur + (b.post ?? 0.22) : b.dur;
-  clock += b.len;
+  clock = b.start + b.len; prevB = b;
 }
+const pdur = b => b.playDur ?? L[b.line].dur;
 const TOTAL = clock, N = Math.round(TOTAL * FPS);
 if (process.argv.includes('--frames')) { console.log(N); process.exit(0); }
 if (process.argv.includes('--timeline')) { for (const b of ep.beats) console.log(b.start.toFixed(1), b.shot, b.line || ''); process.exit(0); }
@@ -79,7 +87,7 @@ function state(t, prevBeat) {
     if (s.moveYaw !== undefined) s.yaw = s.moveYaw;
   }
   // who is talking
-  if (b.line) { const li = L[b.line], k = Math.floor((t - b.lineStart) * FPS); if (k >= 0 && k < li.env.length && actors[li.spk]) { actors[li.spk].talk = li.env[k]; } } // lightly smoothed: the head bobs syllable by syllable, Red vs Blue style
+  if (b.line) { const li = L[b.line], k = Math.floor((t - b.lineStart) * FPS); if (k >= 0 && k < Math.min(li.env.length, Math.round(pdur(b) * FPS)) && actors[li.spk]) { actors[li.spk].talk = li.env[k]; } } // lightly smoothed: the head bobs syllable by syllable, Red vs Blue style
   // look targets: actor names resolve to heads; default = current speaker
   const spk = b.line && L[b.line].spk;
   for (const [name, s] of Object.entries(actors)) {
@@ -141,12 +149,12 @@ async function fixCams(p) { const CHECK = ep.lockCams && ep.checkCams && !proces
     let maxTurn = 55;
     const ok = (v, O, LK) => { const P = [O[0] + v[0], c.pos[1], O[2] + v[1]], u = norm([P[0] - S[0], P[2] - S[2]]);
       if (Math.acos(Math.max(-1, Math.min(1, u[0] * facing[0] + u[1] * facing[1]))) > maxTurn * Math.PI / 180) return false;
-      return Object.entries(st.actors).every(([n, a]) => { if (n === spk || !a || !a.pos) return true;
+      return Object.entries(st.actors).every(([n, a]) => { if (n === spk || n === c.fg || !a || !a.pos) return true; // fg: the listener whose shoulder an over-the-shoulder shot looks past
         const ax = a.pos[0] - P[0], az = a.pos[2] - P[2], dx = S[0] - P[0], dz = S[2] - P[2], L2 = dx * dx + dz * dz, t = (ax * dx + az * dz) / L2;
         if (t < 0.03 || t > 0.97) return true;
         const y = P[1] + (S[1] - P[1]) * t, base = a.pos[1] ?? 0;
         return Math.hypot(P[0] + dx * t - a.pos[0], P[2] + dz * t - a.pos[2]) > 0.65 || y > base + 2.0 || y < base; })
-      && Object.entries(st.actors).every(([n, a]) => { if ((n === spk && Math.hypot(LK[0] - S[0], LK[2] - S[2]) < 0.3) || !a || !a.pos) return true; // framing his row: he must not be sliced either
+      && Object.entries(st.actors).every(([n, a]) => { if (n === c.fg || (n === spk && Math.hypot(LK[0] - S[0], LK[2] - S[2]) < 0.3) || !a || !a.pos) return true; // framing his row: he must not be sliced either
         const ax = a.pos[0] - P[0], az = a.pos[2] - P[2], d = Math.hypot(ax, az), vx = LK[0] - P[0], vz = LK[2] - P[2];
         const ang = Math.abs(Math.atan2(ax * vz - az * vx, ax * vx + az * vz)), w = Math.atan(0.6 / Math.max(d, 0.1));
         if (ax * vx + az * vz < 0) return true;                       // behind the camera
@@ -207,15 +215,16 @@ function soundtrack() {
   for (const b of ep.beats) {
     if (b.line) {
       ins.push('-i', L[b.line].file);
+      const tr = b.playDur != null ? `atrim=0:${b.playDur.toFixed(3)},afade=t=out:st=${Math.max(0, b.playDur - 0.06).toFixed(3)}:d=0.06,` : '';
       if (S2 && ep.radioLines && ep.radioLines.includes(b.line)) { // a voice out of the old tank radio: thin AM band, crackle under it, a little quieter than the helmets
-        f.push(`[${n}]aresample=48000,highpass=f=420,lowpass=f=2900,equalizer=f=1300:t=q:w=0.9:g=6,acompressor=threshold=-26dB:ratio=4:attack=3:release=60,volume=2.2,asoftclip=type=tanh,loudnorm=I=-20:TP=-3:LRA=6,aresample=48000[r${n}]`);
+        f.push(`[${n}]${tr}aresample=48000,highpass=f=420,lowpass=f=2900,equalizer=f=1300:t=q:w=0.9:g=6,acompressor=threshold=-26dB:ratio=4:attack=3:release=60,volume=2.2,asoftclip=type=tanh,loudnorm=I=-20:TP=-3:LRA=6,aresample=48000[r${n}]`);
         f.push(`anoisesrc=c=white:r=48000:a=0.018:s=${n}:d=${(L[b.line].dur + 0.3).toFixed(3)},highpass=f=900,lowpass=f=4200,volume='0.6+0.4*sin(2*PI*7*t)*sin(2*PI*2.3*t)':eval=frame[z${n}]`);
         f.push(`[r${n}][z${n}]amix=inputs=2:normalize=0:duration=longest,adelay=${Math.round(b.lineStart * 1000)}:all=1[v${n}]`);
       } else if (S2) { // season 2: every line goes out over helmet comms: band-limited, mid-forward, squeezed, a touch of grit, a whisper of static under it
-        f.push(`[${n}]aresample=48000,highpass=f=230,lowpass=f=5200,equalizer=f=1800:t=q:w=1.0:g=4.5,equalizer=f=250:t=q:w=1.0:g=-3,acompressor=threshold=-24dB:ratio=3.5:attack=4:release=80,volume=1.8,asoftclip=type=tanh,loudnorm=I=-17:TP=-2:LRA=7,aresample=48000[r${n}]`);
-        f.push(`anoisesrc=c=pink:r=48000:a=0.0035:s=${n}:d=${L[b.line].dur.toFixed(3)},highpass=f=1400,lowpass=f=4800[z${n}]`);
+        f.push(`[${n}]${tr}aresample=48000,highpass=f=230,lowpass=f=5200,equalizer=f=1800:t=q:w=1.0:g=4.5,equalizer=f=250:t=q:w=1.0:g=-3,acompressor=threshold=-24dB:ratio=3.5:attack=4:release=80,volume=1.8,asoftclip=type=tanh,loudnorm=I=-17:TP=-2:LRA=7,aresample=48000[r${n}]`);
+        f.push(`anoisesrc=c=pink:r=48000:a=0.0035:s=${n}:d=${pdur(b).toFixed(3)},highpass=f=1400,lowpass=f=4800[z${n}]`);
         f.push(`[r${n}][z${n}]amix=inputs=2:normalize=0:duration=longest,adelay=${Math.round(b.lineStart * 1000)}:all=1[v${n}]`);
-      } else f.push(`[${n}]aresample=48000,loudnorm=I=-17:TP=-2:LRA=7,adelay=${Math.round(b.lineStart * 1000)}:all=1[v${n}]`);
+      } else f.push(`[${n}]${tr}aresample=48000,loudnorm=I=-17:TP=-2:LRA=7,adelay=${Math.round(b.lineStart * 1000)}:all=1[v${n}]`);
       mix.push(`[v${n}]`); n++;
     }
     for (const x of b.sfx || []) { // sound effects: {at: seconds into the beat, f: file, vol}
@@ -255,7 +264,7 @@ function wordCaptions(ts, esc, TX) {
     // chunks: up to 3 words, a new chunk after a sentence end or comma
     const chunks = []; let cur = [];
     ws.forEach((x, i) => { cur.push(x); if (cur.length === 3 || /[.!?,;]$/.test(x.w) || i === ws.length - 1) { chunks.push(cur); cur = []; } });
-    const L0 = b.lineStart, end = b.lineStart + li.dur + 0.15;
+    const L0 = b.lineStart, end = b.lineStart + pdur(b) + 0.15;
     out += `Dialogue: 0,${ts(L0)},${ts(end)},N,,0,0,0,,${li.spk.toUpperCase()}\n`;
     chunks.forEach((ch, ci) => ch.forEach((x, wi) => {
       const a = L0 + x.t0, z = wi < ch.length - 1 ? L0 + ch[wi + 1].t0 : (ci < chunks.length - 1 ? L0 + chunks[ci + 1][0].t0 : end);
@@ -311,7 +320,7 @@ function wordCaptions(ts, esc, TX) {
   const assEsc = t => t.replace(/[{}\\]/g, '');
   const ass = path.join(OUT, 'captions.ass');
   fs.writeFileSync(ass, `[Script Info]\nScriptType: v4.00+\nPlayResX: ${VW}\nPlayResY: ${VH}\nWrapStyle: 0\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: C,DejaVu Sans,${VERT ? 40 : 44},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,4,1,2,60,60,${VERT ? 300 : 60},1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n` +
-    ep.beats.filter(b => b.line && TX[b.line]).map(b => `Dialogue: 0,${ts(b.lineStart)},${ts(b.lineStart + L[b.line].dur + 0.15)},C,,0,0,0,,{\\c&H1CA9D9&}${L[b.line].spk.toUpperCase()}{\\c&HFFFFFF&}  ${assEsc(TX[b.line])}`).join('\n') + '\n');
+    ep.beats.filter(b => b.line && TX[b.line]).map(b => `Dialogue: 0,${ts(b.lineStart)},${ts(b.lineStart + pdur(b) + 0.15)},C,,0,0,0,,{\\c&H1CA9D9&}${L[b.line].spk.toUpperCase()}{\\c&HFFFFFF&}  ${assEsc(TX[b.line])}`).join('\n') + '\n');
   if (S2) fs.writeFileSync(ass, wordCaptions(ts, assEsc, TX)); // season 2: big word-by-word captions
   const gAt = ep.evening && (ep.beats.find(b => b.tag === ep.evening) || {}).start; // an evening scene: warmer, lower light from its first beat on, under the captions
   const grade = gAt == null ? [] : [`colorbalance=rs=0.12:gs=-0.02:bs=-0.15:rm=0.10:gm=-0.02:bm=-0.12:rh=0.06:bh=-0.12:enable='gte(t,${gAt.toFixed(2)})'`, `eq=brightness=-0.07:saturation=1.12:gamma=0.9:enable='gte(t,${gAt.toFixed(2)})'`];

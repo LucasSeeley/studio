@@ -1,249 +1,277 @@
-// HOSTILE TERMS Season 2, Episode 2 "Procedure" (rewritten again Dec 16 from Lucas's call notes: Pip thinks a procedure is surgery, Jett's toll dollar, Brick pays "the guy"). Shots planned line by line with reaction holds.
-// Four scenes: Knack's roof (Ryze's new procedure for leaving), in front of Bolt's bunker (Jett's complaint box and the toll),
-// in front of Knack's bunker (Pip leaves on purpose, twice, and can't slip), the standoff at the big rock (Brick slips without trying).
-// Same tested positions as before. Every camera is set by hand for the phone frame and stays put (lockCams); checkCams has the
-// render test each one (face visible, nobody in the way, no set piece in front) and log any that fail.
+// HOSTILE TERMS Season 2, Episode 2 "Neutral" (Dec 16, written from Lucas's call: enemies, the neutral rock, Pip's friend "Neutral",
+// Zane's staring-contest grudge, Fitz's ladder). Four scenes: Knack's roof, in front of Bolt's bunker, Pip and Brick at the big rock,
+// the standoff and the staring-contest rematch at the rock.
+// Camera rules (STYLE.md, Camera and Animation): every shot is set by hand and locked; singles on a long lens from about 5 m
+// (no close, wide, low cameras: that is what made the soldiers look stretched), proper over-the-shoulders and two-shots,
+// reaction shots on the jokes, and every scene keeps its 180-degree line (all cameras on the open side S of the scene).
 const PI = Math.PI, ROOF = 3.52;
 const yawTo = (a, b) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 const SRC = require('fs').readFileSync(__dirname + '/../web/film_s2.html', 'utf8');
 const terrain = new Function(SRC.slice(SRC.indexOf('const ACT ='), SRC.indexOf('// ---------- ground mesh')) + '; return terrain;')();
-const hd = (p, dy = 0) => [p[0], (p[1] ?? terrain(p[0], p[2])) + 1.62 + dy, p[2]];
-function sgl(p, q, S, {dist = 3.0, ang = 28, fov = 38, h = -0.08, drop = 0.38, push = 0.1} = {}) {
+const gy = p => p[1] ?? terrain(p[0], p[2]);
+const hd = (p, dy = 0) => [p[0], gy(p) + 1.62 + dy, p[2]];
+const hf = fov => Math.atan(Math.tan(fov * PI / 360) * 9 / 16); // half the frame's width, as an angle, in the tall 9:16 frame
+
+// a camera dist away from p, swung ang degrees off the line p->q toward the open side S
+function sgl(p, q, S, {dist, ang, fov, h, drop}) {
   const A = hd(p); let dx = q[0] - p[0], dz = q[2] - p[2]; const n = Math.hypot(dx, dz); dx /= n; dz /= n;
   let px = -dz, pz = dx; if ((S[0] - p[0]) * px + (S[2] - p[2]) * pz < 0) { px = -px; pz = -pz; }
   const r = ang * PI / 180, cx = dx * Math.cos(r) + px * Math.sin(r), cz = dz * Math.cos(r) + pz * Math.sin(r);
-  return {pos: [A[0] + cx * dist, A[1] + h, A[2] + cz * dist], pos2: [A[0] + cx * dist * (1 - push), A[1] + h, A[2] + cz * dist * (1 - push)], look: [A[0], A[1] - drop, A[2]], fov, push: 0, focus: dist};
+  return {pos: [A[0] + cx * dist, A[1] + h, A[2] + cz * dist], look: [A[0], A[1] - drop, A[2]], fov, push: 0, focus: dist};
 }
-const cu = (p, q, S, o = {}) => sgl(p, q, S, {dist: 2.0, ang: 24, fov: 30, drop: 0.14, h: -0.04, push: 0.08, ...o});
+// a single: the first angle on the open side (never across the scene's line) where nobody stands in front of him,
+// nobody is cut in half by the frame edge, and the camera sees his visor (within lim degrees of the way he faces F)
+function single(name, cast, q, S, o, F = q, lim = 62) {
+  const p = cast[name], fl = Math.hypot(F[0] - p[0], F[2] - p[2]), fx = (F[0] - p[0]) / fl, fz = (F[2] - p[2]) / fl, others = Object.entries(cast).filter(([k]) => k !== name).map(([, v]) => v);
+  for (const ang of [o.ang, o.ang + 10, o.ang - 10, o.ang + 20, o.ang - 20, o.ang + 30, o.ang + 40, o.ang + 50, o.ang + 60, o.ang + 70].filter(a => a >= 0)) {
+    const c = sgl(p, q, S, {...o, ang}), cp = c.pos;
+    { const ex = cp[0] - p[0], ez = cp[2] - p[2], el = Math.hypot(ex, ez); if ((ex * fx + ez * fz) / el < Math.cos(lim * PI / 180)) continue; }
+    const L = Math.hypot(p[0] - cp[0], p[2] - cp[2]), vx = (p[0] - cp[0]) / L, vz = (p[2] - cp[2]) / L;
+    const bad = others.some(r => { const rx = r[0] - cp[0], rz = r[2] - cp[2], t = rx * vx + rz * vz, d = Math.abs(rx * vz - rz * vx);
+      if (Math.hypot(rx, rz) < 1.2) return true;
+      if (t > 0 && t < L - 0.3 && d < 0.7) return true;            // in front of him
+      if (t > L - 0.3 && t < L + 2.5 && d < 0.5 * (t / L) * 0.75) return true; // right behind him, sharing his outline
+      return false; });
+    const h0 = hf(o.fov), lx = c.look[0] - cp[0], lz = c.look[2] - cp[2];
+    const sliced = others.some(r => { const ax = r[0] - cp[0], az = r[2] - cp[2], d = Math.hypot(ax, az); if (ax * lx + az * lz < 0) return false;
+      const a = Math.abs(Math.atan2(ax * lz - az * lx, ax * lx + az * lz)), w = Math.atan(0.6 / Math.max(d, 0.1));
+      if (d < L - 1.0) return a < h0 + w; return !(a < h0 - w || a > h0 + w); });
+    if (!bad && !sliced) return {...c, locked: true};
+  }
+  if (lim < 72) return single(name, cast, q, S, o, F, lim + 5);
+  throw new Error('no clear single for ' + name);
+}
+const MS = {dist: 5.2, ang: 26, fov: 16, drop: 0.3, h: -0.12};  // mid-thigh up, long lens, camera at chest height
+const CU = {dist: 4.6, ang: 22, fov: 10, drop: 0.1, h: -0.06};  // chest up, for the lines that matter
+// over the shoulder: the camera behind the listener's shoulder on the open side, his helmet and shoulder soft in the near edge,
+// the speaker on the far third of the frame, facing us
+function ots(spk, lis, cast, S, {back = 1.5, side = 0.6, fov = 22, drop = 0.26, third = 0.33} = {}) {
+  const A = hd(cast[spk]), B = hd(cast[lis]); let dx = B[0] - A[0], dz = B[2] - A[2]; const n = Math.hypot(dx, dz); dx /= n; dz /= n;
+  let px = -dz, pz = dx; if ((S[0] - B[0]) * px + (S[2] - B[2]) * pz < 0) { px = -px; pz = -pz; }
+  const pos = [B[0] + dx * back + px * side, B[1] - 0.1, B[2] + dz * back + pz * side], D = Math.hypot(A[0] - pos[0], A[2] - pos[2]), k = third * Math.tan(hf(fov)) * D;
+  return {pos, look: [A[0] - px * k, A[1] - drop, A[2] - pz * k], fov, push: 0, focus: D, locked: true, fg: lis};
+}
+// two-shot: both in frame from the open side, swung ang degrees, lens chosen so they fill the width with pad metres to spare
+function two(a, b, cast, S, {ang = 25, fov = 26, drop = 0.4, h = -0.15, pad = 0.6} = {}) {
+  const A = hd(cast[a]), B = hd(cast[b]), M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2];
+  let ux = B[0] - A[0], uz = B[2] - A[2]; const sep = Math.hypot(ux, uz); ux /= sep; uz /= sep;
+  let px = -uz, pz = ux; if ((S[0] - M[0]) * px + (S[2] - M[2]) * pz < 0) { px = -px; pz = -pz; }
+  const r = ang * PI / 180, cx = px * Math.cos(r) + ux * Math.sin(r), cz = pz * Math.cos(r) + uz * Math.sin(r);
+  const dist = (sep * Math.cos(r) / 2 + pad) / Math.tan(hf(fov));
+  return {pos: [M[0] + cx * dist, M[1] + h, M[2] + cz * dist], look: [M[0], M[1] - drop, M[2]], fov, push: 0, focus: dist, locked: true};
+}
+const lock = c => ({...c, push: 0, locked: true});
 function walker(pts, speed = 1.35) {
   const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[2] - pts[i][2])), total = seg.reduce((a, b) => a + b, 0);
-  const at = d => { d = Math.max(0, Math.min(total, d)); for (let i = 0; i < seg.length; i++) { if (d <= seg[i] || i === seg.length - 1) { const k = seg[i] ? Math.min(1, d / seg[i]) : 1; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] ?? null, pts[i][2] + (pts[i + 1][2] - pts[i][2]) * k]; } d -= seg[i]; } };
-  return {pos: t => at(t * speed), walk: t => (t > 0 && t * speed < total ? 1 : 0), dur: total / speed};
+  const at = d => { d = Math.max(0, Math.min(total, d)); for (let i = 0; i < seg.length; i++) { if (d <= seg[i] || i === seg.length - 1) { const k = seg[i] ? Math.min(1, d / seg[i]) : 1; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, null, pts[i][2] + (pts[i + 1][2] - pts[i][2]) * k]; } d -= seg[i]; } };
+  return {pos: t => at(t * speed), walk: t => (t > 0 && t * speed < total ? 1 : 0), dur: total / speed, end: pts[pts.length - 1]};
 }
 const sceneT = tag => (ep.beats.find(x => x.tag === tag) || {start: 0}).start;
 const walking = (w, tag, extra = {}) => ({pos: (lt, b) => w.pos(b.start + lt - sceneT(tag)), walk: (lt, b) => w.walk(b.start + lt - sceneT(tag)), ...extra});
 
-// a single nobody stands in front of: try angles round the line to whoever he's talking to (the open side S first), keep the first clear one
-function single(name, cast, q, S, o, F = q, lim = 62, lens = 1.2) {
-  const p = cast[name], fl = Math.hypot(F[0] - p[0], F[2] - p[2]), fx = (F[0] - p[0]) / fl, fz = (F[2] - p[2]) / fl, others = Object.entries(cast).filter(([k]) => k !== name).map(([, v]) => v);
-  for (const ang of [o.ang, o.ang + 12, o.ang - 12, o.ang + 24, -o.ang, o.ang + 36, -o.ang - 12, 0, -o.ang + 12, o.ang + 48, -o.ang - 24, o.ang + 60, -o.ang - 36, -o.ang - 48, o.ang + 72, -o.ang - 60, o.ang + 84, -o.ang - 72]) {
-    const c = sgl(p, q, S, {...o, ang}), cp = c.pos;
-    { const ex = cp[0] - p[0], ez = cp[2] - p[2], el = Math.hypot(ex, ez); if ((ex * fx + ez * fz) / el < Math.cos(lim * PI / 180)) continue; } // never from behind or side-on to his helmet
-    const L = Math.hypot(p[0] - cp[0], p[2] - cp[2]), vx = (p[0] - cp[0]) / L, vz = (p[2] - cp[2]) / L;
-    const bad = others.some(r => { const rx = r[0] - cp[0], rz = r[2] - cp[2], t = rx * vx + rz * vz, d = Math.abs(rx * vz - rz * vx);
-      if (Math.hypot(rx, rz) < lens) return true; // too close to the lens
-      if (t > 0 && t < L - 0.3 && d < 0.7) return true; // in front of him
-      if (t > L - 0.3 && t < L + 2.5 && d < 0.5 * (t / L) * 0.75) return true; // right behind him, sharing his outline
-      return false; });
-    // the render's own check: anyone close to the lens, or between the lens and him, is fully out of the tall frame; nobody else is cut in half by its edge
-    const hf = Math.atan(Math.tan(o.fov * PI / 360) * 9 / 16), lx = c.look[0] - cp[0], lz = c.look[2] - cp[2];
-    const sliced = others.some(r => { const ax = r[0] - cp[0], az = r[2] - cp[2], d = Math.hypot(ax, az); if (ax * lx + az * lz < 0) return false;
-      const a = Math.abs(Math.atan2(ax * lz - az * lx, ax * lx + az * lz)), w = Math.atan(0.6 / Math.max(d, 0.1));
-      if (d < 1.6 || d < L - 1.0) return a < hf + w; return !(a < hf - w || a > hf + w); });
-    if (!bad && !sliced) return {...c, push: 0, locked: true};
-  }
-  if (lim < 72) return single(name, cast, q, S, o, F, lim + 5, lens - 0.1);
-  throw new Error('no clear single for ' + name);
-}
-const MS = {dist: 2.5, ang: 30, fov: 34, drop: 0.3, h: -0.05, push: 0}; // waist-up singles, the helmet well inside the top of the frame
-const MCU = {dist: 2.0, ang: 26, fov: 32, drop: 0.2, h: -0.03, push: 0};
-const lock = c => ({...c, push: 0, locked: true});
-const ahead = (p, yaw, d = 4) => [p[0] + Math.sin(yaw) * d, p[1], p[2] + Math.cos(yaw) * d];
-
-// ---------- scene 1: Knack's roof, Ryze reads out the new procedure ----------
+// ---------- scene 1: Knack's roof ----------
 const R1 = [-21.0, ROOF, 0.1], F1 = [-23.1, ROOF, 1.0], P1 = [-23.0, ROOF, -0.9], S1 = [-15, 0, 12];
 const roof = {Ryze: {pos: R1, yaw: yawTo(R1, [-23, 0, 0]), idleLook: 'speaker'}, Fitz: {pos: F1, yaw: yawTo(F1, R1) - 0.15, idleLook: 'speaker'}, Pip: {pos: P1, yaw: yawTo(P1, R1) + 0.15, idleLook: 'speaker'}};
-const C1 = {Ryze: R1, Fitz: F1, Pip: P1}, MID1 = [-23.05, ROOF, 0.05];
+const LADDER = [-23.5, ROOF - 1.2, 3.2]; // Fitz glances down over the edge, toward where the ladder comes up
+const C1 = {Ryze: R1, Fitz: F1, Pip: P1};
 
 // ---------- scene 2: in front of Bolt's bunker, a huddle opened toward the camera ----------
 const J2 = [12.9, null, -0.5], Z2 = [13.2, null, 0.9], B2 = [13.6, null, 2.3], S2 = [20, 0, 9], FT2 = [14.83, null, 2.82];
 const bolt = {Jett: {pos: J2, yaw: yawTo(J2, FT2) - 0.25, idleLook: 'speaker'}, Zane: {pos: Z2, yaw: yawTo(Z2, FT2) - 0.1, idleLook: 'speaker'}, Brick: {pos: B2, yaw: yawTo(B2, FT2) + 0.35, idleLook: 'speaker'}};
-const C2 = {Jett: J2, Zane: Z2, Brick: B2}, AH2 = k => ahead(C2[k], bolt[k].yaw);
+const C2 = {Jett: J2, Zane: Z2, Brick: B2};
+const RIDGE = [-6, 1.6, 8]; // where Jett has been watching from: toward the rock and Knack
 
-// ---------- scene 3: in front of Knack's bunker; Pip walks back in from the ridge, out again, and straight back ----------
-const R3 = [-16.9, null, 0.5], P3 = [-16.0, null, 2.4], F3 = [-17.9, null, 3.7], S3 = [-6, 0, 3], EAST = [6, 1.6, 7];
-const ROUND = [-15.0, null, 1.9]; // the path between the ridge and Pip's spot bends round the small rock at (-15.4, 3)
-const pipIn = walker([[-12.4, null, 3.9], ROUND, P3], 1.4);
-const pipOut = walker([P3, ROUND, [-12.4, null, 3.9], [-6.0, null, 5.6]], 1.45);
-const pipBack = walker([[-11.2, null, 4.2], ROUND, P3], 1.4);
-const watchers = look => ({Ryze: {pos: R3, yaw: yawTo(R3, EAST), look}, Fitz: {pos: F3, yaw: yawTo(F3, EAST), look}});
-const front_in = {...watchers('Pip'), Pip: walking(pipIn, 's3', {look: 'Ryze'})};
-const front2 = {Ryze: {pos: R3, yaw: yawTo(R3, P3) - 0.2, idleLook: 'speaker'}, Fitz: {pos: F3, yaw: yawTo(F3, P3) + 0.2, idleLook: 'speaker'}, Pip: {pos: P3, yaw: yawTo(P3, [-17.4, 0, 2.1]), idleLook: 'speaker'}};
-const front_out = {...watchers('Pip'), Pip: walking(pipOut, 's3o', {look: [0, 1.6, 7]})};
-const GONE = [-6, 1.4, 5.6];
-const front_wait = {Ryze: {pos: R3, yaw: yawTo(R3, EAST), look: GONE}, Fitz: {pos: F3, yaw: yawTo(F3, EAST), look: GONE}};
-const front_talk = {Ryze: {pos: R3, yaw: yawTo(R3, EAST), idleLook: 'speaker'}, Fitz: {pos: F3, yaw: yawTo(F3, EAST), idleLook: 'speaker'}};
-const front_back = {...watchers('Pip'), Pip: walking(pipBack, 's3b', {look: 'Ryze'})};
-const C3 = {Ryze: R3, Fitz: F3, Pip: P3}, C3w = {Ryze: R3, Fitz: F3};
+// ---------- scene 3: Pip and Brick at the big rock (rock at the origin; Knack on the left, Bolt on the right, cameras on +z) ----------
+const P3 = [-1.15, null, 7.3], B3 = [1.05, null, 7.7], S3 = [0, 0, 24], PEB = [-0.45, null, 6.35], FACE = [-0.4, 2.0, 4.0];
+const pebble = {pebble: {pos: PEB, rot: 0.7}};
+const brickIn = walker([[7.2, null, 12.4], [3.4, null, 9.4], B3], 1.3);
+const pipRock = {Pip: {pos: P3, yaw: yawTo(P3, FACE), look: FACE}, props: pebble};
+const pipIn = {Pip: {pos: P3, yaw: yawTo(P3, FACE), look: [[0, FACE], [1.2, 'Brick']]}, Brick: walking(brickIn, 's3', {look: 'Pip'}), props: pebble};
+const rock3 = {Pip: {pos: P3, yaw: yawTo(P3, B3) - 0.2, idleLook: 'speaker'}, Brick: {pos: B3, yaw: yawTo(B3, P3) + 0.2, idleLook: 'speaker'}, props: pebble};
+const rock3face = {Pip: {...rock3.Pip, look: FACE, slowLook: true}, Brick: {...rock3.Brick, look: FACE, slowLook: true}, props: pebble};
+const C3 = {Pip: P3, Brick: B3};
 
-// ---------- scene 4: the standoff at the big rock; Brick slips while nobody's looking and walks back in behind Knack ----------
-const K = -2.2, B = 2.2, S4 = [0, 0, 24];
-const sp = {Pip: [K, null, 8.2], Ryze: [K, null, 9.4], Fitz: [K, null, 10.6], Brick: [B, null, 8.2], Zane: [B, null, 9.4], Jett: [B, null, 10.6]};
-const rock = Object.fromEntries(Object.entries(sp).map(([n, p]) => [n, {pos: p, yaw: p[0] < 0 ? PI / 2 + (n === 'Pip' ? -0.15 : n === 'Fitz' ? 0.15 : 0) : -PI / 2 + (n === 'Brick' ? 0.15 : n === 'Jett' ? -0.15 : 0), idleLook: 'speaker'}]));
-const noBrick = Object.fromEntries(Object.entries(rock).filter(([n]) => n !== 'Brick'));
-const GAP = [B, 1.5, 8.2], BSPOT = [-3.5, null, 6.6];
-const lookGap = Object.fromEntries(['Ryze', 'Fitz', 'Pip', 'Zane', 'Jett'].map(n => [n, {look: GAP, slowLook: true}]));
-const brickIn = walker([[-9.5, null, 3.2], [-5.6, null, 5.0], BSPOT], 1.35);
-const back = {...noBrick, Brick: walking(brickIn, 's4b', {look: 'Ryze'}), Ryze: {...rock.Ryze, look: 'Brick'}, Pip: {...rock.Pip, look: 'Brick'}, Fitz: {...rock.Fitz, look: 'Brick'}, Zane: {...rock.Zane, look: 'Brick'}, Jett: {...rock.Jett, look: 'Brick'}};
-const back2 = {...rock, Brick: {pos: BSPOT, yaw: yawTo(BSPOT, sp.Zane), idleLook: 'speaker'}};
-const C4 = sp, C4b = {...sp, Brick: BSPOT}, AH4 = k => ahead(sp[k], rock[k].yaw);
+// ---------- scene 4: the standoff at the rock, then the staring contest ----------
+const S4 = [0, 0, 24];
+const sp = {Pip: [-3.2, null, 7.7], Ryze: [-3.2, null, 9.4], Fitz: [-3.2, null, 11.1], Brick: [3.2, null, 7.7], Zane: [3.2, null, 9.4], Jett: [3.2, null, 11.1]}; // rows spaced wide enough that a long-lens single never half-catches a neighbour
+const face4 = n => sp[n][0] < 0 ? PI / 2 + (n === 'Pip' ? -0.15 : n === 'Fitz' ? 0.15 : 0) : -PI / 2 + (n === 'Brick' ? 0.15 : n === 'Jett' ? -0.15 : 0);
+const rock = Object.fromEntries(Object.entries(sp).map(([n, p]) => [n, {pos: p, yaw: face4(n), idleLook: 'speaker'}]));
+const arrive = {Ryze: walker([[-7.6, null, 10.6], sp.Ryze]), Fitz: walker([[-8.0, null, 12.4], sp.Fitz]), Zane: walker([[7.6, null, 10.4], sp.Zane]), Jett: walker([[8.0, null, 12.2], sp.Jett])};
+const rock_in = {Pip: rock.Pip, Brick: rock.Brick, ...Object.fromEntries(Object.entries(arrive).map(([n, w]) => [n, walking(w, 's4', {look: n === 'Ryze' ? 'Pip' : n === 'Zane' ? 'Brick' : 'speaker'})]))};
+const RC = [-0.37, null, 9.4], ZC = [0.37, null, 9.4];
+const stepR = walker([sp.Ryze, RC], 1.2), stepZ = walker([sp.Zane, ZC], 1.2);
+const contest = {...rock, Ryze: {pos: RC, yaw: PI / 2, look: hd(ZC)}, Zane: {pos: ZC, yaw: -PI / 2, look: hd(RC)}};
+const stepUp = {...rock, Ryze: walking(stepR, 's4c', {look: hd(ZC)}), Zane: walking(stepZ, 's4c', {look: hd(RC)})};
+const C4 = sp, C4c = {...sp, Ryze: RC, Zane: ZC};
+const KNACK = [-24, 2.6, 0];
 
 const ep = module.exports = {
-  id: 's2e2', file: 'Hostile Terms - S2 Ep 2 - Procedure', out: 's2e2', keepOpen: true, voiceDir: 'voices_s2e2m/lines', lockCams: true, checkCams: true,
+  id: 's2e2', file: 'Hostile Terms - S2 Ep 2 - Neutral', out: 's2e2', keepOpen: true, voiceDir: 'voices_s2e2v/lines', lockCams: true, checkCams: true,
   speakers: {},
   title: {sub: 'Season 2'},
-  stages: {roof, bolt, front_in, front2, front_out, front_wait, front_talk, front_back, rock, noBrick, back, back2},
+  stages: {roof, bolt, pipRock, pipIn, rock3, rock3face, rock_in, rock, stepUp, contest},
   cams: {
-    // scene 1: the roof
-    roof_est: lock({pos: [-9.5, 2.1, 11.5], pos2: [-10.6, 2.6, 10.4], look: [-22, 4.4, 0], look2: [-22, 4.6, 0], fov: 46}),
-    fp_r: lock({pos: [-22.2, ROOF + 1.55, 4.8], look: [-23.15, ROOF + 1.2, -0.3], fov: 46, focus: 3.9}),
-    ryze_1: single('Ryze', C1, MID1, S1, MS), ryze_1c: single('Ryze', C1, MID1, S1, MCU),
-    fitz_1: single('Fitz', C1, R1, S1, MS), fitz_1c: single('Fitz', C1, R1, S1, MCU),
-    pip_1: single('Pip', C1, R1, S1, MS), pip_1c: single('Pip', C1, R1, S1, MCU),
-    ryze_1p: single('Ryze', C1, MID1, S1, MCU, P1),
+    // scene 1: the roof. Ryze on the right, Fitz and Pip on the left; every camera on the south side
+    roof_est: lock({pos: [-9.5, 2.1, 11.5], look: [-22, 4.4, 0], fov: 40}),
+    roof_3: two('Ryze', 'Fitz', C1, S1, {ang: 30, fov: 24, pad: 1.1}),
+    fitz_1: single('Fitz', C1, R1, S1, MS), fitz_1c: single('Fitz', C1, R1, S1, CU),
+    fitz_1l: single('Fitz', C1, R1, S1, MS, LADDER),
+    fitz_1p: single('Fitz', C1, P1, S1, MS, P1),
+    ryze_1: single('Ryze', C1, [-23.05, ROOF, 0.05], S1, MS), ryze_1c: single('Ryze', C1, [-23.05, ROOF, 0.05], S1, CU),
+    ryze_o: ots('Ryze', 'Pip', C1, S1), pip_o: ots('Pip', 'Ryze', C1, S1),
+    pip_1: single('Pip', C1, R1, S1, MS), pip_1c: single('Pip', C1, R1, S1, CU), pip_1f: single('Pip', C1, F1, S1, MS, F1),
     // scene 2: Bolt
-    bolt_est: lock({pos: [4.5, 1.9, -8.5], pos2: [5.3, 1.9, -8.0], look: [17, 1.6, 7], fov: 50}),
-    bolt_grp: lock({pos: [17.6, 1.65, 6.6], look: [13.3, 1.0, 0.9], fov: 44, focus: 7.4}),
-    jett_2: single('Jett', C2, Z2, S2, MS, AH2('Jett')), jett_2c: single('Jett', C2, Z2, S2, MCU, AH2('Jett')),
-    zane_2: single('Zane', C2, J2, S2, MS, AH2('Zane')), zane_2c: single('Zane', C2, B2, S2, MCU, AH2('Zane')),
-    brick_2: single('Brick', C2, Z2, S2, MS, AH2('Brick')), brick_2c: single('Brick', C2, Z2, S2, MCU, AH2('Brick')),
-    // scene 3: in front of Knack's bunker
-    front_w: lock({pos: [-4.6, 1.8, 3.2], pos2: [-5.4, 1.8, 3.1], look: [-17.2, 1.3, 2.6], look2: [-16.8, 1.3, 2.6], fov: 48, focus: 12}),
-    front_3: lock({pos: [-14.2, 1.65, 4.4], look: [-16.85, 1.15, 1.0], fov: 46, focus: 3.6}),
-    side_w: lock({pos: [-11.6, 1.75, 10.8], pos2: [-11.9, 1.75, 10.3], look: [-12.2, 1.1, 2.6], fov: 56, focus: 8.5}),
-    ryze_3: single('Ryze', C3, P3, S3, MS), ryze_3c: single('Ryze', C3, P3, S3, MCU),
-    fitz_3: single('Fitz', C3, P3, S3, MS), fitz_3c: single('Fitz', C3, P3, S3, MCU),
-    pip_3: single('Pip', C3, R3, S3, MS, [-17.4, 0, 2.1]),
-    ryze_3w: single('Ryze', C3w, F3, S3, MS, EAST), fitz_3w: single('Fitz', C3w, R3, S3, MCU, EAST),
-    // scene 4: the standoff
-    rock_w: lock({pos: [-1.2, 3.6, 22.5], pos2: [0.4, 3.3, 21.8], look: [0, 1.4, 7.5], fov: 48}),
-    bolt_g: lock({pos: [-1.0, 1.6, 13.5], look: [3.43, 0.77, 7.82], fov: 50, focus: 5.3}),
-    knack_g: lock({pos: [1.0, 1.6, 13.5], look: [-3.43, 0.77, 7.82], fov: 50, focus: 5.3}),
-    knack_back: lock({pos: [1.6, 1.7, 14.2], look: [-4.2, 0.9, 6.9], fov: 56, focus: 7.5}),
-    rock_m: lock({pos: [0, 1.75, 20.2], look: [0, 1.0, 9.4], fov: 54, focus: 10.5}),
-    ryze_4: single('Ryze', C4, sp.Zane, S4, MS, AH4('Ryze')), ryze_4c: single('Ryze', C4, sp.Zane, S4, MCU, AH4('Ryze')),
-    fitz_4: single('Fitz', C4, sp.Jett, S4, MS, AH4('Fitz')), pip_4: single('Pip', C4, sp.Brick, S4, MS, AH4('Pip')),
-    zane_4: single('Zane', C4, sp.Ryze, S4, MS, AH4('Zane')), zane_4c: single('Zane', C4, sp.Ryze, S4, MCU, AH4('Zane')),
-    jett_4: single('Jett', C4, sp.Fitz, S4, MS, AH4('Jett')), jett_4c: single('Jett', C4, sp.Fitz, S4, MCU, AH4('Jett')),
-    brick_4: single('Brick', C4, sp.Pip, S4, MS, AH4('Brick')),
-    pip_4b: single('Pip', C4b, sp.Zane, S4, MS, AH4('Pip')), pip_4bc: single('Pip', C4b, sp.Ryze, S4, MCU, AH4('Pip')),
-    jett_4b: single('Jett', C4b, BSPOT, S4, MS, AH4('Jett')), ryze_4b: single('Ryze', C4b, sp.Zane, S4, MS, AH4('Ryze')),
-    fitz_4b: single('Fitz', C4b, sp.Zane, S4, MCU, AH4('Fitz')), zane_4b: single('Zane', C4b, sp.Ryze, S4, MS, AH4('Zane')),
-    fitz_4bb: single('Fitz', C4b, sp.Zane, S4, MCU, BSPOT), fitz_4bp: single('Fitz', C4b, sp.Zane, S4, MCU, sp.Pip), brick_4b: single('Brick', C4b, sp.Zane, S4, MS, sp.Zane),
-    end_hold: {pos: [-0.6, 2.4, 17.5], pos2: [-0.6, 7.5, 27], look: [-0.6, 1.2, 8.6], look2: [-0.6, 2.2, 4], fov: 50, push: 0, locked: true},
+    bolt_est: lock({pos: [4.5, 1.9, -8.5], look: [17, 1.6, 7], fov: 44}),
+    bolt_grp: two('Jett', 'Brick', C2, S2, {ang: 10, fov: 22, pad: 0.9}),
+    jett_2: single('Jett', C2, Z2, S2, MS), jett_2c: single('Jett', C2, Z2, S2, CU),
+    zane_2: single('Zane', C2, J2, S2, MS), zane_2c: single('Zane', C2, J2, S2, CU), zane_2b: single('Zane', C2, B2, S2, MS, B2),
+    zane_o: ots('Zane', 'Jett', C2, S2), jett_o: ots('Jett', 'Zane', C2, S2),
+    brick_2: single('Brick', C2, Z2, S2, MS), brick_2c: single('Brick', C2, Z2, S2, CU),
+    // scene 3: Pip and Brick at the rock
+    rock_pov: lock({pos: [-0.75, gy([-0.75, null, 5.15]) + 1.42, 5.15], look: [P3[0], gy(P3) + 1.35, P3[2]], fov: 24, focus: 2.2}), // the rock's point of view
+    rock3_w: two('Pip', 'Brick', C3, S3, {ang: 8, fov: 30, pad: 2.2, drop: 0.2}),
+    rock3_two: two('Pip', 'Brick', C3, S3, {ang: 15, fov: 20, pad: 0.7}),
+    pip_3: single('Pip', C3, B3, S3, MS), pip_3c: single('Pip', C3, B3, S3, CU),
+    brick_3: single('Brick', C3, P3, S3, MS), brick_3c: single('Brick', C3, P3, S3, CU),
+    pip_o3: ots('Pip', 'Brick', C3, S3), brick_o3: ots('Brick', 'Pip', C3, S3),
+    // scene 4: the standoff and the contest
+    rock_w: lock({pos: [-1.2, 3.8, 27.5], look: [0, 1.4, 9.0], fov: 40}),
+    knack_g: lock({pos: [3.4, 1.6, 18.4], look: [-3.2, 1.05, 9.4], fov: 24, focus: 11}),
+    bolt_g: lock({pos: [-3.4, 1.6, 18.4], look: [3.2, 1.05, 9.4], fov: 24, focus: 11}),
+    ryze_4: single('Ryze', C4, sp.Zane, S4, MS), ryze_4p: single('Ryze', C4, sp.Pip, S4, MS, sp.Zane),
+    pip_4: single('Pip', C4, sp.Ryze, S4, MS, sp.Brick), pip_4c: single('Pip', C4c, RC, S4, MS, sp.Brick),
+    zane_4: single('Zane', C4, sp.Ryze, S4, MS), zane_4b: single('Zane', C4, sp.Brick, S4, MS, sp.Ryze),
+    brick_4: single('Brick', C4, sp.Zane, S4, MS, sp.Pip), brick_4c: single('Brick', C4c, ZC, S4, MS, sp.Pip),
+    fitz_4: single('Fitz', C4, sp.Ryze, S4, MS, sp.Jett), fitz_4c: single('Fitz', C4c, RC, S4, CU, sp.Jett),
+    jett_4: single('Jett', C4, sp.Fitz, S4, MS), jett_4c: single('Jett', C4c, ZC, S4, MS, sp.Fitz),
+    rz_two: two('Ryze', 'Zane', C4c, S4, {ang: 0, fov: 15, pad: 0.55, drop: 0.3}),
+    rz_wide: two('Ryze', 'Zane', C4c, S4, {ang: 0, fov: 22, pad: 2.9, drop: 0.45}),
+    zane_oc: ots('Zane', 'Ryze', C4c, S4, {back: 1.2, side: 0.55}), ryze_oc: ots('Ryze', 'Zane', C4c, S4, {back: 1.2, side: 0.55}),
+    fitz_end: single('Fitz', C4c, KNACK, S4, CU, KNACK, 70),
+    end_hold: {pos: [-0.6, 2.6, 25], pos2: [-0.6, 8, 33], look: [-0.6, 1.2, 8.8], look2: [-0.6, 2.2, 4], fov: 46, push: 0, locked: true},
   },
-  beats: [
-    // scene 1
-    {tag: 's1', shot: 'roof_est', stage: 'roof', dur: 2.6},
-    {shot: 'ryze_1', stage: 'roof', line: 'r1', pre: 0.12, post: 0.18},
-    {shot: 'fitz_1', stage: 'roof', line: 'f1', pre: 0.12, post: 0.18},
-    {shot: 'ryze_1c', stage: 'roof', line: 'r2', pre: 0.12, post: 0.18, acts: {Ryze: {look: 'Fitz'}}},
-    {shot: 'fitz_1', stage: 'roof', line: 'f2', pre: 0.12, post: 0.18},
-    {shot: 'ryze_1', stage: 'roof', line: 'r3', pre: 0.12, post: 0.18},
-    {shot: 'pip_1', stage: 'roof', line: 'p13', pre: 0.12, post: 0.18, acts: {Pip: {look: 'Ryze'}}},
-    {shot: 'ryze_1p', stage: 'roof', line: 'r18', pre: 0.12, post: 0.18, acts: {Ryze: {look: 'Pip'}}},
-    {shot: 'pip_1c', stage: 'roof', line: 'p14', pre: 0.12, post: 0.18},
-    {shot: 'fitz_1', stage: 'roof', line: 'f17', pre: 0.12, post: 0.18, acts: {Fitz: {look: 'Pip'}}},
-    {shot: 'pip_1', stage: 'roof', line: 'p15', pre: 0.12, post: 0.18},
-    {shot: 'fitz_1', stage: 'roof', dur: 0.9, acts: {Fitz: {look: 'Pip'}}},
-    {shot: 'ryze_1', stage: 'roof', line: 'r5', pre: 0.12, post: 0.18},
-    {shot: 'fitz_1c', stage: 'roof', line: 'f3', pre: 0.12, post: 0.18},
-    {shot: 'ryze_1', stage: 'roof', line: 'r6', pre: 0.12, post: 0.18},
-    {shot: 'ryze_1', stage: 'roof', line: 'r8', pre: 0.12, post: 0.18},
-    {shot: 'pip_1c', stage: 'roof', line: 'p16', pre: 0.12, post: 0.18, acts: {Pip: {look: 'Ryze'}}},
-    {shot: 'ryze_1p', stage: 'roof', line: 'r19', pre: 0.12, post: 0.18, acts: {Ryze: {look: 'Pip'}}},
-    {shot: 'pip_1', stage: 'roof', line: 'p17', pre: 0.12, post: 0.18},
-    {shot: 'ryze_1p', stage: 'roof', dur: 0.8, acts: {Ryze: {look: 'Pip'}}},
-    {shot: 'fitz_1', stage: 'roof', line: 'f18', pre: 0.12, post: 0.18, acts: {Fitz: {look: 'Pip'}}},
-    {shot: 'pip_1c', stage: 'roof', line: 'p18', pre: 0.12, post: 0.18},
-    {shot: 'fitz_1', stage: 'roof', line: 'f7', pre: 0.12, post: 0.18},
-    {shot: 'ryze_1', stage: 'roof', line: 'r9', pre: 0.12, post: 0.18, acts: {Ryze: {look: 'Pip'}}},
-    {shot: 'pip_1', stage: 'roof', line: 'p5', pre: 0.12, post: 0.5},
-    // scene 2
-    {tag: 's2', shot: 'bolt_est', stage: 'bolt', dur: 2.2},
-    {shot: 'bolt_grp', stage: 'bolt', line: 'j1', pre: 0.12, post: 0.18},
-    {shot: 'zane_2', stage: 'bolt', line: 'z9', pre: 0.12, post: 0.18, acts: {Zane: {look: 'Jett'}}},
-    {shot: 'jett_2c', stage: 'bolt', line: 'j10', pre: 0.12, post: 0.18},
-    {shot: 'zane_2', stage: 'bolt', line: 'z1', pre: 0.12, post: 0.18},
-    {shot: 'jett_2', stage: 'bolt', line: 'j11', pre: 0.12, post: 0.18},
-    {shot: 'zane_2', stage: 'bolt', line: 'z2', pre: 0.12, post: 0.18},
-    {shot: 'jett_2', stage: 'bolt', line: 'j3', pre: 0.12, post: 0.18},
-    {shot: 'brick_2', stage: 'bolt', line: 'b1', pre: 0.12, post: 0.18},
-    {shot: 'jett_2c', stage: 'bolt', line: 'j4', pre: 0.12, post: 0.18, acts: {Jett: {look: 'Brick'}}},
-    {shot: 'brick_2c', stage: 'bolt', line: 'b2', pre: 0.12, post: 0.18},
-    {shot: 'zane_2c', stage: 'bolt', line: 'z3', pre: 0.12, post: 0.18, acts: {Zane: {look: 'Brick'}}},
-    {shot: 'brick_2', stage: 'bolt', line: 'b3', pre: 0.12, post: 0.18},
-    {shot: 'zane_2c', stage: 'bolt', line: 'z10', pre: 0.12, post: 0.18, acts: {Zane: {look: 'Brick'}}},
-    {shot: 'brick_2', stage: 'bolt', line: 'b9', pre: 0.12, post: 0.18},
-    {shot: 'zane_2c', stage: 'bolt', line: 'z11', pre: 0.12, post: 0.18, acts: {Zane: {look: 'Brick'}}},
-    {shot: 'brick_2c', stage: 'bolt', line: 'b10', pre: 0.12, post: 0.18},
-    {shot: 'zane_2c', stage: 'bolt', dur: 0.8, acts: {Zane: {look: 'Brick'}}},
-    {shot: 'jett_2', stage: 'bolt', line: 'j12', pre: 0.12, post: 0.18},
-    {shot: 'bolt_grp', stage: 'bolt', line: 'z4', pre: 0.12, post: 0.18},
-    {shot: 'jett_2', stage: 'bolt', line: 'j5', pre: 0.12, post: 0.18},
-    {shot: 'brick_2', stage: 'bolt', line: 'b4', pre: 0.12, post: 0.18},
-    {shot: 'jett_2c', stage: 'bolt', line: 'j6', pre: 0.12, post: 0.5},
-    // scene 3
-    {tag: 's3', shot: 'front_w', stage: 'front_in', dur: pipIn.dur + 0.2},
-    {shot: 'front_w', stage: 'front2', line: 'p6', pre: 0.12, post: 0.18},
-    {shot: 'ryze_3', stage: 'front2', line: 'r20', pre: 0.12, post: 0.18, acts: {Ryze: {look: 'Pip'}}},
-    {shot: 'pip_3', stage: 'front2', line: 'p19', pre: 0.12, post: 0.18},
-    {shot: 'fitz_3c', stage: 'front2', dur: 0.7, acts: {Fitz: {look: 'Pip'}}},
-    {shot: 'fitz_3', stage: 'front2', line: 'f8', pre: 0.12, post: 0.18},
-    {shot: 'ryze_3', stage: 'front2', line: 'r10', pre: 0.12, post: 0.18},
-    {shot: 'fitz_3c', stage: 'front2', line: 'f9', pre: 0.12, post: 0.18},
-    {shot: 'pip_3', stage: 'front2', line: 'p20', pre: 0.12, post: 0.18},
-    {shot: 'fitz_3c', stage: 'front2', line: 'f19', pre: 0.12, post: 0.18, acts: {Fitz: {look: 'Pip'}}},
-    {shot: 'pip_3', stage: 'front2', line: 'p7', pre: 0.12, post: 0.18},
-    {shot: 'fitz_3', stage: 'front2', line: 'f10', pre: 0.12, post: 0.18},
-    {shot: 'pip_3', stage: 'front2', line: 'p8', pre: 0.12, post: 0.18},
-    {tag: 's3o', shot: 'side_w', stage: 'front_out', dur: 3.4},
-    {shot: 'front_3', stage: 'front_wait', dur: 1.4},
-    {shot: 'fitz_3w', stage: 'front_wait', line: 'f11', pre: 0.12, post: 0.18},
-    {shot: 'ryze_3w', stage: 'front_talk', line: 'r11', pre: 0.12, post: 0.18, acts: {Ryze: {look: 'Fitz'}}},
-    {shot: 'fitz_3w', stage: 'front_wait', line: 'f12', pre: 0.12, post: 0.18},
-    {shot: 'ryze_3w', stage: 'front_talk', line: 'r12', pre: 0.12, post: 0.18, acts: {Ryze: {look: 'Fitz'}}},
-    {shot: 'fitz_3w', stage: 'front_wait', line: 'f13', pre: 0.12, post: 0.18},
-    {tag: 's3b', shot: 'side_w', stage: 'front_back', dur: pipBack.dur + 0.15},
-    {shot: 'front_3', stage: 'front2', line: 'p9', pre: 0.12, post: 0.18},
-    {shot: 'ryze_3c', stage: 'front2', line: 'r13', pre: 0.12, post: 0.5},
-    // scene 4
-    {tag: 's4', shot: 'rock_w', stage: 'rock', dur: 2.2},
-    {shot: 'bolt_g', stage: 'rock', line: 'z5', pre: 0.12, post: 0.18},
-    {shot: 'ryze_4', stage: 'rock', line: 'r14', pre: 0.12, post: 0.18},
-    {shot: 'jett_4', stage: 'rock', line: 'j13', pre: 0.12, post: 0.18},
-    {shot: 'fitz_4', stage: 'rock', line: 'f14', pre: 0.12, post: 0.18},
-    {shot: 'ryze_4', stage: 'rock', line: 'r15', pre: 0.12, post: 0.18},
-    {shot: 'fitz_4', stage: 'rock', line: 'f15', pre: 0.12, post: 0.18},
-    {shot: 'brick_4', stage: 'rock', line: 'b5', pre: 0.12, post: 0.18},
-    {shot: 'zane_4', stage: 'rock', line: 'z6', pre: 0.12, post: 0.18, acts: {Zane: {look: 'Brick'}}},
-    {shot: 'brick_4', stage: 'rock', line: 'b6', pre: 0.12, post: 0.18},
-    {shot: 'ryze_4c', stage: 'rock', line: 'r16', pre: 0.12, post: 0.18},
-    {shot: 'pip_4', stage: 'rock', line: 'p10', pre: 0.12, post: 0.18},
-    {shot: 'zane_4', stage: 'rock', line: 'z7', pre: 0.12, post: 0.18},
-    {shot: 'bolt_g', stage: 'noBrick', line: 'j8', pre: 0.12, post: 0.18, acts: {Jett: {look: GAP}}},
-    {shot: 'rock_m', stage: 'noBrick', dur: 1.3, acts: lookGap},
-    {shot: 'bolt_g', stage: 'noBrick', line: 'z8', pre: 0.12, post: 0.18, acts: {Zane: {look: GAP}, Jett: {look: GAP}}},
-    {tag: 's4b', shot: 'knack_back', stage: 'back', dur: brickIn.dur + 0.2},
-    {shot: 'knack_back', stage: 'back2', line: 'b7', pre: 0.12, post: 0.18},
-    {shot: 'pip_4b', stage: 'back2', line: 'p11', pre: 0.12, post: 0.18, acts: {Pip: {look: 'Zane'}}},
-    {shot: 'jett_4b', stage: 'back2', line: 'j9', pre: 0.12, post: 0.18, acts: {Jett: {look: 'Brick'}}},
-    {shot: 'brick_4b', stage: 'back2', line: 'b12', pre: 0.12, post: 0.18},
-    {shot: 'zane_4b', stage: 'back2', line: 'z12', pre: 0.12, post: 0.18, acts: {Zane: {look: 'Brick'}}},
-    {shot: 'brick_4b', stage: 'back2', line: 'b13', pre: 0.12, post: 0.18},
-    {shot: 'fitz_4bb', stage: 'back2', line: 'f20', pre: 0.12, post: 0.18, acts: {Fitz: {look: 'Brick'}}},
-    {shot: 'brick_4b', stage: 'back2', line: 'b14', pre: 0.12, post: 0.18},
-    {shot: 'rock_m', stage: 'back2', dur: 1.0},
-    {shot: 'jett_4b', stage: 'back2', line: 'j14', pre: 0.12, post: 0.18, acts: {Jett: {look: 'Brick'}}},
-    {shot: 'zane_4b', stage: 'back2', line: 'z13', pre: 0.12, post: 0.18, acts: {Zane: {look: 'Jett'}}},
-    {shot: 'jett_4b', stage: 'back2', line: 'j15', pre: 0.12, post: 0.18, acts: {Jett: {look: 'Zane'}}},
-    {shot: 'ryze_4b', stage: 'back2', line: 'r17', pre: 0.12, post: 0.18, acts: {Ryze: {look: 'Zane'}}},
-    {shot: 'pip_4bc', stage: 'back2', line: 'p21', pre: 0.12, post: 0.18, acts: {Pip: {look: 'Ryze'}}},
-    {shot: 'fitz_4bp', stage: 'back2', line: 'f21', pre: 0.12, post: 0.18, acts: {Fitz: {look: 'Pip'}}},
-    {shot: 'pip_4bc', stage: 'back2', line: 'p22', pre: 0.12, post: 0.18, acts: {Pip: {look: 'Fitz'}}},
-    {shot: 'fitz_4bp', stage: 'back2', dur: 1.0, acts: {Fitz: {look: 'Pip'}}},
-    {shot: 'end_hold', stage: 'back2', dur: 4.2, titleCard: true},
-  ],
+  beats: [],
 };
+// a line beat: tight gaps, so lines come right on top of each other (STYLE.md, Pace)
+const Ln = (line, shot, stage, x = {}) => ({shot, stage, line, pre: 0.08, post: 0.14, ...x});
+const hold = (shot, stage, dur, x = {}) => ({shot, stage, dur, ...x}); // a reaction shot: a beat on whoever just heard it
+ep.beats = [
+  // scene 1: the roof
+  {tag: 's1', shot: 'roof_est', stage: 'roof', dur: 1.6, acts: {Fitz: {look: LADDER}}},
+  Ln('f1', 'fitz_1l', 'roof', {acts: {Fitz: {look: LADDER}}}),
+  Ln('r1', 'ryze_1', 'roof', {acts: {Ryze: {look: 'Fitz'}}}),
+  Ln('f2', 'fitz_1', 'roof'),
+  Ln('r2', 'ryze_1c', 'roof', {acts: {Ryze: {look: 'Fitz'}}}),
+  Ln('f3', 'fitz_1c', 'roof', {pre: 0.35, post: 0.3}),               // "...Okay." He lets it go. For now.
+  Ln('r3', 'roof_3', 'roof'),
+  Ln('f4', 'fitz_1', 'roof'),
+  Ln('r4', 'ryze_1c', 'roof'),
+  Ln('p1', 'pip_1', 'roof'),
+  hold('fitz_1p', 'roof', 0.5, {acts: {Fitz: {look: 'Pip'}}}),
+  Ln('f5', 'fitz_1p', 'roof', {pre: 0, acts: {Fitz: {look: 'Pip'}}}),
+  Ln('p2', 'pip_1f', 'roof', {acts: {Pip: {look: 'Fitz'}}}),
+  Ln('f6', 'fitz_1p', 'roof', {acts: {Fitz: {look: 'Pip'}}}),
+  Ln('p3', 'pip_1f', 'roof', {acts: {Pip: {look: 'Fitz'}}}),
+  hold('ryze_1', 'roof', 0.6, {acts: {Ryze: {look: 'Pip'}}}),        // Ryze, thinking
+  Ln('r5', 'ryze_o', 'roof', {pre: 0, acts: {Ryze: {look: 'Pip'}}}),
+  Ln('p4', 'pip_o', 'roof', {acts: {Pip: {look: 'Ryze'}}}),
+  Ln('r6', 'ryze_o', 'roof', {acts: {Ryze: {look: 'Pip'}}}),
+  Ln('p5', 'pip_o', 'roof', {acts: {Pip: {look: 'Ryze'}}}),
+  Ln('r7', 'ryze_1c', 'roof'),
+  Ln('f7', 'fitz_1', 'roof'),
+  Ln('r8', 'ryze_1', 'roof', {acts: {Ryze: {look: 'Pip'}}}),
+  Ln('p6', 'pip_1c', 'roof', {acts: {Pip: {look: 'Ryze'}}}),
+  Ln('f8', 'fitz_1', 'roof'),
+  Ln('r9', 'roof_3', 'roof', {post: 0.45, acts: {Ryze: {look: 'Fitz'}}}),
+  // scene 2: Bolt
+  {tag: 's2', shot: 'bolt_est', stage: 'bolt', dur: 1.4},
+  Ln('j1', 'bolt_grp', 'bolt', {acts: {Jett: {look: [[0, RIDGE], [1.0, 'Zane']]}}}),
+  Ln('z1', 'zane_o', 'bolt', {acts: {Zane: {look: 'Jett'}}}),
+  Ln('j2', 'jett_o', 'bolt', {acts: {Jett: {look: 'Zane'}}}),
+  Ln('z2', 'zane_o', 'bolt', {acts: {Zane: {look: 'Jett'}}}),
+  Ln('j3', 'jett_2c', 'bolt', {pre: 0.2, acts: {Jett: {look: 'Zane'}}}),
+  Ln('b1', 'brick_2', 'bolt'),
+  hold('zane_2b', 'bolt', 0.5, {acts: {Zane: {look: 'Brick'}}}),
+  Ln('z3', 'zane_2c', 'bolt', {pre: 0}),
+  Ln('b2', 'brick_2', 'bolt'),
+  Ln('z4', 'zane_2b', 'bolt', {acts: {Zane: {look: 'Brick'}}}),
+  Ln('j4', 'jett_2', 'bolt'),
+  Ln('z5', 'zane_2c', 'bolt', {acts: {Zane: {look: 'Jett'}}}),
+  Ln('j5', 'jett_o', 'bolt', {acts: {Jett: {look: 'Zane'}}}),
+  Ln('z6', 'zane_2c', 'bolt', {acts: {Zane: {look: 'Jett'}}}),
+  Ln('j6', 'jett_o', 'bolt', {acts: {Jett: {look: 'Zane'}}}),
+  Ln('z7', 'zane_o', 'bolt', {acts: {Zane: {look: 'Jett'}}}),
+  Ln('b3', 'brick_2', 'bolt'),
+  hold('zane_2b', 'bolt', 0.5, {acts: {Zane: {look: 'Brick'}}}),
+  Ln('z8', 'zane_2b', 'bolt', {pre: 0, acts: {Zane: {look: 'Brick'}}}),
+  Ln('b4', 'brick_2c', 'bolt'),
+  Ln('z9', 'zane_2b', 'bolt', {acts: {Zane: {look: 'Brick'}}}),
+  Ln('b5', 'brick_2c', 'bolt'),
+  Ln('z10', 'bolt_grp', 'bolt', {post: 0.45, acts: {Zane: {look: 'Brick'}}}),
+  // scene 3: the rock
+  {tag: 's3', ...Ln('p7', 'rock_pov', 'pipRock', {pre: 0.5})},
+  hold('rock3_w', 'pipIn', 1.0),
+  Ln('b6', 'rock3_w', 'pipIn', {pre: 0}),
+  Ln('p8', 'pip_3', 'rock3'),
+  Ln('b7', 'brick_3', 'rock3'),
+  Ln('p9', 'pip_o3', 'rock3'),
+  Ln('b8', 'brick_o3', 'rock3'),
+  Ln('p10', 'pip_o3', 'rock3'),
+  Ln('b9', 'brick_o3', 'rock3'),
+  Ln('p11', 'pip_3c', 'rock3', {pre: 0.3}),                           // "...That's so sad."
+  Ln('b10', 'rock3_two', 'rock3face', {post: 0.7}),                    // "Yeah." Both look at the rock.
+  Ln('p12', 'pip_3', 'rock3', {acts: {Pip: {look: [[0, 'Brick'], [1.0, hd(PEB, -1.5)]]}}}),
+  Ln('b11', 'brick_3', 'rock3', {acts: {Brick: {look: hd(PEB, -1.5)}}}),
+  Ln('p13', 'pip_o3', 'rock3'),
+  Ln('b12', 'brick_o3', 'rock3'),
+  Ln('p14', 'pip_3c', 'rock3', {post: 0.4, acts: {Pip: {look: hd(PEB, -1.5)}}}), // "Oh no."
+  Ln('b13', 'brick_3', 'rock3'),
+  Ln('p15', 'pip_o3', 'rock3'),
+  Ln('b14', 'brick_o3', 'rock3'),
+  Ln('p16', 'pip_o3', 'rock3'),
+  Ln('b15', 'brick_3', 'rock3'),
+  Ln('p17', 'rock3_two', 'rock3'),
+  Ln('b16', 'brick_o3', 'rock3'),
+  Ln('p18', 'pip_o3', 'rock3'),
+  Ln('b17', 'brick_3c', 'rock3'),
+  hold('pip_3', 'rock3', 0.5),
+  Ln('p19', 'rock3_w', 'rock3', {pre: 0, post: 0.5}),
+  // scene 4: the standoff
+  {tag: 's4', ...hold('rock_w', 'rock_in', 2.2)},
+  Ln('r10', 'rock_w', 'rock_in', {pre: 0}),
+  Ln('p20', 'pip_4', 'rock'),
+  Ln('z11', 'zane_4b', 'rock', {acts: {Zane: {look: 'Brick'}}}),
+  Ln('b18', 'brick_4', 'rock', {acts: {Brick: {look: 'Zane'}}}),
+  Ln('z12', 'zane_4b', 'rock', {acts: {Zane: {look: 'Brick'}}}),
+  Ln('b19', 'brick_4', 'rock', {acts: {Brick: {look: 'Zane'}}}),
+  Ln('r11', 'ryze_4', 'rock'),
+  Ln('z13', 'zane_4', 'rock'),
+  Ln('r12', 'ryze_4', 'rock'),
+  Ln('z14', 'zane_4', 'rock'),
+  Ln('f9', 'knack_g', 'rock'),
+  Ln('r13', 'ryze_4', 'rock'),
+  Ln('z15', 'zane_4', 'rock'),
+  Ln('f10', 'fitz_4', 'rock', {acts: {Fitz: {look: 'Zane'}}}),
+  Ln('j7', 'jett_4', 'rock'),
+  Ln('f11', 'fitz_4', 'rock', {acts: {Fitz: {look: 'Jett'}}}),
+  Ln('j8', 'jett_4', 'rock', {acts: {Jett: {look: 'Fitz'}}}),
+  // the contest: Ryze and Zane step up, visor to visor
+  {tag: 's4c', ...Ln('p21', 'rz_wide', 'stepUp', {pre: 1.5})}, // they walk to the middle; Pip's line lands as they square up
+  Ln('b20', 'brick_4c', 'contest', {acts: {Brick: {look: hd(ZC)}}}),
+  hold('rz_two', 'contest', 1.2),
+  Ln('z16', 'rz_two', 'contest', {pre: 0}),
+  Ln('r14', 'ryze_oc', 'contest'),
+  Ln('z17', 'zane_oc', 'contest'),
+  Ln('j9', 'jett_4c', 'contest', {acts: {Jett: {look: hd(ZC)}}}),
+  Ln('z18', 'zane_oc', 'contest', {acts: {Zane: {look: [[0, hd(RC)], [1.3, 'Pip']]}}}),
+  Ln('p22', 'pip_4c', 'contest', {pre: 0.3, acts: {Pip: {look: [[0, FACE], [1.0, 'Zane']]}}}),
+  Ln('r15', 'ryze_oc', 'contest', {acts: {Ryze: {look: FACE}}}),
+  Ln('z19', 'zane_oc', 'contest', {acts: {Zane: {look: FACE}}}),
+  Ln('b21', 'brick_4c', 'contest', {acts: {Brick: {look: 'Zane'}}}),
+  Ln('j10', 'jett_4c', 'contest', {acts: {Jett: {look: FACE}}}),
+  hold('fitz_end', 'contest', 0.7, {acts: {Fitz: {look: KNACK, slowLook: true}}}),
+  Ln('f12', 'fitz_end', 'contest', {pre: 0, post: 0.6, acts: {Fitz: {look: KNACK}}}),
+  {shot: 'end_hold', stage: 'contest', dur: 4.2, titleCard: true},
+];
 for (const b of ep.beats) if (b.line) ep.speakers[b.line] = {r: 'Ryze', f: 'Fitz', p: 'Pip', z: 'Zane', b: 'Brick', j: 'Jett'}[b.line[0]];
 ep.vcams = ep.cams;
