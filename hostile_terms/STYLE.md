@@ -73,6 +73,12 @@ Every shot is planned with the script, line by line, around who is talking and w
 - Locked shots that fail the framing check (behind the speaker, someone blocking, someone sliced by the frame edge) are rebuilt, never shipped.
 - Every scene is planned shot by shot before rendering: establishing wide, then two-shots and over-the-shoulders, with reaction shots on the jokes. The 180-degree line holds within a scene.
 - Stills of every shot are checked before the full render.
+- Over-the-shoulder shots scale with how close the two stand. When they are closer than about 2 m (a huddle, a staring contest), the camera goes further back and further out to the side, or the listener's shoulder fills the frame (S2 Ep 2 Bolt huddle and contest, fixed Dec 16).
+- A single is placed against the way the body faces, not only where the head looks: a head can't turn far enough to show the visor to a camera behind the shoulder. If a character turns to deliver a line (Fitz's last line in S2 Ep 2), turn his body in the stage.
+- Group shots must fit in front of the set: check the camera isn't inside a bunker, wall or the tank. Swing round toward the open side and go wider rather than back through a wall.
+- Shots of someone lying on the ground are framed from above and to the side, centred between boots and helmet; from along the body the camera sees only legs (stealth short, Dec 16).
+- Armor look (Dec 16): soldiers use smoothed shading and cleaned paint (median-filtered textures) so close-ups have no jagged paint edges or blotchy facets.
+- Big poses (the cartoon sneak) stay short of the extreme: past about 70 degrees at the hip or shoulder the armor tears. Sneak = knees bent, leaning in, high tiptoe steps, elbows tucked, forearms level at the chest, wrists limp.
 
 ## Checklist before voicing a script
 1. Read every line in each character's voice (Ryze: bored Southern drill sergeant; Pip: sweet, weird, Caboose-like; Fitz: exhausted, flat; Zane: cocky, dry; Brick: slow and literal; Jett: swagger and snitching). Rewrite any line that doesn't sound like them.
@@ -86,3 +92,17 @@ Every shot is planned with the script, line by line, around who is talking and w
 9. The season story moves only as much as the plan says for this episode: slow, subtle, easy to miss.
 10. No quiet stretch without a reason; lines come quickly.
 11. Shot list planned next to the script: who's framed on every line, where the reaction cuts go.
+
+## Production pace and the mystery (Lucas, Dec 16 call, 3 PM ET)
+- Episodes render back to back with no gaps. While one renders, prep the next (voices within the day's limit, staging, cameras), and start its render the moment the last one finishes. If the voice limit would leave the queue empty, tell Lucas; never skip checks to fill it.
+- Small things change because the old system is outdated and glitching. Never said on screen early.
+- Seven watches them from early in the season: a rare quick shadow only (first in Ep 3), never his face, never explained until late.
+
+## Surprise him (Lucas, Dec 16 call, 4 PM ET)
+- "I want to really laugh whenever I watch the episode. So make sure I don't expect it." Write jokes he won't see coming, and keep the best ones out of anything he reads before he watches (replies, status, summaries, docs). Say only that the bit is in.
+- The rock has a name now, picked as one of those surprises. Only Pip and Brick hear it in Ep 2 ("The Rock", renamed from "Neutral"); Ryze and Fitz hear it for the first time in Ep 3, where Pip names it and Fitz reacts. "Neutral" stays only as a plain word (Fitz: "The rock is neutral."). Never put the name in a title or caption he'll see first.
+
+## Daily companion clips (Lucas, Dec 16 call, ~4:15 PM ET)
+- Once he has seen the stealth short, every episode gets a short funny clip (about 30 s) written and rendered alongside it.
+- They cover off days and give extra clips to post. Funny first, shorter than an episode.
+- Don't start one until he has watched the stealth short.
