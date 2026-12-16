@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#0d0c0a}#dash-root{padding:8px}</style></head><body><div id="dash-root"></div>
+<script>
+(async()=>{
+ const L={},D={},drawers={};const raw={pipeline:await (await fetch('pipeline.json')).json(),posts:await (await fetch('posts.txt')).text()};
+ window.dash={loader:(id,o)=>L[id]=o,data:(id)=>D[id]||{status:'loading',data:[]},onData(){},colors:[],params:()=>({}),setParams(){},
+  draw(name,f){ if(!f){(drawers[name]||[]).forEach(x=>x());return;} const els=document.querySelectorAll('[data-draw="'+name+'"]');
+   drawers[name]=[...els].map(el=>{ if(typeof f==='function') return ()=>f(el); el.textContent=''; const m=f.mount?f.mount(el):undefined; return ()=>f.update(el,m);}); }};
+ const html=await (await fetch('page.html')).text(); const root=document.getElementById('dash-root'); root.innerHTML=html;
+ for(const s of root.querySelectorAll('script')){ new Function(s.textContent)(); }
+ for(const id of ['pipeline','posts']){ const r=L[id].fn({answer:raw[id],items:[raw[id]]}); D[id]={status:'ok',data:r.data||r}; }
+ for(const k in drawers) drawers[k].forEach(x=>x());
+ document.body.dataset.ready='1';
+})().catch(e=>{document.body.textContent='ERR '+e.stack;document.body.dataset.ready='1';});
+</script></body></html>
