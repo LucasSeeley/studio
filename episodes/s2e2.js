@@ -26,7 +26,7 @@ const walking = (w, tag, extra = {}) => ({pos: (lt, b) => w.pos(b.start + lt - s
 // a single nobody stands in front of: try angles round the line to whoever he's talking to (the open side S first), keep the first clear one
 function single(name, cast, q, S, o, F = q, lim = 62, lens = 1.2) {
   const p = cast[name], fl = Math.hypot(F[0] - p[0], F[2] - p[2]), fx = (F[0] - p[0]) / fl, fz = (F[2] - p[2]) / fl, others = Object.entries(cast).filter(([k]) => k !== name).map(([, v]) => v);
-  for (const ang of [o.ang, o.ang + 12, o.ang - 12, o.ang + 24, -o.ang, o.ang + 36, -o.ang - 12, 0, -o.ang + 12, o.ang + 48, -o.ang - 24, o.ang + 60, -o.ang - 36]) {
+  for (const ang of [o.ang, o.ang + 12, o.ang - 12, o.ang + 24, -o.ang, o.ang + 36, -o.ang - 12, 0, -o.ang + 12, o.ang + 48, -o.ang - 24, o.ang + 60, -o.ang - 36, -o.ang - 48, o.ang + 72, -o.ang - 60, o.ang + 84, -o.ang - 72]) {
     const c = sgl(p, q, S, {...o, ang}), cp = c.pos;
     { const ex = cp[0] - p[0], ez = cp[2] - p[2], el = Math.hypot(ex, ez); if ((ex * fx + ez * fz) / el < Math.cos(lim * PI / 180)) continue; } // never from behind or side-on to his helmet
     const L = Math.hypot(p[0] - cp[0], p[2] - cp[2]), vx = (p[0] - cp[0]) / L, vz = (p[2] - cp[2]) / L;
