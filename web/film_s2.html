@@ -1104,18 +1104,18 @@ window.film = {
         const tip = fallE((k - 0.85) / 0.3); a.body.rotation.z = tip * 1.45; a.body.position.y += tip * 0.3;
       }
       if (a.fresh && s.sneak && !s.pose) { // season 2: a cartoon sneak (sneak 0..1): knees deep, hips low, leaning in, hands up in front like paws; the feet stay planted on the sand
-        const kk = Math.min(1, s.sneak), V = THREE.Vector3; a.root.updateMatrixWorld(true);
+        const kk = Math.min(1, s.sneak), V = THREE.Vector3, kL = kk * (s.sneakLegs ?? 1), kS = kk * (s.sneakLean ?? 1), kA = kk * (s.sneakArms ?? 1); a.root.updateMatrixWorld(true); // sneakLegs/Lean/Arms: test switches, 1 unless set
         const footY = () => Math.min(...['LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase'].filter(n => B[n]).map(n => B[n].getWorldPosition(new V()).y));
         const swingTo = (bone, end, dirW, k) => { if (!bone || !end || k <= 0) return; const o = bone.getWorldPosition(new V()), cur = end.getWorldPosition(new V()).sub(o).normalize(), want = cur.clone().lerp(dirW, k).normalize();
           const qw = new THREE.Quaternion().setFromUnitVectors(cur, want), pq = bone.parent.getWorldQuaternion(new THREE.Quaternion()), bq = bone.getWorldQuaternion(new THREE.Quaternion());
           bone.quaternion.copy(pq.invert().multiply(qw.multiply(bq))); a.root.updateMatrixWorld(true); };
         const f0 = footY(), fy = sd => B[sd + 'Foot'] ? B[sd + 'Foot'].getWorldPosition(new V()).y : 0, dl = s.walk ? (fy('Left') - fy('Right')) / 0.07 : 0; // which foot is in the air
         for (const sd of ['Left', 'Right']) { const lift = Math.max(0, Math.min(1, sd === 'Left' ? dl : -dl)) * (s.walk || 0); // the swinging leg comes up high, knee to the chest, on tiptoe
-          addRot(B[sd + 'UpLeg'], -(0.48 + 0.5 * lift) * kk, 0, 0); addRot(B[sd + 'Leg'], (0.85 + 0.5 * lift) * kk, 0, 0); if (B[sd + 'Foot']) addRot(B[sd + 'Foot'], (0.3 + 0.2 * lift) * kk, 0, 0); } // kept short of the extreme: past ~70 degrees at the hip the thigh armor tears
-        addRot(B.Spine, 0.3 * kk, 0, 0); addRot(B.Spine1, 0.14 * kk, 0, 0); if (B.Neck) addRot(B.Neck, -0.3 * kk, 0, 0); addRotH(B.Head, -0.12 * kk, 0, 0);
+          addRot(B[sd + 'UpLeg'], -(0.48 + 0.5 * lift) * kL, 0, 0); addRot(B[sd + 'Leg'], (0.85 + 0.5 * lift) * kL, 0, 0); if (B[sd + 'Foot']) addRot(B[sd + 'Foot'], (0.3 + 0.2 * lift) * kL, 0, 0); } // kept short of the extreme: past ~70 degrees at the hip the thigh armor tears
+        addRot(B.Spine, 0.3 * kS, 0, 0); addRot(B.Spine1, 0.14 * kS, 0, 0); if (B.Neck) addRot(B.Neck, -0.3 * kS, 0, 0); addRotH(B.Head, -0.12 * kS, 0, 0);
         a.root.updateMatrixWorld(true); a.body.position.y += (f0 - footY()) / (a.root.scale.y || 1); a.root.updateMatrixWorld(true);
         const fwd = new V(Math.sin(s.yaw), 0, Math.cos(s.yaw)), right = new V(-fwd.z, 0, fwd.x), up = new V(0, 1, 0), dv = (x, y, z) => new V().addScaledVector(right, x).addScaledVector(up, y).addScaledVector(fwd, z).normalize();
-        for (const [sd, x] of [['Left', -1], ['Right', 1]]) { swingTo(B[sd + 'Arm'], B[sd + 'ForeArm'], dv(0.22 * x, -1, 0.85), kk); swingTo(B[sd + 'ForeArm'], B[sd + 'Hand'], dv(-0.04 * x, 0.12, 1), kk); if (B[sd + 'Hand']) addRot(B[sd + 'Hand'], 0.8 * kk, 0, 0); } // upper arms a little ahead of the leaning chest (behind it, the armpit armor tears), forearms out level at chest height, wrists hanging limp like paws (not up at the visor)
+        for (const [sd, x] of [['Left', -1], ['Right', 1]]) { swingTo(B[sd + 'Arm'], B[sd + 'ForeArm'], dv(0.22 * x, -1, 0.85), kA); swingTo(B[sd + 'ForeArm'], B[sd + 'Hand'], dv(-0.04 * x, 0.12, 1), kA); if (B[sd + 'Hand']) addRot(B[sd + 'Hand'], 0.8 * kA, 0, 0); } // upper arms a little ahead of the leaning chest (behind it, the armpit armor tears), forearms out level at chest height, wrists hanging limp like paws (not up at the visor)
       }
       if (a.fresh && (s.sit || s.hold || s.eat)) { // season 2: sit on the ground against something (sit 0..1, slump 0..1 = asleep), hold a prop in the right hand (hold: 'sandwich'), lift it to the helmet (eat 0..1)
         a.root.updateMatrixWorld(true);
