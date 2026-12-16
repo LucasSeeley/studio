@@ -554,6 +554,14 @@ const props = {};
   shadowed(k); k.visible = false; scene.add(k); props.cake = k; }
 
 { const r = LIB.rock_07.clone(true); r.updateMatrixWorld(true); { const b0 = new THREE.Box3().setFromObject(r), sz = b0.getSize(new THREE.Vector3()); r.scale.setScalar(0.3 / Math.max(sz.x, sz.z)); } r.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(r); r.position.y = -bb.min.y; const g = new THREE.Group(); g.add(r); shadowed(g); g.visible = false; scene.add(g); props.pebble = g; } // Pip's present for the rock (S2 Ep 2)
+// S2 Ep 3: each team's own little flag on a 2.3 m pole (planted: origin at the ground, the pole sunk a little; held: origin in the fist)
+const KFLAG = g => { g.fillStyle = '#5f7a32'; g.fillRect(0, 0, 256, 160); g.fillStyle = '#d8c48a'; g.fillRect(0, 62, 256, 36); g.fillStyle = '#3f5222'; g.fillRect(0, 0, 256, 10); g.fillRect(0, 150, 256, 10); };
+const BFLAG = g => { g.fillStyle = '#ffc21f'; g.fillRect(0, 0, 256, 160); g.fillStyle = '#1c1c1f'; g.beginPath(); [[150, 14], [96, 86], [132, 86], [104, 148], [170, 66], [132, 66]].forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+function smallFlag(draw, y0) { // pole from y0 to y0 + 2.45, cloth at the top
+  const g = new THREE.Group(), p = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 2.45, 10), M(0x6b6458, 0.55, {metalness: 0.4})); p.position.y = y0 + 1.225; p.castShadow = true; g.add(p);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 6), M(0x8a7a50, 0.4, {metalness: 0.7})); cap.position.y = y0 + 2.46; g.add(cap);
+  const f = flagCloth(draw); f.scale.setScalar(0.38); f.position.set(0.02, y0 + 2.43 - 0.21, 0); g.add(f); return g; }
+for (const [k, d] of [['flag_k', KFLAG], ['flag_b', BFLAG]]) { const g = smallFlag(d, -0.15); g.visible = false; scene.add(g); props[k] = g; }
 
 // ---------- things a soldier holds (placed in his right fist each frame) ----------
 const HELD = {};
@@ -644,7 +652,9 @@ const XM = {bulbs: [], mats: []};
     const tab = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.012, 0.03), manila); tab.position.set(-0.05, 0, -0.165); g.add(tab);
     const stamp = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.002, 0.04), M(0xb0201a, 0.9)); stamp.position.set(0.02, 0.007, 0.06); stamp.rotation.y = 0.2; g.add(stamp);
     add('file', g); }
-  { const s = XM.makeSock(1); s.rotation.y = Math.PI / 2; const g = new THREE.Group(); g.add(s); add('stocking', g); } }
+  { const s = XM.makeSock(1); s.rotation.y = Math.PI / 2; const g = new THREE.Group(); g.add(s); add('stocking', g); }
+  add('flag_k', smallFlag(KFLAG, -1.05)); add('flag_b', smallFlag(BFLAG, -1.05));
+  { const g = new THREE.Group(), a = smallFlag(KFLAG, -1.05), b = smallFlag(BFLAG, -1.0); a.position.x = -0.035; b.position.x = 0.035; b.rotation.y = 0.5; g.add(a, b); add('flags', g); } }
 // a full sock lying on the ground (scene 3, beside Pip)
 { const g = new THREE.Group(), s = XM.makeSock(1); s.rotation.set(Math.PI / 2 - 0.12, 0, 0); s.position.y = 0.11; g.add(s); g.visible = false; scene.add(g); props.stocking = g; }
 
@@ -999,6 +1009,7 @@ window.film = {
     for (const [name, s] of Object.entries(st.actors)) {
       const a = actors[name]; a.root.visible = !!s;
       if (!s) continue;
+      if (a.ghost !== !!s.ghost) { a.ghost = !!s.ghost; a.root.traverse(m => { if (m.isMesh) for (const mt of [].concat(m.material)) { mt.colorWrite = !a.ghost; mt.depthWrite = !a.ghost; } }); } // ghost: casts a shadow, nothing else (S2 Ep 3's watcher)
       const w = s.walk || 0; a.idle.setEffectiveWeight(1 - w); a.walk.setEffectiveWeight(w);
       a.mixer.setTime(st.t * (w ? (s.walkRate || 1) : 0.8) + a.phase); /* walkRate < 1: a slow creep, the stride slowed to match so the feet don't slide */ for (const [bn, cq] of a.corr) bn.quaternion.multiply(cq); for (const [bn, pq] of a.pre) bn.quaternion.premultiply(pq);
       if (a.fresh) {} else if (HELMET !== 'stock') a.bones.Head.scale.setScalar(0.01); else a.bones.Head.scale.set(1.22, 1.14, 1.2); // chunkier helmets
@@ -1113,7 +1124,7 @@ window.film = {
           const face = B.Head.getWorldPosition(new V()).addScaledVector(fwd, 0.3).addScaledVector(up, -0.02), el = B.RightForeArm.getWorldPosition(new V());
           swingTo(B.RightForeArm, B.RightHand, dv(-0.12, 0.22, 1).lerp(face.sub(el).normalize(), ke).normalize(), 1); // forearm out in front, then up to the visor
           const h = HELD[s.hold]; if (h) { const hp = B.RightHand.getWorldPosition(new V()), d = hp.clone().sub(B.RightForeArm.getWorldPosition(new V())).normalize();
-            h.visible = true; h.position.copy(hp).addScaledVector(d, 0.08); h.rotation.set(0, Math.atan2(fwd.x, fwd.z), 0); if (/sock|stocking/.test(s.hold)) h.rotateX(-0.15 * ke); else h.rotateX((s.hold === 'card' || s.hold === 'file' ? -0.25 - 1.15 * ke : -0.25 - 0.9 * ke)); } // in the fist, tipping toward his face as it comes up
+            h.visible = true; h.position.copy(hp).addScaledVector(d, 0.08); h.rotation.set(0, Math.atan2(fwd.x, fwd.z), 0); if (/sock|stocking/.test(s.hold)) h.rotateX(-0.15 * ke); else if (/flag/.test(s.hold)) h.rotateX(-0.08); else h.rotateX((s.hold === 'card' || s.hold === 'file' ? -0.25 - 1.15 * ke : -0.25 - 0.9 * ke)); } // in the fist, tipping toward his face as it comes up
         }
       }
     }
