@@ -40,7 +40,7 @@
    "p1",
    "Pip",
    "Pip moves like a shadow.",
-   "a loud stage whisper, very serious, narrating himself like a movie"
+   "a loud whisper, deadly serious, narrating himself like a nature documentary"
   ],
   [
    "p2",
@@ -81,18 +81,6 @@
  ],
  "only": [
   "p1#1",
-  "p1#2",
-  "p2#1",
-  "p2#2",
-  "p3#1",
-  "p3#2",
-  "p4#1",
-  "p4#2",
-  "p5#1",
-  "p5#2",
-  "p6#1",
-  "p6#2",
-  "rs1#1",
-  "rs1#2"
+  "p1#2"
  ]
 }
