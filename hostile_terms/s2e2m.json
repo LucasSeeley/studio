@@ -1,0 +1,607 @@
+{
+ "title": "S2 Ep 2: Procedure (rewrite)",
+ "solo": true,
+ "takes": 2,
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "Raspy gravelly old Southern drill sergeant. Slow, deliberate drawl. Almost bored but still authoritative. Hits the last word of the line a little harder.",
+  "Pip": "Sweet, childlike, and a little weird. Soft and earnest. Slight upward inflection at the end of lines.",
+  "Fitz": "Exhausted deadpan. Flat delivery, minimal energy, like he's already done with the conversation.",
+  "Zane": "Cocky trash-talker. Confident, a little sharp, but still dry. Not excited.",
+  "Brick": "Slow and literal. Simple delivery, small pauses between words if the line allows it.",
+  "Jett": "Snitch energy. Slightly higher and quicker, but still controlled and dry."
+ },
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "r1",
+   "Ryze",
+   "New procedure for leaving the base.",
+   "bored, matter of fact, reading out an order"
+  ],
+  [
+   "f1",
+   "Fitz",
+   "We don't leave the base.",
+   "flat, already tired of this"
+  ],
+  [
+   "r2",
+   "Ryze",
+   "You did. And you came back from the wrong direction.",
+   "flat, pointed, a little accusing"
+  ],
+  [
+   "f2",
+   "Fitz",
+   "I went to take a piss.",
+   "flat, defensive, exhausted"
+  ],
+  [
+   "r3",
+   "Ryze",
+   "Which is why there's now a procedure.",
+   "bored, final, like that settles it"
+  ],
+  [
+   "p13",
+   "Pip",
+   "Do I have to get the procedure?",
+   "worried, sweet, a little scared, quick"
+  ],
+  [
+   "r18",
+   "Ryze",
+   "Everybody gets the procedure.",
+   "bored, final, quick"
+  ],
+  [
+   "p14",
+   "Pip",
+   "My grandma got a procedure. She came back with a different hip.",
+   "sweet, serious, telling something important, steady pace"
+  ],
+  [
+   "f17",
+   "Fitz",
+   "It's not that kind of procedure.",
+   "flat, tired, quick"
+  ],
+  [
+   "p15",
+   "Pip",
+   "She liked the new hip. She said it was quieter.",
+   "sweet, fond, matter of fact"
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Step one. You announce where you're going.",
+   "bored, reading out a rule"
+  ],
+  [
+   "f3",
+   "Fitz",
+   "I did. I said \"I have to piss.\"",
+   "flat, exhausted, quoting himself with no energy"
+  ],
+  [
+   "r6",
+   "Ryze",
+   "That's a reason, son. Not a destination. Step two. You come back the same way you left.",
+   "bored drawl, patiently correcting, then reading the next rule"
+  ],
+  [
+   "r8",
+   "Ryze",
+   "Step three. When you get back, we count you.",
+   "bored, reading the last rule"
+  ],
+  [
+   "p16",
+   "Pip",
+   "Backwards from ten?",
+   "worried, sweet, quick"
+  ],
+  [
+   "r19",
+   "Ryze",
+   "What?",
+   "dry, thrown, short"
+  ],
+  [
+   "p17",
+   "Pip",
+   "For the procedure. You count backwards from ten, then you fall asleep and wake up with a hip.",
+   "sweet, explaining like it's obvious, a little scared, keeps moving"
+  ],
+  [
+   "f18",
+   "Fitz",
+   "Nobody's getting a hip, Pip.",
+   "flat, tired, quick"
+  ],
+  [
+   "p18",
+   "Pip",
+   "Can I test it? I'll leave on purpose. And come back with all my bones.",
+   "eager, sweet, rushing a little"
+  ],
+  [
+   "f7",
+   "Fitz",
+   "That's actually not a terrible idea.",
+   "flat, a bit surprised to agree"
+  ],
+  [
+   "r9",
+   "Ryze",
+   "Fine. Announce your destination.",
+   "bored, giving in"
+  ],
+  [
+   "p5",
+   "Pip",
+   "The ridge! And back! The same way! I'm announcing!",
+   "loud, proud, announcing like it's a ceremony"
+  ],
+  [
+   "j1",
+   "Jett",
+   "I'm filing a complaint. I made a complaint box.",
+   "smug, snitchy, proud of himself"
+  ],
+  [
+   "z9",
+   "Zane",
+   "Out of what?",
+   "dry, bored, quick"
+  ],
+  [
+   "j10",
+   "Jett",
+   "A box.",
+   "smug, short, like it was a stupid question"
+  ],
+  [
+   "z1",
+   "Zane",
+   "Who's it about?",
+   "dry, bored"
+  ],
+  [
+   "j11",
+   "Jett",
+   "Knack's little one. Just walked out on our ridge. Didn't pay the toll.",
+   "snitchy, listing it off, building to the last part"
+  ],
+  [
+   "z2",
+   "Zane",
+   "We have a toll?",
+   "dry, confused"
+  ],
+  [
+   "j3",
+   "Jett",
+   "We do now. It's in the complaint.",
+   "smug, matter of fact"
+  ],
+  [
+   "b1",
+   "Brick",
+   "Is it a dollar?",
+   "slow, sincere, literal question"
+  ],
+  [
+   "j4",
+   "Jett",
+   "Not important, Brick.",
+   "quick, dismissive"
+  ],
+  [
+   "b2",
+   "Brick",
+   "I've got a dollar.",
+   "slow, simple, a little proud"
+  ],
+  [
+   "z3",
+   "Zane",
+   "Where the fuck did you get a dollar?",
+   "sharp, baffled, dry"
+  ],
+  [
+   "b3",
+   "Brick",
+   "I've always had it.",
+   "slow, plain, like it's obvious"
+  ],
+  [
+   "z10",
+   "Zane",
+   "What's it for?",
+   "dry, quick"
+  ],
+  [
+   "b9",
+   "Brick",
+   "Emergencies.",
+   "slow, completely serious"
+  ],
+  [
+   "z11",
+   "Zane",
+   "What kind of emergency costs a dollar?",
+   "dry, baffled, quick"
+  ],
+  [
+   "b10",
+   "Brick",
+   "A small one.",
+   "slow, plain, like that answers it"
+  ],
+  [
+   "j12",
+   "Jett",
+   "That's the toll dollar now. Nobody spends the toll dollar.",
+   "smug, possessive, quick"
+  ],
+  [
+   "z4",
+   "Zane",
+   "Who even reads the complaints?",
+   "dry, annoyed"
+  ],
+  [
+   "j5",
+   "Jett",
+   "Whoever's in charge of the ridge.",
+   "smug, important"
+  ],
+  [
+   "b4",
+   "Brick",
+   "Nobody's in charge of the ridge.",
+   "slow, literal, correcting"
+  ],
+  [
+   "j6",
+   "Jett",
+   "Then I am. And I'm very upset.",
+   "snitchy, deadpan, pretending to be hurt"
+  ],
+  [
+   "p6",
+   "Pip",
+   "I'm back! Count me!",
+   "proud, sweet, a little out of breath"
+  ],
+  [
+   "r20",
+   "Ryze",
+   "One.",
+   "bored, flat, quick"
+  ],
+  [
+   "p19",
+   "Pip",
+   "Backwards! Ten. Nine. Eight.",
+   "urgent, sweet, counting fast, a little scared"
+  ],
+  [
+   "f8",
+   "Fitz",
+   "You were gone four seconds.",
+   "flat, unimpressed"
+  ],
+  [
+   "r10",
+   "Ryze",
+   "Same way out, same way back. Procedure works.",
+   "bored, satisfied"
+  ],
+  [
+   "f9",
+   "Fitz",
+   "It works because he didn't go anywhere.",
+   "flat, annoyed"
+  ],
+  [
+   "p20",
+   "Pip",
+   "And I've still got both my hips!",
+   "relieved, proud, sweet"
+  ],
+  [
+   "f19",
+   "Fitz",
+   "Nobody took your hips.",
+   "flat, tired, quick"
+  ],
+  [
+   "p7",
+   "Pip",
+   "Can I go again? I want to come back the weird way.",
+   "hopeful, sweet, a little weird"
+  ],
+  [
+   "f10",
+   "Fitz",
+   "You can't want to. It just happens. I wasn't even paying attention.",
+   "flat, tired, no energy at all"
+  ],
+  [
+   "p8",
+   "Pip",
+   "Okay! I won't pay attention!",
+   "earnest, sweet, like it's a plan"
+  ],
+  [
+   "f11",
+   "Fitz",
+   "He's taking a while.",
+   "flat, quiet, trying to sound like he doesn't care"
+  ],
+  [
+   "r11",
+   "Ryze",
+   "He's been gone three seconds.",
+   "bored, dry"
+  ],
+  [
+   "f12",
+   "Fitz",
+   "I know. It's a while.",
+   "flat, quiet, then a small pause before \"It's a while\""
+  ],
+  [
+   "r12",
+   "Ryze",
+   "Want that in the procedure? \"Fitz frets\"?",
+   "dry, needling him a little"
+  ],
+  [
+   "f13",
+   "Fitz",
+   "Forget it.",
+   "flat, shutting it down"
+  ],
+  [
+   "p9",
+   "Pip",
+   "Nothing happened. And I didn't pay attention really hard.",
+   "sweet, proud of himself, a little confused"
+  ],
+  [
+   "r13",
+   "Ryze",
+   "Then quit it, son. You're wearing a groove in my ridge.",
+   "bored drawl, tired, firm on the last word"
+  ],
+  [
+   "z5",
+   "Zane",
+   "Hey, Knack! Your little one keeps walking back and forth on our ridge!",
+   "cocky, yelling across the field"
+  ],
+  [
+   "r14",
+   "Ryze",
+   "It's not your ridge. And that was a procedure test.",
+   "bored drawl, correcting him, unbothered"
+  ],
+  [
+   "j13",
+   "Jett",
+   "He still owes us a toll. Complaint number two.",
+   "snitchy, deadpan, quick"
+  ],
+  [
+   "f14",
+   "Fitz",
+   "Can we get back to the part where people fucking disappear?",
+   "flat, fed up"
+  ],
+  [
+   "r15",
+   "Ryze",
+   "Nobody disappears when they try. We tested it.",
+   "bored, confident, completely sure of himself"
+  ],
+  [
+   "f15",
+   "Fitz",
+   "So it only happens when you're not trying.",
+   "flat, slow, working it out"
+  ],
+  [
+   "b5",
+   "Brick",
+   "I'm never trying.",
+   "slow, plain, almost proud"
+  ],
+  [
+   "z6",
+   "Zane",
+   "That's true. He's never tried once.",
+   "dry, flat agreement"
+  ],
+  [
+   "b6",
+   "Brick",
+   "Thank you.",
+   "slow, simple, pleased"
+  ],
+  [
+   "r16",
+   "Ryze",
+   "New step. Everybody tries. At all times.",
+   "bored, giving an order"
+  ],
+  [
+   "p10",
+   "Pip",
+   "I'm trying so hard right now.",
+   "strained, earnest, sweet"
+  ],
+  [
+   "z7",
+   "Zane",
+   "Bolt, nobody try. Let Knack do all the trying.",
+   "cocky, dry, calling to his team"
+  ],
+  [
+   "j8",
+   "Jett",
+   "Zane. Where's Brick?",
+   "snitchy, a little alarmed, quick"
+  ],
+  [
+   "z8",
+   "Zane",
+   "Brick?",
+   "dry, quieter, looking around"
+  ],
+  [
+   "b7",
+   "Brick",
+   "The back of your bunker is nice.",
+   "slow, pleased, plain"
+  ],
+  [
+   "p11",
+   "Pip",
+   "I told you it was nice!",
+   "excited, sweet, vindicated"
+  ],
+  [
+   "j9",
+   "Jett",
+   "Did you pay the toll?",
+   "snitchy, suspicious"
+  ],
+  [
+   "b12",
+   "Brick",
+   "I gave my dollar to the guy.",
+   "slow, simple, pleased with himself"
+  ],
+  [
+   "z12",
+   "Zane",
+   "What guy?",
+   "dry, sharp, quick"
+  ],
+  [
+   "b13",
+   "Brick",
+   "The guy back there.",
+   "slow, plain, pointing it out"
+  ],
+  [
+   "f20",
+   "Fitz",
+   "There's no guy back there. There's six of us.",
+   "flat, quiet, a little uneasy"
+  ],
+  [
+   "b14",
+   "Brick",
+   "He said to say thanks.",
+   "slow, pleasant, simple"
+  ],
+  [
+   "j14",
+   "Jett",
+   "That was the toll dollar.",
+   "snitchy, quiet, outraged"
+  ],
+  [
+   "z13",
+   "Zane",
+   "Jett.",
+   "dry, warning, short"
+  ],
+  [
+   "j15",
+   "Jett",
+   "Complaint number three. Against the guy.",
+   "snitchy, deadpan, very serious"
+  ],
+  [
+   "r17",
+   "Ryze",
+   "Somebody count him.",
+   "bored, tired order"
+  ],
+  [
+   "p21",
+   "Pip",
+   "Ten. Nine. Eight.",
+   "careful, solemn, sweet, steady"
+  ],
+  [
+   "f21",
+   "Fitz",
+   "Pip, he's awake.",
+   "flat, exhausted"
+  ],
+  [
+   "p22",
+   "Pip",
+   "Seven.",
+   "quiet, stubborn, sweet"
+  ]
+ ],
+ "only": [
+  "p13#1",
+  "p13#2",
+  "r18#1",
+  "r18#2",
+  "p14#1",
+  "p14#2",
+  "p15#1",
+  "p15#2",
+  "p16#1",
+  "p16#2",
+  "r19#1",
+  "r19#2",
+  "p17#1",
+  "p17#2",
+  "p18#1",
+  "p18#2",
+  "r20#1",
+  "r20#2",
+  "p19#1",
+  "p19#2",
+  "p20#1",
+  "p20#2",
+  "p21#1",
+  "p21#2",
+  "p22#1",
+  "p22#2"
+ ]
+}

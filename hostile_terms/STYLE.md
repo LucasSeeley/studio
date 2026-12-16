@@ -33,6 +33,20 @@ Prioritize distinct voices and long-running dynamics over joke density. If a lin
 
 When writing a new scene, default to the above rules unless I specifically override them.
 
+## Humor bar and story arc (Lucas, Dec 16, 2026, on a call)
+- The bar is Red vs Blue at its best: Caboose and Tucker arguing over Caboose's "girlfriend" who is really an email, and the "I demand cookies" grudge. Don't copy those bits. Hit that level.
+- Jokes come from who the guys are, not from setups and punchlines. Two kinds to lean on:
+  1. A dumb, very specific misunderstanding that a character takes completely seriously and keeps building on (Pip hears "procedure" and thinks surgery).
+  2. A petty grudge about something tiny that keeps escalating, even while something huge is happening (Jett's toll and the one dollar).
+- Don't use the same joke shape over and over. Mix it up from scene to scene.
+- Every episode belongs to one long story, like RvB: it starts small in the canyon and keeps getting bigger, season after season. Each episode pushes that story forward a little and plants at least one seed for something bigger later, played deadpan and mostly by accident.
+- Seasons are 36 episodes of about 5 minutes. A season also gets cut together as one long landscape video for YouTube.
+
+## Pace (Lucas, Dec 16)
+- No dead air. No long quiet or static stretches that don't have a reason. Walks, waits and reaction shots stay short and are covered by talk where possible.
+- Faster, more natural speaking pace: lines come right on top of each other, people griping and one-upping each other constantly. Short gaps between lines.
+- Animation and camera still need work: no stretching on the soldiers, deliberate camera work. Episodes will be rendered both vertical (TikTok) and landscape (YouTube).
+
 ## Checklist before voicing a script
 1. Read every line in each character's voice (Ryze: bored Southern drill sergeant; Pip: sweet, weird, Caboose-like; Fitz: exhausted, flat; Zane: cocky, dry; Brick: slow and literal; Jett: swagger and snitching). Rewrite any line that doesn't sound like them.
 2. Count: roughly two thirds of each scene is arguing about something that doesn't matter.
@@ -41,3 +55,6 @@ When writing a new scene, default to the above rules unless I specifically overr
 5. The ending leaves something a little unresolved.
 6. Swearing where the character would swear, not sanded off.
 7. Every line follows from the one before and fits what's on screen.
+8. At least one "dumb and specific" misunderstanding and one tiny grudge that escalates; the jokes don't all have the same shape.
+9. The episode moves the season story forward and plants a seed for something bigger.
+10. No quiet stretch without a reason; lines come quickly.
