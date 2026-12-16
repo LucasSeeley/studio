@@ -57,7 +57,9 @@ const ep = module.exports = {
     // Pip creeping, the camera panning with him (south-east of his path, so we see the front of him)
     pip_s: aim([-12.0, 1.45, 3.0], hd(TR, -0.45), 15, {follow: 'Pip'}),
     // Pip face down in the sand, from above and to the side
-    pip_down: aim([-12.6, 2.3, 1.6], [-16.8, 0.25, 0.75], 24), // from past his head, looking down the length of him
+    pip_down: aim([-11.6, 2.9, 1.2], [-16.6, 0.25, 0.74], 30), // from past his head, high, looking down the length of him
+    // the trip and the scramble up, whole body in frame (no follow: the fall stays put)
+    pip_trip: aim([-12.4, 1.3, 3.6], [-16.8, 0.7, 0.75], 34),
     // Ryze, close, not moving a muscle
     ryze_cu: aim([-9.43, 1.5, 2.09], hd(R, -0.1), 10),
     // Pip creeping again, then frozen
@@ -67,7 +69,7 @@ const ep = module.exports = {
     deep: aim([-8.2, 1.5, 1.32], [-14.6, 1.1, 0.32], 28, {focus: 5.4}),
     deep_w: aim([-8.2, 1.5, 1.32], [-14.6, 1.05, 0.32], 34, {focus: 5.4}), // the same, a touch wider, so Pip's wave stays in frame
     // Pip waving across the canyon
-    pip_wave: aim([-11.2, 1.45, 2.95], hd(T2, -0.2), 26),
+    pip_wave: aim([-11.2, 1.45, 2.95], hd(T2, -0.05), 29),
     // what they're looking at: Brick and Jett on Bolt's roof, far off, on a very long lens
     bolt_far: aim([-12.5, 2.4, -7.5], [21.25, ROOF + 0.95, -2.8], 12), // from the north of the rock, so it's clear of it
   },
@@ -75,20 +77,20 @@ const ep = module.exports = {
 };
 const Ln = (line, shot, stage, x = {}) => ({shot, stage, line, pre: 0.1, post: 0.18, ...x});
 ep.beats = [
-  {tag: 's1', shot: 'wide', stage: 'sneak1', dur: 0.9},
+  {tag: 's1', shot: 'wide', stage: 'sneak1', dur: 0.5},
   Ln('p1', 'wide', 'sneak1', {pre: 0}),
   Ln('p2', 'pip_s', 'sneak1', {post: 0}),
-  {tag: 'trip', shot: 'pip_s', stage: 'up', dur: 1.3, thuds: [0.8], acts: {Pip: {pose: 'topple', poseAt: 0.2, poseDur: 0.6}}}, // his boot catches the pebble
-  Ln('p3', 'pip_down', 'down', {pre: 0.5, post: 0.3}),                                     // "...The shadow is fine." Face down.
-  {shot: 'pip_down', stage: 'down', dur: 0.7, acts: {Pip: {poseT: lt => 1 - clamp((lt - 0.05) / 0.55)}}}, // back on his feet
-  {shot: 'ryze_cu', stage: 'up', dur: 1.0},                                              // Ryze hasn't moved
+  {tag: 'trip', shot: 'pip_trip', stage: 'up', dur: 1.2, thuds: [0.8], acts: {Pip: {pose: 'topple', poseAt: 0.2, poseDur: 0.6}}}, // his boot catches the pebble
+  Ln('p3', 'pip_down', 'down', {pre: 0.35, post: 0.2}),                                     // "...The shadow is fine." Face down.
+  {shot: 'pip_trip', stage: 'down', dur: 0.65, acts: {Pip: {poseT: lt => 1 - clamp((lt - 0.05) / 0.55)}}}, // back on his feet
+  {shot: 'ryze_cu', stage: 'up', dur: 0.75},                                              // Ryze hasn't moved
   {tag: 's2', ...Ln('p4', 'pip_s2', 'sneak2', {pre: 0.2, post: 0})},
   {tag: 'snap', shot: 'pip_s2', stage: 'frozen', dur: 0.9, sfx: [{at: 0.1, f: 'web/sfx/twig_snap.wav', vol: 1.1}], acts: {Pip: {yaw: PI / 2, look: [T2[0] + 0.35, 0.05, T2[2] + 0.1]}}}, // snap. He looks down at his boot.
-  Ln('p5', 'pip_frz', 'frozen', {pre: 0.35, post: 0.35}),                                  // "He definitely suspects nothing."
-  Ln('rs1', 'deep', 'frozen', {pre: 0.3, post: 0.6}),                                      // Ryze, without turning round
-  Ln('p6', 'pip_wave', 'waving', {pre: 0.5, post: 0.2}),                                   // "...Hi, Bolt." He waves.
-  {shot: 'bolt_far', stage: 'boltRoof', dur: 2.0},                                         // Brick waves back. Jett doesn't.
-  {shot: 'deep_w', stage: 'turn', dur: 2.0},                                                // Ryze slowly turns to look at him
+  Ln('p5', 'pip_frz', 'frozen', {pre: 0.2, post: 0.2}),                                  // "He definitely suspects nothing."
+  Ln('rs1', 'deep', 'frozen', {pre: 0.2, post: 0.45}),                                      // Ryze, without turning round
+  Ln('p6', 'pip_wave', 'waving', {pre: 0.3, post: 0.15}),                                   // "...Hi, Bolt." He waves.
+  {shot: 'bolt_far', stage: 'boltRoof', dur: 1.7},                                         // Brick waves back. Jett doesn't.
+  {shot: 'deep_w', stage: 'turn', dur: 1.8},                                                // Ryze slowly turns to look at him
 ];
 for (const b of ep.beats) if (b.line) ep.speakers[b.line] = b.line.startsWith('rs') ? 'Ryze' : 'Pip';
 ep.vcams = ep.cams;
