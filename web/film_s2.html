@@ -598,32 +598,15 @@ const XM = {bulbs: [], mats: []};
   { const top = XM.anchor.clone(), L = top.y - XM.sockTop, pts = []; for (let i = 0; i <= 10; i++) pts.push(new V(Math.sin(i * 1.7) * 0.015, -L * i / 10, Math.cos(i * 1.3) * 0.015));
     XM.cord = new THREE.Group(); XM.cord.position.copy(top); scene.add(XM.cord); XM.cord.visible = false; string(pts, XM.cord, 0.3, 0.045); ghost(XM.cord); }
   XM.hang.position.set(XM.anchor.x, XM.sockTop, XM.anchor.z);
-  // a Santa hat made like a real one: a thick plush fur cuff shaped to the helmet (longer front to back), a soft red velvet body
-  // that rises and flops over to the back and side with a few creases, and a fluffy pompom hanging off the tip. Built facing -z.
+  // a Santa hat: materials here; the hat itself is fitted to the helmet it sits on once the actors are loaded (fitHat below)
   { const h = new THREE.Group(); let sd = 11; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     const tex = (n, len, wid, a) => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256); g.lineCap = 'round';
       for (let i = 0; i < n; i++) { const x = rr() * 256, y = rr() * 256, l = len * (0.5 + rr()), t = rr() * 6.283, v = Math.floor(rr() * 255); g.strokeStyle = `rgba(${v},${v},${v},${a})`; g.lineWidth = wid; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(t) * l, y + Math.sin(t) * l); g.stroke(); }
       const T = new THREE.CanvasTexture(c); T.wrapS = T.wrapT = THREE.RepeatWrapping; return T; };
-    const furT = tex(14000, 5, 1.2, 0.55); furT.repeat.set(6, 2); const velT = tex(6000, 2, 0.8, 0.25); velT.repeat.set(5, 5);
-    const fur = new THREE.MeshPhysicalMaterial({color: 0xf2eee6, roughness: 1, metalness: 0, sheen: 1, sheenRoughness: 0.9, sheenColor: new THREE.Color(0xffffff), bumpMap: furT, bumpScale: +(Q.get('furb') || 3)});
+    const furT = tex(14000, 5, 1.2, 0.55); furT.repeat.set(8, 2); const velT = tex(6000, 2, 0.8, 0.25); velT.repeat.set(5, 5);
+    const fur = new THREE.MeshPhysicalMaterial({color: 0xf2eee6, roughness: 1, metalness: 0, sheen: 1, sheenRoughness: 0.9, sheenColor: new THREE.Color(0xffffff), bumpMap: furT, bumpScale: +(Q.get('furb') || 3), side: THREE.DoubleSide});
     const vel = new THREE.MeshPhysicalMaterial({color: 0xa50f18, roughness: 0.82, metalness: 0, sheen: 1, sheenRoughness: 0.4, sheenColor: new THREE.Color(0xff5a5a), bumpMap: velT, bumpScale: 0.6, side: THREE.DoubleSide});
-    const lump = (x, y, z) => Math.sin(x * 61.3 + y * 17.9) * Math.cos(z * 47.1 - x * 13.7) * 0.6 + Math.sin(y * 83.1 + z * 29.3) * 0.4;
-    const R0 = 0.128, TH = 0.042, HT = 0.075, EZ = 1.12; // cuff: inner radius, thickness, height; oval to the helmet
-    { const pr = []; for (let k = 0; k <= 24; k++) { const th = -Math.PI / 2 + k / 24 * 2 * Math.PI, c = Math.cos(th), sn = Math.sin(th);
-        pr.push(new THREE.Vector2(R0 + TH / 2 + TH / 2 * Math.sign(c) * Math.abs(c) ** 0.55, HT / 2 + HT / 2 * Math.sign(sn) * Math.abs(sn) ** 0.55)); }
-      const g = new THREE.LatheGeometry(pr, 56), pa = g.attributes.position;
-      for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), r = Math.hypot(x, z), f = 1 + lump(x * 2, y * 2, z * 2) * 0.006 / r; pa.setXYZ(i, x * f, y, z * f * EZ); }
-      g.computeVertexNormals(); const cuff = new THREE.Mesh(g, fur); cuff.material.side = THREE.DoubleSide; h.add(cuff); }
-    const curve = new THREE.CubicBezierCurve3(new THREE.Vector3(0, 0.05, 0), new THREE.Vector3(0, 0.21, -0.01), new THREE.Vector3(0.04, 0.28, 0.1), new THREE.Vector3(0.1, 0.15, 0.19));
-    { const NT = 44, NA = 28, fr = curve.computeFrenetFrames(NT, false), pos = [], uv = [], idx = [];
-      for (let i = 0; i <= NT; i++) { const t = i / NT, C = curve.getPointAt(t), N = fr.normals[i], B = fr.binormals[i], r0 = 0.136 * (1 - t) ** 0.85 + 0.011, ez = 1 + (EZ - 1) * (1 - t) ** 2;
-        for (let j = 0; j <= NA; j++) { const a = j / NA * 2 * Math.PI, w = 1 + (0.05 * Math.sin(a * 3 + t * 8) + 0.03 * Math.sin(a * 5 - t * 13)) * Math.sin(Math.PI * Math.min(1, t * 1.6)), r = r0 * w;
-          const o = N.clone().multiplyScalar(Math.cos(a) * r).addScaledVector(B, Math.sin(a) * r); o.z *= ez; pos.push(C.x + o.x, C.y + o.y, C.z + o.z); uv.push(j / NA, t); } }
-      for (let i = 0; i < NT; i++) for (let j = 0; j < NA; j++) { const A = i * (NA + 1) + j, Bq = A + NA + 1; idx.push(A, Bq, A + 1, Bq, Bq + 1, A + 1); }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); h.add(new THREE.Mesh(g, vel)); }
-    { const g = new THREE.SphereGeometry(0.036, 40, 28), pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(pa, i); v.multiplyScalar(1 + lump(v.x * 0.9, v.y * 0.9, v.z * 0.9) * 0.05); pa.setXYZ(i, v.x, v.y, v.z); }
-      g.computeVertexNormals(); const pom = new THREE.Mesh(g, fur); pom.position.copy(curve.getPointAt(1)).add(new THREE.Vector3(0.012, -0.03, 0.01)); h.add(pom); }
-    shadowed(h); ghost(h); h.visible = false; scene.add(h); XM.hat = h; }
+    h.userData.mats = {fur, vel}; h.userData.ghost = ghost; h.visible = false; scene.add(h); XM.hat = h; }
   // snow: soft flakes drifting down round the camera's subject
   XM.snow = (() => { const n = 2600, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), sd = new Float32Array(n);
     let s0 = 7; const rr = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647;
@@ -877,7 +860,63 @@ const BULK = {Pip: 1.1, Brick: 1.18, Jett: 0.93}; // chest width; the neck is sc
 const SCALE = 1.64 / actors.Ryze.bones.Head.getWorldPosition(new THREE.Vector3()).y; // head joint sits ~0.16 m below the helmet top
 // (characters stay at model scale: every camera was framed for that)
 for (const a of Object.values(actors)) { a.root.rotation.set(0, 0, 0); a.root.updateMatrixWorld(true); a.headQ0 = a.bones.Head.getWorldQuaternion(new THREE.Quaternion()).invert(); }
-const HAT = (Q.get('hat') || '0.14,0,0.1').split(',').map(Number), HATS = +(Q.get('hats') || 0.85); // up from the head joint, back, tilt back; size
+// Pip's Santa hat, fitted to his real helmet at rest: rays find the helmet's surface all round the crown and the top of the visor (by its
+// painted colour), so the fur cuff hugs the helmet everywhere, sits low on the crown just clear of the visor and tips slightly back;
+// the red body covers the crown and flops over to the back. Hat frame = the head joint, +z = the face.
+function fitHat(a, visorCol) {
+  const HP = (Q.get('hatp') || '0.012,0.022,0.014,0.006,0.12,0.13,0.95').split(',').map(Number); // visor gap, cuff thickness, tip back, tip side, height, flop back, size
+  const [GAP, T, TB, TS, LIFT, BACK, SZ] = HP, H = 0.042 * SZ, side = 1, V3 = THREE.Vector3;
+  a.root.updateMatrixWorld(true); const hp = a.bones.Head.getWorldPosition(new V3()), v = new V3(), TR = [];
+  let pix = null; // the painted texture, to find the visor
+  a.root.traverse(o => { if (!o.isSkinnedMesh) return; const g = o.geometry, pa = g.attributes.position, uv = g.attributes.uv, ix = g.index, P = new Float32Array(pa.count * 3);
+    if (!pix && o.material.map && o.material.map.image) { const im = o.material.map.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const cx = c.getContext('2d'); cx.drawImage(im, 0, 0); pix = {d: cx.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height, flip: o.material.map.flipY}; }
+    for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld).sub(hp); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; }
+    const n = ix ? ix.count : pa.count; for (let k = 0; k < n; k += 3) { const id = [0, 1, 2].map(j => ix ? ix.getX(k + j) : k + j);
+      if (id.some(q => P[q * 3 + 1] < -0.05 || P[q * 3 + 1] > 0.5 || Math.hypot(P[q * 3], P[q * 3 + 2]) > 0.35)) continue;
+      TR.push({p: id.map(q => new V3(P[q * 3], P[q * 3 + 1], P[q * 3 + 2])), uv: uv ? id.map(q => new THREE.Vector2(uv.getX(q), uv.getY(q))) : null}); } });
+  const ray = new THREE.Ray(), hit = new V3(), bc = new V3();
+  const cast = (o, d) => { ray.set(o, d); let best = Infinity, bt = null, bh = new V3(); for (const t of TR) if (ray.intersectTriangle(t.p[0], t.p[1], t.p[2], false, hit)) { const q = hit.distanceTo(o); if (q < best) { best = q; bt = t; bh.copy(hit); } } return {t: best, tri: bt, at: bh}; };
+  const isVisor = r => { if (!pix || !r.tri || !r.tri.uv) return false; THREE.Triangle.getBarycoord(r.at, r.tri.p[0], r.tri.p[1], r.tri.p[2], bc);
+    const u = r.tri.uv[0].x * bc.x + r.tri.uv[1].x * bc.y + r.tri.uv[2].x * bc.z, w = r.tri.uv[0].y * bc.x + r.tri.uv[1].y * bc.y + r.tri.uv[2].y * bc.z;
+    const X = Math.min(pix.w - 1, Math.max(0, Math.floor(((u % 1) + 1) % 1 * pix.w))), Y = Math.min(pix.h - 1, Math.max(0, Math.floor((pix.flip ? 1 - (((w % 1) + 1) % 1) : ((w % 1) + 1) % 1) * pix.h))), k = (Y * pix.w + X) * 4;
+    const R = pix.d[k] / 255, G = pix.d[k + 1] / 255, B = pix.d[k + 2] / 255, mx = Math.max(R, G, B) + 1e-4;
+    return visorCol ? (G / mx > 0.3 && G / mx < 0.8 && B / mx < 0.3 && R / mx > 0.5) : (B - Math.max(R, G) > 0.12); };
+  let yt = -1; for (const t of TR) for (const p of t.p) yt = Math.max(yt, p.y);
+  let x0 = 1, x1 = -1, z0 = 1, z1 = -1; for (const t of TR) for (const p of t.p) if (p.y > yt - 0.1 && p.y < yt - 0.03) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2 - 0.01;
+  const rad = (th, y) => { const d = new V3(Math.sin(th), 0, Math.cos(th)), r = cast(d.clone().multiplyScalar(0.6).add(new V3(cx, y, cz)), d.clone().negate()); return r.t < Infinity ? {r: 0.6 - r.t, hit: r} : null; };
+  // the visor's top edge: highest point of visor paint across the front
+  let vt = null; for (let th = -0.7; th <= 0.71; th += 0.1) for (let y = yt - 0.02; y > yt - 0.25; y -= 0.004) { const r = rad(th, y); if (r && isVisor(r.hit)) { vt = Math.max(vt ?? -1, y); break; } }
+  const NA = 72, Y0 = yt - 0.17, DY = 0.004, NY = Math.round(0.17 / DY) + 1, G = [];
+  for (let i = 0; i < NA; i++) { const row = []; for (let j = 0; j < NY; j++) { const r = rad(i / NA * 2 * Math.PI, Y0 + j * DY); row.push(r ? r.r : null); } G.push(row); }
+  for (let i = 0; i < NA; i++) for (let j = 0; j < NY; j++) if (G[i][j] == null) { let s = 0, n = 0; for (const di of [-1, 1, -2, 2]) { const q = G[(i + di + NA) % NA][j]; if (q != null) { s += q; n++; } } G[i][j] = n ? s / n : 0; }
+  const rs = (th, y) => { const fi = ((th / (2 * Math.PI)) % 1 + 1) % 1 * NA, i0 = Math.floor(fi) % NA, i1 = (i0 + 1) % NA, fa = fi - Math.floor(fi), fj = Math.max(0, Math.min(NY - 1.001, (y - Y0) / DY)), j0 = Math.floor(fj), fb = fj - j0;
+    return (G[i0][j0] * (1 - fb) + G[i0][j0 + 1] * fb) * (1 - fa) + (G[i1][j0] * (1 - fb) + G[i1][j0 + 1] * fb) * fa; };
+  // the band's bottom edge at the front sits GAP above the visor; it tips back (front higher) and a touch to one side
+  const D = Math.max(0.055, Math.min(0.1, vt != null ? yt + TB - (vt + GAP) : 0.085));
+  const yb = th => yt - D + TB * Math.cos(th) + TS * Math.sin(th) * side;
+  const lump = (p, q) => Math.sin(p * 23.1 + q * 71.3) * 0.5 + Math.sin(p * 41.7 - q * 37.9) * 0.5;
+  const grid = (NI, NJ, f, m) => { const pos = [], uvs = [], idx = []; for (let i = 0; i <= NI; i++) for (let j = 0; j <= NJ; j++) { pos.push(...f(i / NI, j / NJ)); uvs.push(i / NI, j / NJ); }
+    for (let i = 0; i < NI; i++) for (let j = 0; j < NJ; j++) { const A = i * (NJ + 1) + j, B = A + NJ + 1; idx.push(A, B, A + 1, B, B + 1, A + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals(); return new THREE.Mesh(g, m); };
+  const h = XM.hat, {fur, vel} = h.userData.mats;
+  h.add(grid(120, 20, (s, q) => { const th = s * 2 * Math.PI, ph = q * 2 * Math.PI, u = Math.cos(ph), w = Math.sin(ph), uu = Math.sign(u) * Math.abs(u) ** 0.6, ww = Math.sign(w) * Math.abs(w) ** 0.6;
+    const y = yb(th) + H / 2 + H / 2 * ww, k = 0.5 + 0.5 * uu, r = rs(th, y) + 0.002 + (T + 0.004 * lump(th * 3, y * 40)) * k;
+    return [cx + Math.sin(th) * r, y, cz + Math.cos(th) * r]; }, fur));
+  const P = [new V3(cx, yt - D + H, cz), new V3(cx, yt + LIFT * SZ * 0.6, cz), new V3(cx + 0.015 * side, yt + LIFT * SZ, cz - BACK * SZ * 0.45), new V3(cx + 0.04 * side, yt + LIFT * SZ * 0.35, cz - BACK * SZ)];
+  const curve = new THREE.CubicBezierCurve3(...P), NT = 50, C = [], Nn = [], Bn = []; let N = new V3(0, 0, 1), B = new V3(1, 0, 0), tp = new V3(0, 1, 0);
+  for (let i = 0; i <= NT; i++) { const tg = curve.getTangentAt(i / NT).normalize(), q = new THREE.Quaternion().setFromUnitVectors(tp, tg); N = N.clone().applyQuaternion(q); B = B.clone().applyQuaternion(q); tp = tg; C.push(curve.getPointAt(i / NT)); Nn.push(N); Bn.push(B); }
+  h.add(grid(NT, 72, (s, q) => { const i = Math.round(s * NT), t = s, th = q * 2 * Math.PI, e = (1 - t) ** 2;
+    let r = (rs(th, yb(th) + H) + 0.004) * (1 - t) ** 0.8 + 0.008; r *= 1 + (0.045 * Math.sin(th * 3 + t * 9) + 0.025 * Math.sin(th * 5 - t * 14)) * Math.sin(Math.PI * Math.min(1, t * 1.5)) * Math.min(1, t / 0.08);
+    const p = C[i].clone().addScaledVector(Nn[i], Math.cos(th) * r).addScaledVector(Bn[i], Math.sin(th) * r); p.y += (yb(th) - (yt - D)) * e;
+    if (p.y < yt + 0.005) { const rr = Math.hypot(p.x - cx, p.z - cz), need = rs(th, Math.min(p.y, yt - 0.002)) + 0.005; if (rr < need) { p.x = cx + Math.sin(th) * need; p.z = cz + Math.cos(th) * need; } } // never inside the helmet
+    return [p.x, p.y, p.z]; }, vel));
+  { const g = new THREE.SphereGeometry(0.026 * SZ, 40, 28), pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const q = new V3().fromBufferAttribute(pa, i); q.multiplyScalar(1 + lump(q.x * 30, q.y * 30 + q.z * 20) * 0.06); pa.setXYZ(i, q.x, q.y, q.z); }
+    g.computeVertexNormals(); const pom = new THREE.Mesh(g, fur); pom.position.copy(P[3]).add(new V3(0.006 * side, -0.02, -0.006)); h.add(pom); }
+  shadowed(h); h.userData.ghost(h); h.userData.fit = {yt, vt, D, cx, cz}; console.log("hatfit", JSON.stringify(h.userData.fit));
+}
+if (actors.Pip) fitHat(actors.Pip, new THREE.Color(CAST.Pip.visor).r > 0.5);
+const HAT = (Q.get('hat') || '0,0,0').split(',').map(Number), HATS = +(Q.get('hats') || 1); // extra nudge only: up, forward, tilt; size
 
 // ---------- per-frame posing ----------
 const q = new THREE.Quaternion(), e = new THREE.Euler();
