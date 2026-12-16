@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
 import {MTLLoader} from 'three/addons/loaders/MTLLoader.js';
-import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeVertices, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -699,11 +699,13 @@ function armorPaint(m, c) {
   };
   m.customProgramCacheKey = () => 'armor6';
 }
+const PAINT = {}; if (Q.get('chars') !== 'old' && !Q.get('cset') && Q.get('paint') !== 'raw') for (const n of Object.keys(NEWC)) { try { const t = await new THREE.TextureLoader().loadAsync('chars/s2_' + n.toLowerCase() + '_paint.png'); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; PAINT[n] = t; } catch (e) {} } // the generated paint, cleaned (median filtered): the white/blue edges no longer saw-tooth and the blotches settle
 for (const [name, c] of Object.entries(CAST)) {
   const src = NEWC[name]; const root = new THREE.Group(); const shadeU = root.userData.shade = {value: 1}; /* < 1 while he stands in a building's shadow */ const body = SkeletonUtils.clone((src || gltf).scene); root.add(body); scene.add(root);
   body.traverse(o => {
     if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = Q.get('selfshadow') !== '0'; o.frustumCulled = false;
-    if (src) { const m0 = o.material; o.material = new THREE.MeshPhysicalMaterial({map: m0.map, side: THREE.DoubleSide, roughness: +(Q.get('arough') || 0.26), metalness: +(Q.get('ametal') || 0.32), clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 2.1, specularIntensity: 1.0}); // glossy clear-coated paint from the concept
+    if (src) { const SM = (src.userData.smoothed ||= new Map()); if (!SM.has(o.geometry)) SM.set(o.geometry, toCreasedNormals(o.geometry, 40 * Math.PI / 180)); o.geometry = SM.get(o.geometry); // smooth shading across the generated mesh's split, noisy normals; real edges over 40 degrees stay crisp
+      const m0 = o.material; o.material = new THREE.MeshPhysicalMaterial({map: PAINT[name] || m0.map, side: THREE.DoubleSide, roughness: +(Q.get('arough') || 0.26), metalness: +(Q.get('ametal') || 0.32), clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 2.1, specularIntensity: 1.0}); // glossy clear-coated paint from the concept
       const g = o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, hi = o.skeleton.bones.findIndex(b => /Head$/.test(b.name));
       if (!g.attributes.aHead) { const a = new Float32Array(si.count); for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === hi) a[i] += sw.getComponent(i, k); g.setAttribute('aHead', new THREE.BufferAttribute(a, 1)); }
       const gold = new THREE.Color(c.visor).r > 0.5 ? 1 : 0; // Knack visors are gold, Bolt visors blue: find the visor in the painted texture by its colour, on the helmet only
@@ -1100,6 +1102,20 @@ window.film = {
         addRot(B.Spine, c * 0.6, 0, 0); addRot(B.LeftArm, 0, 0, c * 0.9); addRot(B.RightArm, 0, 0, -c * 0.9);
         a.body.position.y = -c * 0.45;
         const tip = fallE((k - 0.85) / 0.3); a.body.rotation.z = tip * 1.45; a.body.position.y += tip * 0.3;
+      }
+      if (a.fresh && s.sneak && !s.pose) { // season 2: a cartoon sneak (sneak 0..1): knees deep, hips low, leaning in, hands up in front like paws; the feet stay planted on the sand
+        const kk = Math.min(1, s.sneak), V = THREE.Vector3; a.root.updateMatrixWorld(true);
+        const footY = () => Math.min(...['LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase'].filter(n => B[n]).map(n => B[n].getWorldPosition(new V()).y));
+        const swingTo = (bone, end, dirW, k) => { if (!bone || !end || k <= 0) return; const o = bone.getWorldPosition(new V()), cur = end.getWorldPosition(new V()).sub(o).normalize(), want = cur.clone().lerp(dirW, k).normalize();
+          const qw = new THREE.Quaternion().setFromUnitVectors(cur, want), pq = bone.parent.getWorldQuaternion(new THREE.Quaternion()), bq = bone.getWorldQuaternion(new THREE.Quaternion());
+          bone.quaternion.copy(pq.invert().multiply(qw.multiply(bq))); a.root.updateMatrixWorld(true); };
+        const f0 = footY(), fy = sd => B[sd + 'Foot'] ? B[sd + 'Foot'].getWorldPosition(new V()).y : 0, dl = s.walk ? (fy('Left') - fy('Right')) / 0.07 : 0; // which foot is in the air
+        for (const sd of ['Left', 'Right']) { const lift = Math.max(0, Math.min(1, sd === 'Left' ? dl : -dl)) * (s.walk || 0); // the swinging leg comes up high, knee to the chest, on tiptoe
+          addRot(B[sd + 'UpLeg'], -(0.62 + 0.75 * lift) * kk, 0, 0); addRot(B[sd + 'Leg'], (1.0 + 0.6 * lift) * kk, 0, 0); if (B[sd + 'Foot']) addRot(B[sd + 'Foot'], (0.35 + 0.25 * lift) * kk, 0, 0); }
+        addRot(B.Spine, 0.38 * kk, 0, 0); addRot(B.Spine1, 0.2 * kk, 0, 0); if (B.Neck) addRot(B.Neck, -0.3 * kk, 0, 0); addRotH(B.Head, -0.12 * kk, 0, 0);
+        a.root.updateMatrixWorld(true); a.body.position.y += (f0 - footY()) / (a.root.scale.y || 1); a.root.updateMatrixWorld(true);
+        const fwd = new V(Math.sin(s.yaw), 0, Math.cos(s.yaw)), right = new V(-fwd.z, 0, fwd.x), up = new V(0, 1, 0), dv = (x, y, z) => new V().addScaledVector(right, x).addScaledVector(up, y).addScaledVector(fwd, z).normalize();
+        for (const [sd, x] of [['Left', -1], ['Right', 1]]) { swingTo(B[sd + 'Arm'], B[sd + 'ForeArm'], dv(0.3 * x, -0.75, 0.55), kk); swingTo(B[sd + 'ForeArm'], B[sd + 'Hand'], dv(-0.2 * x, 0.55, 0.8), kk); if (B[sd + 'Hand']) addRot(B[sd + 'Hand'], 0.7 * kk, 0, 0); } // elbows tucked, forearms up, wrists drooping
       }
       if (a.fresh && (s.sit || s.hold || s.eat)) { // season 2: sit on the ground against something (sit 0..1, slump 0..1 = asleep), hold a prop in the right hand (hold: 'sandwich'), lift it to the helmet (eat 0..1)
         a.root.updateMatrixWorld(true);

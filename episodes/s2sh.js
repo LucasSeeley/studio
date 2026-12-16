@@ -38,11 +38,11 @@ const creep = (w, from, to) => { const span = () => Math.max(0.5, sceneT(to) - s
 const pebble = {pebble: {pos: PEB, rot: 0.7}};
 
 const ryze = {pos: R, yaw: PI / 2, look: OUT, slowLook: true};
-const sneak1 = {props: pebble, Ryze: ryze, Pip: {...creep(w1, 's1', 'trip'), look: hd(R)}};
+const sneak1 = {props: pebble, Ryze: ryze, Pip: {...creep(w1, 's1', 'trip'), look: hd(R), sneak: 1}};
 const down = {props: pebble, Ryze: ryze, Pip: {pos: TR, yaw: PI / 2, pose: 'topple', poseT: 1}};
-const sneak2 = {props: pebble, Ryze: ryze, Pip: {...creep(w2, 's2', 'snap'), look: hd(R)}};
+const sneak2 = {props: pebble, Ryze: ryze, Pip: {...creep(w2, 's2', 'snap'), look: hd(R), sneak: 1}};
 const up = {props: pebble, Ryze: ryze, Pip: {pos: TR, yaw: PI / 2, look: hd(R)}};
-const frozen = {props: pebble, Ryze: ryze, Pip: {pos: T2, yaw: yawTo(T2, R), look: hd(R)}};
+const frozen = {props: pebble, Ryze: ryze, Pip: {pos: T2, yaw: yawTo(T2, R), look: hd(R), sneak: 1}};
 const waving = {props: pebble, Ryze: ryze, Pip: {pos: T2, yaw: PI / 2 - 0.1, look: hd(BR, -0.2), wave: 1}};
 const boltRoof = {...waving, Brick: {pos: BR, yaw: -PI / 2 + 0.05, look: hd(T2), wave: lt => clamp((lt - 0.35) / 0.25)}, Jett: {pos: JT, yaw: -PI / 2 - 0.05, look: hd(T2)}};
 const turn = {...waving, Ryze: {pos: R, yaw: lt => PI / 2 - (k => k * k * (3 - 2 * k))(clamp((lt - 0.3) / 1.2)) * 1.7, look: 'Pip', slowLook: true}}; // a slow, flat quarter turn; his head finishes the job
