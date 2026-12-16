@@ -28,7 +28,7 @@ const OUT = [24, 4.6, -3.0];               // where Ryze looks: Bolt's roof, far
 const P0 = [-20.0, null, 0.7];             // Pip, in the doorway
 const TR = [-17.6, null, 0.72];            // where Pip trips (the pebble is just ahead of his right foot)
 const PEB = [-17.32, null, 0.86];
-const T2 = [-15.9, null, 0.75];            // where Pip freezes, a couple of metres behind Ryze
+const T2 = [-14.85, null, 0.75];           // where Pip freezes, right behind Ryze
 const BR = [21.2, ROOF, -3.6], JT = [21.3, ROOF, -2.0]; // Brick and Jett on Bolt's roof, looking back at them
 const CREEP = 0.4, SPEED = 1.35 * CREEP;   // a slow creep: the stride slowed with it, so the feet don't slide
 const w1 = walker([P0, TR], SPEED), w2 = walker([TR, T2], SPEED);
@@ -65,6 +65,9 @@ const ep = module.exports = {
     // Pip creeping again, then frozen
     pip_s2: aim([-12.4, 1.3, 4.5], hd(T2, -0.45), 18, {follow: 'Pip'}), // aimed lower: in the crouch his helmet is ~0.3 m down
     pip_frz: aim([-12.4, 1.3, 4.5], hd(T2, -0.45), 18),
+    // the sneak two-shot: Pip in the hunched tiptoe right behind Ryze, both full body, feet in frame
+    two_s: aim([-9.4, 1.15, 3.6], [-14.15, 0.85, 0.45], 30),
+    pip_m: aim([-11.6, 1.2, 4.2], [T2[0], 0.75, T2[2]], 28),
     // the deep two-shot: Ryze sharp in front, Pip frozen mid-creep a couple of metres behind his shoulder
     deep: aim([-8.2, 1.5, 1.32], [-14.6, 1.1, 0.32], 28, {focus: 5.4}),
     deep_w: aim([-8.2, 1.5, 1.32], [-14.6, 1.05, 0.32], 34, {focus: 5.4}), // the same, a touch wider, so Pip's wave stays in frame
@@ -84,9 +87,9 @@ ep.beats = [
   Ln('p3', 'pip_down', 'down', {pre: 0.35, post: 0.2}),                                     // "...The shadow is fine." Face down.
   {shot: 'pip_trip', stage: 'down', dur: 0.65, acts: {Pip: {poseT: lt => 1 - clamp((lt - 0.05) / 0.55)}}}, // back on his feet
   {shot: 'ryze_cu', stage: 'up', dur: 0.75},                                              // Ryze hasn't moved
-  {tag: 's2', ...Ln('p4', 'pip_s2', 'sneak2', {pre: 0.2, post: 0})},
-  {tag: 'snap', shot: 'pip_s2', stage: 'frozen', dur: 0.9, sfx: [{at: 0.1, f: 'web/sfx/twig_snap.wav', vol: 1.1}], acts: {Pip: {yaw: PI / 2, look: [T2[0] + 0.35, 0.05, T2[2] + 0.1]}}}, // snap. He looks down at his boot.
-  Ln('p5', 'pip_frz', 'frozen', {pre: 0.2, post: 0.2}),                                  // "He definitely suspects nothing."
+  {tag: 's2', ...Ln('p4', 'two_s', 'sneak2', {pre: 0.2, post: 0})},
+  {tag: 'snap', shot: 'pip_m', stage: 'frozen', dur: 0.9, sfx: [{at: 0.1, f: 'web/sfx/twig_snap.wav', vol: 1.1}], acts: {Pip: {yaw: PI / 2, look: [T2[0] + 0.35, 0.05, T2[2] + 0.1]}}}, // snap. He looks down at his boot.
+  Ln('p5', 'two_s', 'frozen', {pre: 0.2, post: 0.2}),                                  // "He definitely suspects nothing."
   Ln('rs1', 'deep', 'frozen', {pre: 0.2, post: 0.45}),                                      // Ryze, without turning round
   Ln('p6', 'pip_wave', 'waving', {pre: 0.3, post: 0.15}),                                   // "...Hi, Bolt." He waves.
   {shot: 'bolt_far', stage: 'boltRoof', dur: 1.7},                                         // Brick waves back. Jett doesn't.
