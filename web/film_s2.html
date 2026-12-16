@@ -1000,7 +1000,7 @@ window.film = {
       const a = actors[name]; a.root.visible = !!s;
       if (!s) continue;
       const w = s.walk || 0; a.idle.setEffectiveWeight(1 - w); a.walk.setEffectiveWeight(w);
-      a.mixer.setTime(st.t * (w ? 1 : 0.8) + a.phase); for (const [bn, cq] of a.corr) bn.quaternion.multiply(cq); for (const [bn, pq] of a.pre) bn.quaternion.premultiply(pq);
+      a.mixer.setTime(st.t * (w ? (s.walkRate || 1) : 0.8) + a.phase); /* walkRate < 1: a slow creep, the stride slowed to match so the feet don't slide */ for (const [bn, cq] of a.corr) bn.quaternion.multiply(cq); for (const [bn, pq] of a.pre) bn.quaternion.premultiply(pq);
       if (a.fresh) {} else if (HELMET !== 'stock') a.bones.Head.scale.setScalar(0.01); else a.bones.Head.scale.set(1.22, 1.14, 1.2); // chunkier helmets
       const bk = !a.fresh && BULK[name]; if (bk) { a.bones.Spine2.scale.setScalar(bk); for (const c of ['Neck', 'LeftShoulder', 'RightShoulder']) if (a.bones[c]) a.bones[c].scale.setScalar(1 / bk); } // uniform only: a squashed chest bone shears every child, so arms grew and shrank as they swung (the stretching Lucas saw); head and arms are scaled back to normal
       a.root.position.set(s.pos[0], s.pos[1] ?? groundY(s.pos[0], s.pos[2]), s.pos[2]); a.root.rotation.set(0, s.yaw + Math.PI, 0); a.root.rotation.y += IDLE_TURN * (1 - w); // the model faces -z; yaw 0 means facing +z; the second turn undoes the stock idle's sideways stance
@@ -1056,16 +1056,16 @@ window.film = {
         if (!s.fist && dir.dot(fwd) < 0.2) dir = dir.addScaledVector(fwd, 0.6).normalize(); // never point behind himself
         swingTo(B.RightForeArm, B.RightHand, B.RightArm.getWorldPosition(new V()).sub(B.RightShoulder.getWorldPosition(new V())).normalize().multiplyScalar(0).add(B.RightForeArm.getWorldPosition(new V()).sub(B.RightArm.getWorldPosition(new V())).normalize()), k * 0.85);
         swingTo(B.RightArm, B.RightHand, dir, k);
-      } else if (a.fresh && (s.raise || s.point)) { // season 2: raise the right hand (raise 0..1) or point it at s.pointAt (point 0..1); upper arm swung, elbow nearly straight
+      } else if (a.fresh && (s.raise || s.point || s.wave)) { // season 2: wave (wave 0..1: hand up, swinging side to side), raise the right hand (raise 0..1) or point it at s.pointAt (point 0..1); upper arm swung, elbow nearly straight
         a.root.updateMatrixWorld(true);
         const V = THREE.Vector3, swingTo = (bone, end, dirW, k) => { const o = bone.getWorldPosition(new V()), cur = end.getWorldPosition(new V()).sub(o).normalize(), want = cur.clone().lerp(dirW, k).normalize();
           const qw = new THREE.Quaternion().setFromUnitVectors(cur, want), pq = bone.parent.getWorldQuaternion(new THREE.Quaternion()), bq = bone.getWorldQuaternion(new THREE.Quaternion());
           bone.quaternion.copy(pq.invert().multiply(qw.multiply(bq))); a.root.updateMatrixWorld(true); };
-        const k = Math.min(1, s.raise || s.point), sh = B.RightArm.getWorldPosition(new V());
+        const k = Math.min(1, s.raise || s.point || s.wave), sh = B.RightArm.getWorldPosition(new V());
         const fwd = new V(Math.sin(s.yaw), 0, Math.cos(s.yaw)), right = new V(-fwd.z, 0, fwd.x);
-        let dir = s.raise ? new V(0, 1, 0).addScaledVector(fwd, 0.06).addScaledVector(right, 0.3).normalize() /* up and out to his side, clear of the helmet */
+        let dir = s.wave ? new V(0, 1, 0).addScaledVector(fwd, 0.12).addScaledVector(right, 0.32 + 0.3 * Math.sin(st.t * 8)).normalize() : s.raise ? new V(0, 1, 0).addScaledVector(fwd, 0.06).addScaledVector(right, 0.3).normalize() /* up and out to his side, clear of the helmet */
           : (s.pointAt && s.pointAt.every(Number.isFinite) ? new V(...s.pointAt).sub(sh).normalize() : fwd.clone());
-        if (!s.raise && dir.dot(fwd) < 0.2) dir = dir.addScaledVector(fwd, 0.6).normalize();
+        if (!s.raise && !s.wave && dir.dot(fwd) < 0.2) dir = dir.addScaledVector(fwd, 0.6).normalize();
         swingTo(B.RightArm, B.RightForeArm, dir, k); // upper arm first
         swingTo(B.RightForeArm, B.RightHand, dir, k * 0.9); // then the forearm in line with it
       } else if (s.arm && !a.fresh) { // right arm out / up, 0..1

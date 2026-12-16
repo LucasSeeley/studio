@@ -203,7 +203,7 @@ function soundtrack() {
   f.push(`[0]lowpass=f=420,highpass=f=60,volume=0.10,afade=t=in:d=1.5,afade=t=out:st=${(TOTAL - 1.5).toFixed(2)}:d=1.5[wind]`);
   const mix = ['[wind]'];
   let n = S2 ? 2 : 1;
-  { // intro theme, ducked out as the first line starts
+  if (!ep.noTheme) { // intro theme, ducked out as the first line starts (a short can open quiet)
     const first = ep.beats.find(b => b.line).lineStart;
     if (S2) { // season 2 sting (theme_s2.py): its final chord stab, 2.4 s in, lands on the cut out of the opening shot; the tail ducks under the first line
       const cut = ep.beats[1] ? ep.beats[1].start : 2.4; ins.push('-i', path.resolve('web/theme_s2.wav'));
