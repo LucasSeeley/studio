@@ -60,7 +60,7 @@ const ep = module.exports = {
   filmQ: '&rigid=1', // rigid armour plates and the undersuit: the real fall, get-up and wave bend the arms far enough to need them
   cams: {
     // the gag in one frame: Ryze in front, facing us and the canyon; Pip creeping out of the doorway behind him
-    wide: aim([-5.0, 1.55, 2.4], [-15.75, 1.0, 1.15], 34),
+    wide: aim([-5.0, 1.55, 2.4], [-15.75, 1.0, 1.15], 40),
     // Pip creeping, the camera panning with him (south-east of his path, so we see the front of him)
     pip_s: aim([-12.0, 1.3, 3.0], hd(TR, -0.45), 22, {follow: 'Pip'}),
     // Pip face down in the sand, from above and to the side
