@@ -328,10 +328,10 @@ const S2POSE = (THREE, groundY) => {
 
   // ---- the trip: right boot catches, a lurch, one stumbling step on the left foot, arms out, down on his front; seconds ----
   const TT = 1.35, GT = 1.9;
-  const PR = { // lying face down (the end of the fall and the start of getting up)
-    th: Math.PI / 2, dz: 0.92, roll: 0.05, sp: -0.04, sp1: 0, nk: -0.32, hy: 0.38,
-    lf: 0.02, lk: -0.15, rf: -0.02, rk: 0.12,
-    ru: [0.75, -0.25, 0.45], rf_: [-0.2, 0.9, 0.2], lu: [0.72, -0.22, 0.47], lf_: [-0.18, 0.9, 0.22] };
+  const PR = { // lying face down (the end of the fall and the start of getting up): chest, hips and legs flat on the sand (tuned so no knee or arm props him up)
+    th: Math.PI / 2, dz: 0.92, roll: 0.05, sp: 0.11, sp1: 0, nk: -0.32, hy: 0.38,
+    lf: -0.13, lk: 0, rf: 0.25, rk: -0.03,
+    ru: [0.9, -0.1, 0.22], rf_: [-0.2, 0.9, 0.05], lu: [0.72, -0.22, 0.47], lf_: [-0.18, 0.9, 0.22] };
   const TRIP = {
     th: [[0, 0, 0, 1.6], [0.3, 0.55], [0.5, 1.08], [0.63, 1.46], [0.7, PR.th, 1.9, 0], [TT, PR.th]],
     dz: [[0, 0, 0, 1.3], [0.3, 0.4], [0.55, 0.74], [0.7, 0.9, 0.7, 0], [TT, PR.dz]],
