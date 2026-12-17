@@ -106,3 +106,9 @@ Every shot is planned with the script, line by line, around who is talking and w
 - Once he has seen the stealth short, every episode gets a short funny clip (about 30 s) written and rendered alongside it.
 - They cover off days and give extra clips to post. Funny first, shorter than an episode.
 - Don't start one until he has watched the stealth short.
+
+## S2 model limits at close range (Dec 17)
+- The S2 soldier models have small stretched flaps where the arms join the chest; they show most in tight close-ups and when arms are raised.
+- Keep singles at medium shot or wider (about 3.3 m, fov 36 for a held-prop shot); avoid tight shots with arms up near the chest.
+- Check close-ups for things in the background lining up with a head (poles, edges); swing the angle until they clear.
+- Two-shots for a sneak or chase: both characters full body, feet in frame.

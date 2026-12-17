@@ -1,5 +1,5 @@
 {
- "title": "S2 Ep 2: Neutral",
+ "title": "S2 Ep 2: The Rock",
  "solo": true,
  "takes": 2,
  "voices": {
@@ -86,7 +86,7 @@
   [
    "p1",
    "Pip",
-   "Neutral's my friend.",
+   "He's my friend.",
    "happy, simple, like it is obvious"
   ],
   [
@@ -98,20 +98,20 @@
   [
    "p2",
    "Pip",
-   "Neutral. The rock. Everybody keeps saying his name.",
-   "patient, explaining something obvious to him"
+   "The rock. He has a name, but it's private.",
+   "patient, matter of fact, a little protective of his friend"
   ],
   [
    "f6",
    "Fitz",
-   "That's not his name, Pip. It's what he is.",
-   "tired, correcting him slowly"
+   "The rock has a private name.",
+   "flat, slowly repeating it back to himself"
   ],
   [
    "p3",
    "Pip",
-   "That's what a name is.",
-   "sure of himself, a little puzzled"
+   "Everybody has a private name, Fitz.",
+   "gentle, simple, a little knowing, not spooky"
   ],
   [
    "r5",
@@ -158,7 +158,7 @@
   [
    "p6",
    "Pip",
-   "I'm going to visit Neutral!",
+   "I'm going to visit my friend!",
    "thrilled, bright"
   ],
   [
@@ -302,7 +302,7 @@
   [
    "p7",
    "Pip",
-   "Hi, Neutral. Ryze says I have to take you over. Sorry.",
+   "Hi, Doug. Ryze says I have to take you over. Sorry.",
    "soft, apologetic, talking to a friend"
   ],
   [
@@ -314,7 +314,7 @@
   [
    "p8",
    "Pip",
-   "Oh! Hi, Brick. This is Neutral.",
+   "Oh! Hi, Brick. This is Doug.",
    "surprised, delighted, introducing a friend"
   ],
   [
@@ -554,7 +554,7 @@
   [
    "p21",
    "Pip",
-   "Neutral's nervous.",
+   "He's nervous.",
    "a worried whisper"
   ],
   [
