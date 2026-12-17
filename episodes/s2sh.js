@@ -44,8 +44,11 @@ const sneak1 = {props: pebble, Ryze: ryze, Pip: {...creep(w1, 's1', 'trip'), loo
 const tripS = {props: pebble, Ryze: ryze, Pip: {pos: TR, yaw: PI / 2, look: hd(R)}};
 const down = {props: pebble, Ryze: ryze, Pip: {pos: TR, yaw: PI / 2, pose: 'trip', poseT: 1}};
 // after the get-up he's close behind Ryze: he holds still in the crouch, gathers himself, then creeps the last bit in the closing seconds of the line
-const creepLate = (w, from, to, hold) => { const span = () => Math.max(0.5, sceneT(to) - sceneT(from) - hold), clk = (lt, b) => (b.start + lt - sceneT(from) - hold) * w.dur / span();
-  return {pos: (lt, b) => w.pos(clk(lt, b)), walk: (lt, b) => w.walk(clk(lt, b)), walkRate: () => CREEP * w.dur / span()}; };
+// he eases into the creep over half a second (the stride blends in from the crouch and his speed builds up) instead of popping from standing to mid-stride
+const EASE = 0.5;
+const creepLate = (w, from, to, hold) => { const span = () => Math.max(0.5, sceneT(to) - sceneT(from) - hold), u = (lt, b) => b.start + lt - sceneT(from) - hold,
+    clk = (lt, b) => { const x = u(lt, b), e = x <= 0 ? 0 : x < EASE ? x * x / (2 * EASE) : x - EASE / 2; return e * w.dur / (span() - EASE / 2); };
+  return {pos: (lt, b) => w.pos(clk(lt, b)), walk: (lt, b) => w.walk(clk(lt, b)) * Math.min(1, Math.max(0, u(lt, b)) / EASE), walkRate: () => CREEP * w.dur / (span() - EASE / 2), walkClock: (lt, b) => { const x = Math.max(0, u(lt, b)); return (x < EASE ? x * x / (2 * EASE) : x - EASE / 2) * CREEP * w.dur / (span() - EASE / 2); }}; };
 const sneak2 = {props: pebble, Ryze: ryze, Pip: {...creepLate(w2, 's2', 'snap', 1.8), yaw: PI / 2, look: hd(R), sneak: 1, sneakArms: 0}};
 const up = {props: pebble, Ryze: ryze, Pip: {pos: TRUP, yaw: PI / 2, look: hd(R), sneak: 1, sneakArms: 0}};
 const frozen = {props: pebble, Ryze: ryze, Pip: {pos: T2, yaw: yawTo(T2, R), look: hd(R), sneak: 1, sneakArms: 0}};

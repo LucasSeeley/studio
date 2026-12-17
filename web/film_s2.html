@@ -1146,7 +1146,7 @@ window.film = {
       if (!s) continue;
       if (a.ghost !== !!s.ghost) { a.ghost = !!s.ghost; a.root.traverse(m => { if (m.isMesh) for (const mt of [].concat(m.material)) { mt.colorWrite = !a.ghost; mt.depthWrite = !a.ghost; } }); } // ghost: casts a shadow, nothing else (S2 Ep 3's watcher)
       const w = s.walk || 0; a.idle.setEffectiveWeight(1 - w); a.walk.setEffectiveWeight(w);
-      a.mixer.setTime(st.t * (w ? (s.walkRate || 1) : 0.8) + a.phase); /* walkRate < 1: a slow creep, the stride slowed to match so the feet don't slide */ for (const [bn, cq] of a.corr) bn.quaternion.multiply(cq); for (const [bn, pq] of a.pre) bn.quaternion.premultiply(pq);
+      if (s.walkClock !== undefined) { a.mixer.setTime(0); a.idle.time = st.t * 0.8 + a.phase; a.walk.time = s.walkClock + a.phase; a.mixer.update(0); } /* walkClock: a walk that eases in keeps its own stride clock (the idle never jumps) */ else a.mixer.setTime(st.t * (w ? (s.walkRate || 1) : 0.8) + a.phase); /* walkRate < 1: a slow creep, the stride slowed to match so the feet don't slide */ for (const [bn, cq] of a.corr) bn.quaternion.multiply(cq); for (const [bn, pq] of a.pre) bn.quaternion.premultiply(pq);
       if (a.fresh) {} else if (HELMET !== 'stock') a.bones.Head.scale.setScalar(0.01); else a.bones.Head.scale.set(1.22, 1.14, 1.2); // chunkier helmets
       const bk = !a.fresh && BULK[name]; if (bk) { a.bones.Spine2.scale.setScalar(bk); for (const c of ['Neck', 'LeftShoulder', 'RightShoulder']) if (a.bones[c]) a.bones[c].scale.setScalar(1 / bk); } // uniform only: a squashed chest bone shears every child, so arms grew and shrank as they swung (the stretching Lucas saw); head and arms are scaled back to normal
       a.root.position.set(s.pos[0], s.pos[1] ?? groundY(s.pos[0], s.pos[2]), s.pos[2]); a.root.rotation.set(0, s.yaw + Math.PI, 0); a.root.rotation.y += IDLE_TURN * (1 - w); a.turnFix = IDLE_TURN * (1 - w); // the model faces -z; yaw 0 means facing +z; the second turn undoes the stock idle's sideways stance
@@ -1185,7 +1185,7 @@ window.film = {
         const shl = Math.sin(st.t * 0.29 + a.phase * 4.7) * 0.035; // shoulders rise with each breath and slowly settle unevenly, one then the other
         if (B.LeftShoulder) { addRot(B.LeftShoulder, 0, 0, br * 0.05 + shl); addRot(B.RightShoulder, 0, 0, -br * 0.05 + shl); }
         addRot(B.Spine1, Math.sin(st.t * 0.23 + a.phase * 1.9) * 0.03, 0, Math.sin(st.t * 0.31 + a.phase * 2.6) * 0.03); // a slow drifting lean: nobody stands bolt upright
-        const ws = Math.sin(st.t * 0.42 + a.phase * 3.3) * (s.walk ? 0 : 1); addRot(B.Spine, 0, ws * 0.07, ws * 0.05); addRot(B.Spine2, 0, -ws * 0.03, -ws * 0.02); // (the hips stay put so the feet never slide) // slow weight shift from foot to foot
+        const ws = Math.sin(st.t * 0.42 + a.phase * 3.3) * (1 - Math.min(1, s.walk || 0)); addRot(B.Spine, 0, ws * 0.07, ws * 0.05); addRot(B.Spine2, 0, -ws * 0.03, -ws * 0.02); // (the hips stay put so the feet never slide) // slow weight shift from foot to foot
         const lean = Math.max(0, a.np || 0), sh = Math.sin(st.t * 2.1 + a.phase); addRot(B.Spine1, lean * 0.1, lean * 0.05 * sh, lean * 0.04 * sh); addRot(B.Spine2, lean * 0.07, lean * 0.04 * sh, 0); // lean into each stressed word, shoulders working
         if (!talk) addRotH(B.Head, 0, Math.sin(st.t * 0.37 + a.phase * 5.1) * 0.05, 0); }
       if (DBG.length) addRot(B[DBG_BONE], DBG[0], DBG[1], DBG[2]);
