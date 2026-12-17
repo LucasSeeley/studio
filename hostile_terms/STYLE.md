@@ -112,3 +112,9 @@ Every shot is planned with the script, line by line, around who is talking and w
 - Keep singles at medium shot or wider (about 3.3 m, fov 36 for a held-prop shot); avoid tight shots with arms up near the chest.
 - Check close-ups for things in the background lining up with a head (poles, edges); swing the angle until they clear.
 - Two-shots for a sneak or chase: both characters full body, feet in frame.
+
+## Falls, get-ups and waves (Dec 17, after Lucas rejected the first stealth short)
+- Nobody walks through set pieces. Start a character already where the scene needs him; check his path against walls, sandbags and posts before rendering.
+- A fall is a real fall, never the body rotating flat: stumble, a lurching catch step, arms thrown out, land on the front, legs settle flat. A get-up is real too: hands under the shoulders, push up, a knee under him, rise on one foot. (Hand-keyed in film_s2.html, the S2POSE block: poses 'trip' and 'getup'.)
+- A wave bends at the elbow with the forearm swinging from it and the body swaying a little with it. Never swing a straight arm.
+- When an arm moves far (fall, get-up, wave), render with rigid armour plates (filmQ '&rigid=1'): each plate follows one bone, so no part of an arm stretches into a fan or goes missing, and a dark undersuit fills the armpit gap.
