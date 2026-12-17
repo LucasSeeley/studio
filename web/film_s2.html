@@ -123,6 +123,7 @@ const shadowed = o => { o.traverse(c => { if (c.isMesh) { c.castShadow = c.recei
 // ---------- SEASON 2 SET (v4): a real desert canyon ----------
 // One height function shapes everything: the mesh, where people stand, the sand piled against the bunkers and the wreck,
 // and the baked terrain shadows. Layout is unchanged (rock at the origin, bunkers at x = +-24, tank at (12, 5)).
+const RIGID = new URLSearchParams(location.search).get('rigid') === '1'; // the stealth short: rigid armour plates, an undersuit under the chest shell
 const WQ = new URLSearchParams(location.search), WELD_SP = +(WQ.get('weldsp') ?? 0.5), WELD_Y = +(WQ.get('weldy') ?? 0.92); // the arm-to-chest weld faces collapsed at load (test switches)
 const ACT = [7.9, 8.66]; // where the two teams face off beside the tank
 const hh = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -290,6 +291,108 @@ groundMat.onBeforeCompile = sh => {
 groundMat.customProgramCacheKey = () => 'groundS2v4'; setLitMat(groundMat);
 const ground = new THREE.Mesh(groundGeo, groundMat); ground.receiveShadow = true; scene.add(ground);
 const groundY = (x, z) => terrain(x, z);
+// <S2POSE> season 2 hand-keyed body motion: a real trip and fall ('trip'), getting back up off the ground ('getup'), and a natural wave.
+// Kept in one block so the offline pose preview can run exactly this code. Directions are in the body's own frame: x = his right, y = up, z = forward.
+const S2POSE = (THREE, groundY) => {
+  const V = THREE.Vector3, Q = THREE.Quaternion;
+  // smooth curve through keys [t, v, slopeIn?, slopeOut?] (cubic Hermite; slopes default to the neighbours', 0 at the ends)
+  const herm = (keys, t) => { const n = keys.length; if (t <= keys[0][0]) return keys[0][1]; if (t >= keys[n - 1][0]) return keys[n - 1][1];
+    let i = 0; while (t > keys[i + 1][0]) i++;
+    const sl = (j, out) => { const kj = keys[j]; if (out && kj.length > 3 && kj[3] != null) return kj[3]; if (kj.length > 2 && kj[2] != null) return kj[2]; if (j === 0 || j === n - 1) return 0; return (keys[j + 1][1] - keys[j - 1][1]) / (keys[j + 1][0] - keys[j - 1][0]); };
+    const [t0, v0] = keys[i], [t1, v1] = keys[i + 1], h = t1 - t0, u = (t - t0) / h, u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * v0 + (u3 - 2 * u2 + u) * h * sl(i, true) + (-2 * u3 + 3 * u2) * v1 + (u3 - u2) * h * sl(i + 1, false); };
+  const vtrk = (keys, t) => [0, 1, 2].map(c => herm(keys.map(k => [k[0], k[1][c]]), t));
+  const swingTo = (a, bone, end, dirW, k) => { if (!bone || !end || k <= 0) return; const o = bone.getWorldPosition(new V()), cur = end.getWorldPosition(new V()).sub(o).normalize(), want = cur.clone().lerp(dirW, k).normalize();
+    const qw = new Q().setFromUnitVectors(cur, want), pq = bone.parent.getWorldQuaternion(new Q()), bq = bone.getWorldQuaternion(new Q());
+    bone.quaternion.copy(pq.invert().multiply(qw.multiply(bq))); a.root.updateMatrixWorld(true); };
+  // aim an arm like a hinge: the upper arm is turned about its own length so the elbow bends the way an elbow bends (a plain swing of each bone
+  // left the twist to chance, and a forearm sent up could fold backwards through the elbow, tearing the armour open into a fan)
+  const arm = (a, sd, U, F, k) => { const B = a.bones, ua = B[sd + 'Arm'], fa = B[sd + 'ForeArm'], hd = B[sd + 'Hand']; if (!ua || !fa || !hd || k <= 0) return;
+    a.root.updateMatrixWorld(true); const p0 = ua.getWorldPosition(new V()), p1 = fa.getWorldPosition(new V()), p2 = hd.getWorldPosition(new V());
+    const u0 = p1.clone().sub(p0).normalize(), f0 = p2.clone().sub(p1).normalize(); let h = u0.clone().cross(f0); const hl = h.lengthSq() > 1e-4 ? h.normalize().applyQuaternion(ua.getWorldQuaternion(new Q()).invert()) : null;
+    swingTo(a, ua, fa, U, k); if (!hl) { swingTo(a, fa, hd, F, k); return; }
+    const u1 = fa.getWorldPosition(new V()).sub(ua.getWorldPosition(new V())).normalize(), Fk = f0.clone().lerp(F, k).normalize(), want = u1.clone().cross(Fk);
+    if (want.lengthSq() > 1e-3) { const wl = want.length(); want.normalize(); const cur = hl.clone().applyQuaternion(ua.getWorldQuaternion(new Q())); cur.addScaledVector(u1, -cur.dot(u1)).normalize();
+      const bend = wl, ang = Math.max(-1.1, Math.min(1.1, Math.atan2(cur.clone().cross(want).dot(u1), cur.dot(want)))) * Math.max(0, Math.min(1, (bend - 0.25) / 0.25)); // no twist for a nearly straight arm, and never more than ~60 degrees (a bigger twist wrings the shoulder armour)
+      const qw = new Q().setFromAxisAngle(u1, ang), pq = ua.parent.getWorldQuaternion(new Q()), bq = ua.getWorldQuaternion(new Q());
+      ua.quaternion.copy(pq.invert().multiply(qw.multiply(bq))); a.root.updateMatrixWorld(true); }
+    swingTo(a, fa, hd, F, k); };
+  const rot = (bone, x, y, z) => { if (bone) bone.quaternion.multiply(new Q().setFromEuler(new THREE.Euler(x, y, z, 'XYZ'))); };
+  // body-frame direction -> world (x right, y up, z forward; the model's own forward is -z)
+  const yq = a => new Q().setFromAxisAngle(new V(0, 1, 0), -(a.turnFix || 0)); // the stock idle stands turned (IDLE_TURN), and the root turns it back: his true facing in body space
+  const dB = (a, d) => new V(d[0], d[1], -d[2]).normalize().applyQuaternion(a.body.getWorldQuaternion(new Q()).multiply(yq(a)));
+  // the lowest point of the armour itself sits on the sand (a sample of the skinned vertices, so knees, hands, chest and helmet all count)
+  const ground = a => { a.root.updateMatrixWorld(true); let lo = Infinity; const v = new V();
+    a.body.traverse(m => { if (!m.isSkinnedMesh) return; const n = m.geometry.attributes.position.count; for (let i = 0; i < n; i += 9) { m.getVertexPosition(i, v); v.applyMatrix4(m.matrixWorld); lo = Math.min(lo, v.y - groundY(v.x, v.z)); } });
+    a.body.position.y -= lo / (a.root.scale.y || 1); a.root.updateMatrixWorld(true); };
+
+  // ---- the trip: right boot catches, a lurch, one stumbling step on the left foot, arms out, down on his front; seconds ----
+  const TT = 1.35, GT = 1.9;
+  const PR = { // lying face down (the end of the fall and the start of getting up)
+    th: Math.PI / 2, dz: 0.92, roll: 0.05, sp: -0.04, sp1: 0, nk: -0.32, hy: 0.38,
+    lf: 0.02, lk: -0.15, rf: -0.02, rk: 0.12,
+    ru: [0.75, -0.25, 0.45], rf_: [-0.2, 0.9, 0.2], lu: [0.72, -0.22, 0.47], lf_: [-0.18, 0.9, 0.22] };
+  const TRIP = {
+    th: [[0, 0, 0, 1.6], [0.3, 0.55], [0.5, 1.08], [0.63, 1.46], [0.7, PR.th, 1.9, 0], [TT, PR.th]],
+    dz: [[0, 0, 0, 1.3], [0.3, 0.4], [0.55, 0.74], [0.7, 0.9, 0.7, 0], [TT, PR.dz]],
+    roll: [[0, 0], [0.18, 0.05], [0.5, 0.09], [0.7, 0.06], [TT, PR.roll]],
+    sp: [[0, 0.3], [0.15, 0.16], [0.35, 0.2], [0.62, 0.1], [0.7, 0], [TT, PR.sp]],
+    sp1: [[0, 0.14], [0.3, 0.08], [0.7, 0], [TT, 0]],
+    nk: [[0, -0.3], [0.14, -0.55], [0.5, -0.45], [0.7, -0.35], [0.76, -0.12], [0.92, -0.36], [TT, PR.nk]],
+    hy: [[0, 0], [0.8, 0], [1.05, PR.hy], [TT, PR.hy]],
+    lf: [[0, 0.48], [0.15, 0.78], [0.32, 0.55], [0.5, 0.45], [0.64, 0.25], [0.7, 0.1], [0.82, 0.0], [1.02, 0.02], [TT, PR.lf]],
+    lk: [[0, 0.85], [0.15, 0.95], [0.32, 0.55], [0.5, 1.0], [0.64, 0.9], [0.7, 0.7], [0.82, 0.95], [1.02, 0.38], [TT, PR.lk]],
+    rf: [[0, 0.48], [0.15, 0.1], [0.32, -0.25], [0.5, -0.35], [0.64, -0.2], [0.7, 0.0], [0.82, -0.06], [1.02, 0.0], [TT, PR.rf]],
+    rk: [[0, 0.85], [0.15, 0.7], [0.32, 0.9], [0.5, 1.1], [0.64, 1.0], [0.7, 0.9], [0.82, 1.2], [1.02, 0.6], [TT, PR.rk]],
+    aw: [[0, 0], [0.12, 1], [TT, 1]],
+    ru: [[0, [0.3, -1, 0.3]], [0.1, [0.35, -0.2, 0.9]], [0.3, [0.3, 0.2, 0.95]], [0.5, [0.25, -0.05, 1]], [0.64, [0.3, 0.05, 1]], [0.72, [0.6, -0.15, 0.7]], [TT, PR.ru]],
+    rf_: [[0, [0.05, -1, 0.4]], [0.1, [0.1, 0.4, 0.9]], [0.3, [0.05, 0.5, 0.85]], [0.5, [0.05, 0.15, 1]], [0.64, [0.05, 0.2, 1]], [0.72, [-0.1, 0.7, 0.6]], [TT, PR.rf_]],
+    lu: [[0, [0.3, -1, 0.3]], [0.14, [0.3, -0.3, 0.9]], [0.34, [0.3, 0.12, 0.95]], [0.52, [0.25, -0.05, 1]], [0.65, [0.3, 0.05, 1]], [0.73, [0.58, -0.14, 0.72]], [TT, PR.lu]],
+    lf_: [[0, [0.05, -1, 0.4]], [0.14, [0.1, 0.35, 0.9]], [0.34, [0.05, 0.45, 0.85]], [0.52, [0.05, 0.15, 1]], [0.65, [0.05, 0.2, 1]], [0.73, [-0.1, 0.7, 0.62]], [TT, PR.lf_]],
+  };
+  // ---- getting up: hands under the shoulders, push up, left knee under him, up onto the left foot, stand; seconds ----
+  const GETUP = {
+    th: [[0, PR.th], [0.3, PR.th], [0.62, 1.2], [0.95, 1.0], [1.3, 0.62], [1.62, 0.18], [GT, 0]],
+    dz: [[0, PR.dz], [0.6, PR.dz], [1.3, 1.15], [GT, 1.3]],
+    roll: [[0, PR.roll], [0.6, 0.04], [1.3, 0.02], [GT, 0]],
+    sp: [[0, PR.sp], [0.6, 0.0], [1.0, 0.25], [1.4, 0.3], [GT, 0]],
+    sp1: [[0, 0], [1.2, 0.1], [GT, 0]],
+    nk: [[0, PR.nk], [0.3, -0.55], [0.9, -0.6], [1.4, -0.35], [GT, 0]],
+    hy: [[0, PR.hy], [0.3, 0], [GT, 0]],
+    lf: [[0, PR.lf], [0.6, 0.05], [0.95, 1.05], [1.3, 1.0], [1.62, 0.4], [GT, 0]],
+    lk: [[0, PR.lk], [0.6, 0.2], [0.95, 1.9], [1.3, 1.5], [1.62, 0.55], [GT, 0]],
+    rf: [[0, PR.rf], [0.6, 0.0], [0.95, 0.15], [1.3, -0.05], [1.62, 0.25], [GT, 0]],
+    rk: [[0, PR.rk], [0.6, 0.2], [0.95, 0.6], [1.3, 1.25], [1.62, 0.45], [GT, 0]],
+    aw: [[0, 1], [1.4, 1], [GT, 0]],
+    ru: [[0, PR.ru], [0.3, [0.66, -0.3, 0.55]], [0.62, [0.22, -0.2, 1]], [1.0, [0.22, -0.25, 1]], [1.35, [0.15, -0.8, 0.6]], [GT, [0.25, -1, 0.15]]],
+    rf_: [[0, PR.rf_], [0.3, [-0.15, 0.6, 0.6]], [0.62, [0.15, -0.15, 1]], [1.0, [0.15, -0.2, 1]], [1.35, [0.05, -0.6, 0.8]], [GT, [0.05, -1, 0.2]]],
+    lu: [[0, PR.lu], [0.33, [0.64, -0.28, 0.57]], [0.65, [0.22, -0.2, 1]], [1.0, [0.22, -0.25, 1]], [1.35, [0.2, -0.6, 0.8]], [GT, [0.25, -1, 0.15]]],
+    lf_: [[0, PR.lf_], [0.33, [-0.15, 0.6, 0.62]], [0.65, [0.15, -0.15, 1]], [1.0, [0.15, -0.2, 1]], [1.35, [0.0, -0.8, 0.6]], [GT, [0.05, -1, 0.2]]],
+  };
+  function body(a, K, t) {
+    const B = a.bones, g = n => herm(K[n], t);
+    { const y = yq(a); a.body.quaternion.copy(y).multiply(new Q().setFromEuler(new THREE.Euler(-g('th'), 0, g('roll'), 'XYZ'))).multiply(y.clone().invert()); a.body.position.set(0, 0, -g('dz')).applyQuaternion(y); } // pitch forward about the feet along his true facing, carried forward
+    rot(B.Spine, g('sp'), 0, 0); rot(B.Spine1, g('sp1'), 0, 0); rot(B.Neck, g('nk'), 0, 0); rot(B.Head, 0, g('hy'), 0);
+    rot(B.LeftUpLeg, -g('lf'), 0, 0); rot(B.LeftLeg, g('lk'), 0, 0); rot(B.RightUpLeg, -g('rf'), 0, 0); rot(B.RightLeg, g('rk'), 0, 0);
+    a.root.updateMatrixWorld(true); const aw = g('aw');
+    for (const [sd, sx, u, f] of [['Right', 1, 'ru', 'rf_'], ['Left', -1, 'lu', 'lf_']]) { const U = vtrk(K[u], t), F = vtrk(K[f], t);
+      arm(a, sd, dB(a, [U[0] * sx, U[1], U[2]]), dB(a, [F[0] * sx, F[1], F[2]]), aw); }
+    ground(a);
+  }
+  // ---- the wave: upper arm out to his side and a little forward, elbow bent, the forearm swinging from the elbow; the body sways with it ----
+  const WAVE_U = [0.75, 0.15, 0.5];
+  function wave(a, s, st) {
+    const B = a.bones, k = Math.min(1, s.wave), ph = st.t * 2 * Math.PI * 1.6 + a.phase, sw = Math.sin(ph);
+    rot(B.Spine1, 0, 0, -0.04 * k + 0.015 * k * sw); rot(B.Spine2, 0, 0.03 * k * sw, -0.03 * k); if (B.RightShoulder) rot(B.RightShoulder, 0, 0, 0.12 * k);
+    a.root.updateMatrixWorld(true);
+    arm(a, 'Right', dB(a, WAVE_U), dB(a, [-0.05 + 0.3 * sw, 1, 0.22]), k);
+    if (B.RightHand) rot(B.RightHand, 0, 0, -0.25 * k * sw);
+  }
+  return {TT, GT, herm, body, wave,
+    pose(a, s) { const k = Math.max(0, Math.min(1, s.poseT || 0)); if (s.pose === 'trip') body(a, TRIP, k * TT); else if (s.pose === 'getup') body(a, GETUP, k * GT); }};
+};
+// </S2POSE>
+const S2P = S2POSE(THREE, groundY); // season 2 body moves: a real trip and fall, a real get-up, a natural wave
 
 // ---------- triplanar PBR for set pieces: real concrete, painted steel, planks; streaks, sand-blasted feet, dust on top ----------
 const TRI_V = `#include <worldpos_vertex>
@@ -707,6 +810,26 @@ for (const [name, c] of Object.entries(CAST)) {
     if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = Q.get('selfshadow') !== '0'; o.frustumCulled = false;
     if (src) { const SM = (src.userData.smoothed ||= new Map()); if (!SM.has(o.geometry)) SM.set(o.geometry, toCreasedNormals(o.geometry, 40 * Math.PI / 180)); o.geometry = SM.get(o.geometry); if (!o.geometry.userData.unbridged) { const g = o.geometry, P = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, isArm = o.skeleton.bones.map(b => /Arm|Hand/.test(b.name)), aw = new Float32Array(P.count); let ymax = 0;
         for (let v = 0; v < P.count; v++) { ymax = Math.max(ymax, P.getY(v)); for (let k = 0; k < 4; k++) if (isArm[si.getComponent(v, k)]) aw[v] += sw.getComponent(v, k); }
+        if (RIGID) { // ?rigid=1: the armour plates move as rigid pieces. (1) a vertex shared between the chest, an upper arm and a forearm goes wholly to whichever holds most of it
+          const grp = o.skeleton.bones.map(b => /Spine|Hips|Neck/.test(b.name) ? 1 : /UpLeg$/.test(b.name) ? (/Left/.test(b.name) ? 6 : 7) : /(Left|Right)ForeArm$/.test(b.name) ? (/Left/.test(b.name) ? 4 : 5) : /(Left|Right)Arm$/.test(b.name) ? (/Left/.test(b.name) ? 2 : 3) : 0);
+          for (let v = 0; v < P.count; v++) { const tot = {}, best = {}; for (let k = 0; k < 4; k++) { const b = si.getComponent(v, k), w = sw.getComponent(v, k), gg = grp[b]; if (!gg || w <= 0) continue; tot[gg] = (tot[gg] || 0) + w; if (!best[gg] || w > best[gg][1]) best[gg] = [b, w]; }
+            const gs = Object.keys(tot); if (gs.length < 2 || !gs.some(x => x >= 2 && x <= 5)) continue; const win = gs.reduce((x, y) => tot[x] >= tot[y] ? x : y), to = best[win][0]; let mv = 0;
+            for (let k = 0; k < 4; k++) { const gg = grp[si.getComponent(v, k)]; if (gg && String(gg) !== win) { mv += sw.getComponent(v, k); sw.setComponent(v, k, 0); } }
+            for (let k = 0; k < 4; k++) if (si.getComponent(v, k) === to) { sw.setComponent(v, k, sw.getComponent(v, k) + mv); break; } }
+          { // (2) each arm vertex goes to the segment it sits on: the generated rig weighted parts of the upper arm to the forearm, so they fanned out whenever the elbow bent (the arm Lucas saw go missing in the wave)
+            const bp = o.skeleton.boneInverses.map(m => new THREE.Vector3().setFromMatrixPosition(m.clone().invert())), idx = n => o.skeleton.bones.findIndex(b => b.name.replace(/^mixamorig:?/, '') === n), v3 = new THREE.Vector3();
+            const segD = (p, a, b) => { const ab = b.clone().sub(a), t = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / ab.lengthSq())); return p.distanceTo(a.clone().addScaledVector(ab, t)); };
+            for (const sd of ['Left', 'Right']) { const iA = idx(sd + 'Arm'), iF = idx(sd + 'ForeArm'), iH = idx(sd + 'Hand'); if (iA < 0 || iF < 0 || iH < 0) continue;
+              for (let v = 0; v < P.count; v++) { let wa = 0, wf = 0, ka = -1, kf = -1; for (let k = 0; k < 4; k++) { const b = si.getComponent(v, k); if (b === iA) { wa += sw.getComponent(v, k); ka = k; } if (b === iF) { wf += sw.getComponent(v, k); kf = k; } }
+                if (wa + wf < 0.01) continue; v3.set(P.getX(v), P.getY(v), P.getZ(v)).applyMatrix4(o.bindMatrix); const toF = segD(v3, bp[iF], bp[iH]) < segD(v3, bp[iA], bp[iF]), tot = wa + wf;
+                if (toF) { if (kf >= 0) { sw.setComponent(v, kf, tot); if (ka >= 0) sw.setComponent(v, ka, 0); } else { si.setComponent(v, ka, iF); sw.setComponent(v, ka, tot); } }
+                else { if (ka >= 0) { sw.setComponent(v, ka, tot); if (kf >= 0) sw.setComponent(v, kf, 0); } else { si.setComponent(v, kf, iA); sw.setComponent(v, kf, tot); } } } } }
+          { // (3) a face that ties an arm to a leg, or an arm to the lower chest, tore into a long sliver once the arm moved: the whole face follows the part most of it belongs to
+            const low = o.skeleton.bones.map(b => /(Spine|Spine1|Hips)$/.test(b.name)), dom = v => { let b = 0, w = -1; for (let k = 0; k < 4; k++) if (sw.getComponent(v, k) > w) { w = sw.getComponent(v, k); b = si.getComponent(v, k); } return b; };
+            if (!g.index) for (let t = 0; t + 2 < P.count; t += 3) { const d = [t, t + 1, t + 2].map(dom), gr = d.map(b => grp[b]), arm = gr.map(x => x >= 2 && x <= 5);
+              if (!arm.some(x => x) || arm.every(x => x)) continue; if (!gr.some((x, i) => x >= 6 || (x === 1 && low[d[i]]))) continue;
+              const na = arm.filter(x => x).length, keep = [0, 1, 2].find(i => na >= 2 ? arm[i] : !arm[i]);
+              for (let i = 0; i < 3; i++) if (i !== keep) for (let k = 0; k < 4; k++) { si.setComponent(t + i, k, si.getComponent(t + keep, k)); sw.setComponent(t + i, k, sw.getComponent(t + keep, k)); } } } }
         if (!g.index) for (let t = 0; t + 2 < P.count; t += 3) { const a = [aw[t], aw[t + 1], aw[t + 2]]; if (Math.max(...a) - Math.min(...a) > WELD_SP && (P.getY(t) + P.getY(t + 1) + P.getY(t + 2)) / 3 < WELD_Y * ymax)
           for (const v of [t + 1, t + 2]) { P.setXYZ(v, P.getX(t), P.getY(t), P.getZ(t)); for (let k = 0; k < 4; k++) { si.setComponent(v, k, si.getComponent(t, k)); sw.setComponent(v, k, sw.getComponent(t, k)); } } }
         P.needsUpdate = si.needsUpdate = sw.needsUpdate = true; g.userData.unbridged = true; } // the generated mesh welds each arm to the side of the chest below the armpit: those few faces, half on the arm and half on the body, stretched into a fan whenever an arm came forward. They are collapsed to nothing (the gap sits under the arm) // smooth shading across the generated mesh's split, noisy normals; real edges over 40 degrees stay crisp
@@ -739,6 +862,11 @@ for (const [name, c] of Object.entries(CAST)) {
   const corr = src ? Object.entries(src.scene.userData.corr || {}).map(([bn, qa]) => [body.getObjectByName(bn), new THREE.Quaternion().fromArray(qa)]).filter(([b]) => b) : []; // keeps each model's own stance
   const pre = src ? Object.entries(src.scene.userData.pre || {}).map(([bn, qa]) => [body.getObjectByName(bn), new THREE.Quaternion().fromArray(qa)]).filter(([b]) => b) : []; // arms swing a little wider, clear of bulky hips
   actors[name] = {name, fresh: !!src, corr, pre, root, body, mixer, idle, walk, bones, phase: Object.keys(actors).length * 1.37, yaw: 0, look: new THREE.Vector3(), headYaw: 0, headPitch: 0};
+  if (RIGID && src) { let sm; body.traverse(o => { if (o.isSkinnedMesh && !sm) sm = o; }); // a dark undersuit inside the chest shell, riding the spine: a gap in the armour (the armpit when an arm lifts) shows cloth, not daylight
+    const under = new THREE.MeshStandardMaterial({color: 0x1b1c20, roughness: 0.92, metalness: 0});
+    for (const [bn, c, r] of [['Spine2', [0.0, 1.385, 0.0], [0.17, 0.115, 0.15]], ['Spine1', [0.01, 1.27, 0.0], [0.17, 0.12, 0.16]]]) { const i = sm.skeleton.bones.findIndex(b => b.name.replace(/^mixamorig:?/, '') === bn); if (i < 0) continue;
+      const geo = new THREE.SphereGeometry(1, 24, 16); geo.applyMatrix4(new THREE.Matrix4().makeScale(...r)); geo.applyMatrix4(new THREE.Matrix4().makeTranslation(...c)); geo.applyMatrix4(sm.skeleton.boneInverses[i]);
+      const m = new THREE.Mesh(geo, under); m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false; sm.skeleton.bones[i].add(m); } }
 }
 actors.Ryze.mixer.setTime(0); actors.Ryze.body.updateMatrixWorld(true);
 // the stock Idle stands angled ~45 degrees off its own forward; measure that once (hip line yaw, averaged over the clip) and turn the
@@ -1021,7 +1149,7 @@ window.film = {
       a.mixer.setTime(st.t * (w ? (s.walkRate || 1) : 0.8) + a.phase); /* walkRate < 1: a slow creep, the stride slowed to match so the feet don't slide */ for (const [bn, cq] of a.corr) bn.quaternion.multiply(cq); for (const [bn, pq] of a.pre) bn.quaternion.premultiply(pq);
       if (a.fresh) {} else if (HELMET !== 'stock') a.bones.Head.scale.setScalar(0.01); else a.bones.Head.scale.set(1.22, 1.14, 1.2); // chunkier helmets
       const bk = !a.fresh && BULK[name]; if (bk) { a.bones.Spine2.scale.setScalar(bk); for (const c of ['Neck', 'LeftShoulder', 'RightShoulder']) if (a.bones[c]) a.bones[c].scale.setScalar(1 / bk); } // uniform only: a squashed chest bone shears every child, so arms grew and shrank as they swung (the stretching Lucas saw); head and arms are scaled back to normal
-      a.root.position.set(s.pos[0], s.pos[1] ?? groundY(s.pos[0], s.pos[2]), s.pos[2]); a.root.rotation.set(0, s.yaw + Math.PI, 0); a.root.rotation.y += IDLE_TURN * (1 - w); // the model faces -z; yaw 0 means facing +z; the second turn undoes the stock idle's sideways stance
+      a.root.position.set(s.pos[0], s.pos[1] ?? groundY(s.pos[0], s.pos[2]), s.pos[2]); a.root.rotation.set(0, s.yaw + Math.PI, 0); a.root.rotation.y += IDLE_TURN * (1 - w); a.turnFix = IDLE_TURN * (1 - w); // the model faces -z; yaw 0 means facing +z; the second turn undoes the stock idle's sideways stance
       { const key = s.pos.join(','); if (a.shadeKey !== key) { a.shadeKey = key; // standing in a set piece's shadow: the lens key and rim light dim with the sun
           if (!SHADE_SOLIDS) { SHADE_SOLIDS = []; const roots = Object.values(actors).map(x => x.root); scene.traverse(o => { if (o.isMesh && o !== ground && o !== sky && !o.userData.ghost && !roots.some(r => { for (let q = o; q; q = q.parent) if (q === r) return true; return false; })) SHADE_SOLIDS.push(o); }); }
           scene.updateMatrixWorld(true); const rc = new THREE.Raycaster(new THREE.Vector3(s.pos[0], (s.pos[1] ?? groundY(s.pos[0], s.pos[2])) + 1.3, s.pos[2]), sunDir.clone().normalize(), 0.3, 80);
@@ -1074,6 +1202,8 @@ window.film = {
         if (!s.fist && dir.dot(fwd) < 0.2) dir = dir.addScaledVector(fwd, 0.6).normalize(); // never point behind himself
         swingTo(B.RightForeArm, B.RightHand, B.RightArm.getWorldPosition(new V()).sub(B.RightShoulder.getWorldPosition(new V())).normalize().multiplyScalar(0).add(B.RightForeArm.getWorldPosition(new V()).sub(B.RightArm.getWorldPosition(new V())).normalize()), k * 0.85);
         swingTo(B.RightArm, B.RightHand, dir, k);
+      } else if (a.fresh && s.wave && RIGID) { // the stealth short's wave: hinge-aware arm, elbow bent, forearm swinging from the elbow, body swaying with it
+        a.body.rotation.set(0, 0, 0); a.body.position.set(0, 0, 0); a.root.updateMatrixWorld(true); S2P.wave(a, s, st);
       } else if (a.fresh && (s.raise || s.point || s.wave)) { // season 2: wave (wave 0..1: hand up, swinging side to side), raise the right hand (raise 0..1) or point it at s.pointAt (point 0..1); upper arm swung, elbow nearly straight
         a.root.updateMatrixWorld(true);
         const V = THREE.Vector3, swingTo = (bone, end, dirW, k) => { const o = bone.getWorldPosition(new V()), cur = end.getWorldPosition(new V()).sub(o).normalize(), want = cur.clone().lerp(dirW, k).normalize();
@@ -1100,6 +1230,7 @@ window.film = {
         addRot(B.LeftArm, 0, 0, f * 0.5); addRot(B.RightArm, 0, 0, -f * 0.5); addRot(B.LeftUpLeg, 0, 0, -f * 0.12); addRot(B.RightUpLeg, 0, 0, f * 0.12);
         if (p === 'twitch') addRot(B.RightLeg, Math.max(0, Math.sin(st.t * 9)) * 0.7 * (Math.sin(st.t * 1.7) > 0 ? 1 : 0.1), 0, 0);
       }
+      if (a.fresh && (p === 'trip' || p === 'getup')) { a.root.updateMatrixWorld(true); S2P.pose(a, s); } // a real stumble and fall onto his front; a real get-up (push up, knee under, stand)
       if (p === 'spin') { // spin then crumple like a folding chair
         const sp = ease(k / 0.55); a.root.rotation.y += sp * Math.PI * 2.0;
         const c = ease((k - 0.5) / 0.35);

@@ -25,13 +25,15 @@ const walking = (w, tag, extra = {}) => ({pos: (lt, b) => w.pos(b.start + lt - s
 // ---------- the set: in front of Knack's bunker (its door at x -20.5 faces east, toward the canyon and Bolt) ----------
 const R = [-13.6, null, 0.15];             // Ryze, at the front, looking out across the canyon at Bolt's bunker
 const OUT = [24, 4.6, -3.0];               // where Ryze looks: Bolt's roof, far off past the big rock's north side
-const P0 = [-20.0, null, 0.7];             // Pip, in the doorway
-const TR = [-17.6, null, 0.72];            // where Pip trips (the pebble is just ahead of his right foot)
-const PEB = [-17.32, null, 0.86];
+const P0 = [-17.95, null, 2.3];            // Pip, already outside: crouched in front of the sandbag wall (its face is at x -18.44), off to the south side
+const P1 = [-17.75, null, 0.72];           // he creeps along the front of the wall, then turns toward Ryze's back
+const TR = [-16.95, null, 0.72];           // where Pip trips (the pebble is just ahead of his right foot)
+const PEB = [-16.67, null, 0.86];
+const TRUP = [-15.65, null, 0.72];         // where he's standing once he's back up: the stumble carries him forward onto his front, and he gets up off it there
 const T2 = [-14.85, null, 0.75];           // where Pip freezes, right behind Ryze
 const BR = [21.2, ROOF, -3.6], JT = [21.3, ROOF, -2.0]; // Brick and Jett on Bolt's roof, looking back at them
 const CREEP = 0.4, SPEED = 1.35 * CREEP;   // a slow creep: the stride slowed with it, so the feet don't slide
-const w1 = walker([P0, TR], SPEED), w2 = walker([TR, T2], SPEED);
+const w1 = walker([P0, P1, TR], SPEED), w2 = walker([TRUP, T2], SPEED);
 // each creep is timed to end exactly when its beat ends (the lines set the length), with the stride slowed or sped to match
 const creep = (w, from, to) => { const span = () => Math.max(0.5, sceneT(to) - sceneT(from)), clk = (lt, b) => (b.start + lt - sceneT(from)) * w.dur / span();
   return {pos: (lt, b) => w.pos(clk(lt, b)), walk: (lt, b) => w.walk(clk(lt, b)), walkRate: () => CREEP * w.dur / span()}; };
@@ -39,9 +41,13 @@ const pebble = {pebble: {pos: PEB, rot: 0.7}};
 
 const ryze = {pos: R, yaw: PI / 2, look: OUT, slowLook: true};
 const sneak1 = {props: pebble, Ryze: ryze, Pip: {...creep(w1, 's1', 'trip'), look: hd(R), sneak: 1, sneakArms: 0}};
-const down = {props: pebble, Ryze: ryze, Pip: {pos: TR, yaw: PI / 2, pose: 'topple', poseT: 1}};
-const sneak2 = {props: pebble, Ryze: ryze, Pip: {...creep(w2, 's2', 'snap'), look: hd(R), sneak: 1, sneakArms: 0}};
-const up = {props: pebble, Ryze: ryze, Pip: {pos: TR, yaw: PI / 2, look: hd(R)}};
+const tripS = {props: pebble, Ryze: ryze, Pip: {pos: TR, yaw: PI / 2, look: hd(R)}};
+const down = {props: pebble, Ryze: ryze, Pip: {pos: TR, yaw: PI / 2, pose: 'trip', poseT: 1}};
+// after the get-up he's close behind Ryze: he holds still in the crouch, gathers himself, then creeps the last bit in the closing seconds of the line
+const creepLate = (w, from, to, hold) => { const span = () => Math.max(0.5, sceneT(to) - sceneT(from) - hold), clk = (lt, b) => (b.start + lt - sceneT(from) - hold) * w.dur / span();
+  return {pos: (lt, b) => w.pos(clk(lt, b)), walk: (lt, b) => w.walk(clk(lt, b)), walkRate: () => CREEP * w.dur / span()}; };
+const sneak2 = {props: pebble, Ryze: ryze, Pip: {...creepLate(w2, 's2', 'snap', 1.8), yaw: PI / 2, look: hd(R), sneak: 1, sneakArms: 0}};
+const up = {props: pebble, Ryze: ryze, Pip: {pos: TRUP, yaw: PI / 2, look: hd(R), sneak: 1, sneakArms: 0}};
 const frozen = {props: pebble, Ryze: ryze, Pip: {pos: T2, yaw: yawTo(T2, R), look: hd(R), sneak: 1, sneakArms: 0}};
 const waving = {props: pebble, Ryze: ryze, Pip: {pos: T2, yaw: PI / 2 - 0.1, look: hd(BR, -0.2), wave: 1}};
 const boltRoof = {...waving, Brick: {pos: BR, yaw: -PI / 2 + 0.05, look: hd(T2), wave: lt => clamp((lt - 0.35) / 0.25)}, Jett: {pos: JT, yaw: -PI / 2 - 0.05, look: hd(T2)}};
@@ -50,16 +56,17 @@ const turn = {...waving, Ryze: {pos: R, yaw: lt => PI / 2 - (k => k * k * (3 - 2
 const ep = module.exports = {
   id: 's2sh', file: 'Hostile Terms - S2 Short - Stealth', out: 's2sh', keepOpen: true, noTheme: true, voiceDir: 'voices_s2sh/lines', lockCams: true, checkCams: true,
   speakers: {},
-  stages: {sneak1, down, up, sneak2, frozen, waving, boltRoof, turn},
+  stages: {sneak1, tripS, down, up, sneak2, frozen, waving, boltRoof, turn},
+  filmQ: '&rigid=1', // rigid armour plates and the undersuit: the real fall, get-up and wave bend the arms far enough to need them
   cams: {
     // the gag in one frame: Ryze in front, facing us and the canyon; Pip creeping out of the doorway behind him
-    wide: aim([-5.0, 1.55, 2.4], [-15.55, 1.0, 0.54], 30),
+    wide: aim([-5.0, 1.55, 2.4], [-15.5, 1.0, 1.0], 34),
     // Pip creeping, the camera panning with him (south-east of his path, so we see the front of him)
     pip_s: aim([-12.0, 1.3, 3.0], hd(TR, -0.45), 22, {follow: 'Pip'}),
     // Pip face down in the sand, from above and to the side
-    pip_down: aim([-16.95, 5.2, 3.6], [-16.95, 0.2, 0.3], 44), // high overhead from the open side, centred between his boots and his helmet: from along his length the camera saw only his legs
+    pip_down: aim([-15.15, 5.2, 3.6], [-15.15, 0.2, 0.55], 44), // high overhead from the open side, centred between his boots and his helmet: from along his length the camera saw only his legs
     // the trip and the scramble up, whole body in frame (no follow: the fall stays put)
-    pip_trip: aim([-12.4, 1.3, 3.6], [-16.53, 0.7, 0.33], 48),
+    pip_trip: aim([-12.0, 1.3, 4.4], [-15.55, 0.6, 0.72], 48),
     // Ryze, close, not moving a muscle
     ryze_cu: aim([-9.43, 1.5, 2.09], hd(R, -0.1), 10),
     // Pip creeping again, then frozen
@@ -83,9 +90,9 @@ ep.beats = [
   {tag: 's1', shot: 'wide', stage: 'sneak1', dur: 0.5},
   Ln('p1', 'wide', 'sneak1', {pre: 0}),
   Ln('p2', 'pip_s', 'sneak1', {post: 0}),
-  {tag: 'trip', shot: 'pip_trip', stage: 'up', dur: 1.2, thuds: [0.8], acts: {Pip: {pose: 'topple', poseAt: 0.2, poseDur: 0.6}}}, // his boot catches the pebble
+  {tag: 'trip', shot: 'pip_trip', stage: 'tripS', dur: 1.65, thuds: [0.72], acts: {Pip: {pose: 'trip', poseAt: 0, poseDur: 1.35}}}, // his boot catches the pebble: he stumbles, lurches a step, throws his hands out and goes down on his front
   Ln('p3', 'pip_down', 'down', {pre: 0.35, post: 0.2}),                                     // "...The shadow is fine." Face down.
-  {shot: 'pip_trip', stage: 'down', dur: 0.65, acts: {Pip: {poseT: lt => 1 - clamp((lt - 0.05) / 0.55)}}}, // back on his feet
+  {shot: 'pip_trip', stage: 'down', dur: 2.15, acts: {Pip: {pose: 'getup', poseAt: 0.1, poseDur: 1.9, poseBefore: true}}}, // hands under his shoulders, push up, a knee under him, and up
   {shot: 'ryze_cu', stage: 'up', dur: 0.75},                                              // Ryze hasn't moved
   {tag: 's2', ...Ln('p4', 'two_s', 'sneak2', {pre: 0.2, post: 0})},
   {tag: 'snap', shot: 'pip_m', stage: 'frozen', dur: 0.9, sfx: [{at: 0.1, f: 'web/sfx/twig_snap.wav', vol: 1.1}], acts: {Pip: {yaw: PI / 2, look: [T2[0] + 0.35, 0.05, T2[2] + 0.1]}}}, // snap. He looks down at his boot.

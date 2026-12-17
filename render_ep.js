@@ -281,7 +281,7 @@ function wordCaptions(ts, esc, TX) {
   const p = await br.newPage({viewport: {width: VW, height: VH}});
   p.on('pageerror', e => console.log('PAGE ERROR', e.message));
   p.on('console', m => { const t = m.text(); if (t.startsWith('hatfit')) console.log(t); });
-  await p.goto((process.env.FILM_URL || 'file://' + path.resolve(S2 ? 'web/film_s2.html' : 'web/film.html')) + `?w=${VW}&h=${VH}${process.env.FILM_Q || ""}`); await p.waitForFunction('window.done', null, {timeout: 180000}); // FILM_URL: served over http where the browser blocks file:// loads
+  await p.goto((process.env.FILM_URL || 'file://' + path.resolve(S2 ? 'web/film_s2.html' : 'web/film.html')) + `?w=${VW}&h=${VH}${process.env.FILM_Q || ""}${ep.filmQ || ""}`); await p.waitForFunction('window.done', null, {timeout: 180000}); // FILM_URL: served over http where the browser blocks file:// loads
   await fixCams(p);
   if (process.argv.includes('--dump')) { const i = +process.argv[process.argv.indexOf('--dump') + 1], b = ep.beats[i]; fs.writeFileSync('/tmp/claude-0/s/979662946243/scratchpad/dump.json', JSON.stringify([state(b.start + b.len * 0.6)])); await br.close(); return; }
   if (STILLS || process.argv.includes('--check')) { // nobody may stand or walk inside the rock, a bunker, the tank...
