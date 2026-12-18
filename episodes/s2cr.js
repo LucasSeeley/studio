@@ -1,6 +1,6 @@
 // HOSTILE TERMS Season 2 short "Combat Roll" (Dec 18, Lucas's pick and his okayed lines): in front of Knack's bunker Pip shows Fitz
 // his tactical roll. He rolls out of frame, keeps rolling across the canyon, and comes up nose to nose with Brick at Bolt's bunker.
-// A long silence. Brick: "...Hi." Pip: "Wrong base." He rolls slowly back out. Jett: "Did you just..." Pip: "Recon."
+// A long silence. Brick: "...Hi." Pip: "Wrong base." He rolls slowly back out. Jett: "Did you just..." Pip says nothing, glances up at him and rolls away.
 // Rolls are the real forward and backward rolls (S2P 'roll' / 'rollBack'): the body travels along his facing during the roll with the
 // feet planted, and every stage after a roll puts his root exactly where the roll left him, so nothing snaps or slides.
 // Camera rules (STYLE.md): every shot set by hand and locked; all cameras on the +z side, so Pip always travels left to right
@@ -40,7 +40,7 @@ const pipK = {pos: PA, yaw: PI / 2, look: hd(F)};
 
 const ep = module.exports = {
   id: 's2cr', file: 'Hostile Terms - S2 Short - Combat Roll', out: 's2cr', keepOpen: true, noTheme: true, voiceDir: 'voices_s2cr/lines', lockCams: true, checkCams: true,
-  speakers: {p1: 'Pip', b1: 'Brick', p2: 'Pip', j1: 'Jett', p3: 'Pip'},
+  speakers: {p1: 'Pip', b1: 'Brick', p2: 'Pip', j1: 'Jett'},
   stages: {
     knack: {Fitz: fitz, Pip: pipK},
     knackGone: {Fitz: {...fitz, look: hd([2, null, 2], -0.4), slowLook: true}, Pip: {pos: PA1, yaw: PI / 2}}, // Pip is off down the canyon by now; Fitz stares after him
@@ -94,7 +94,7 @@ ep.beats = [
   Ln('p2', 'nose', 'nose', {pre: 0.1, post: 0.35}),                                           // "Wrong base."
   {shot: 'bolt_w', stage: 'back', dur: BD + 0.25, acts: backAct(0.1), thuds: [1.25]},         // he rolls slowly backward, away from Brick
   Ln('j1', 'jett_s', 'after', {pre: 0.25, post: 0.3}),                                        // "Did you just..."
-  Ln('p3', 'pip_s', 'after', {pre: 0.05, post: 0.45}),                                        // "Recon."
+  {shot: 'pip_s', stage: 'after', dur: 1.0},                                                 // Pip glances up at Jett and says nothing (Lucas, Dec 18: no "Recon." line)
   {shot: 'out', stage: 'back2', dur: BD + 0.7, acts: backAct(0.1), thuds: [1.25]},            // and rolls back out the way he came, out of frame left; hold on the empty sand
 ];
 ep.vcams = ep.cams;
