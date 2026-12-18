@@ -40,7 +40,7 @@ const walking = (w, t0 = 0, cut = false) => ({pos: lt => w.pos(lt - t0), walk: l
 // ---------- Knack: in front of the bunker (door at x -20.5 faces east; sandbag face at x -18.44) ----------
 const R = [-14.6, null, 0.8];                 // Ryze, facing east across the canyon
 const F = [-15.75, null, 2.35];               // Fitz, a step back and to the side
-const P0 = [-13.6, null, 1.375];              // Pip, by Ryze, getting his orders
+const P0 = [-13.72, null, 0.06];              // Pip, by Ryze, getting his orders
 const ACROSS = [17.0, 1.6, -2.0];             // where Ryze points: Bolt's bunker
 const PK = off(R, KICK_F, KICK_R);            // where Pip stands to kick Ryze (facing west; Ryze is on his right)
 const PG = off(PK, 0.69);                     // where the get-up leaves him (the get-up carries him 1.3 m forward)
@@ -95,9 +95,9 @@ const ep = module.exports = {
   filmQ: '&rigid=1&legrigid=1&natarm=1', // rigid plates and undersuit, the hip plates held together (kicks, folds and crawling fold the hip right up), and the arm that rises from the shoulder
   cams: {
     // Ryze and Pip side by side, from the north: Ryze left, Pip right (clear of each other); Pip goes out of frame right
-    k2: aim([-12.0, 1.5, 6.5], [-14.1, 1.2, 1.09], 30),
+    k2: aim([-12.0, 1.5, 6.5], [-14.15, 1.2, 0.6], 30),
     // the long lens: from the north, past the tank (clear of it), same side as the low shot: Pip coming in from the left to Zane on the right
-    far: aim([18.5, 1.5, 11.0], [17.17, 1.15, -2.08], 18),
+    far: aim([18.5, 2.2, 11.0], [17.17, 1.0, -2.08], 18),
     // low, at knee height, side on: Pip left, Zane right
     low: aim([16.6, 0.55, 1.7], [17.17, 0.72, -2.08], 34),
     // Ryze and Fitz, both in frame, from the south-east: full body, heads high
