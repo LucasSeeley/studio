@@ -136,3 +136,12 @@ Every shot is planned with the script, line by line, around who is talking and w
 - Hips and waist: render big body moves with filmQ '&rigid=1&legrigid=1' so the belt and waist plates follow the trunk and the thigh plates follow the legs (no slivers stretching between them).
 - Rolls are real rolls (S2POSE 'roll' 1.7 s, 3.52 m forward; 'rollBack' 3.3 s, 2.69 m back): the body travels along his facing with the feet planted, so the root never slides. Every stage after a roll puts his root exactly where the roll left him.
 - Any move that travels: the feet must stay planted while weight is on them. Never glide a root under a standing pose; tie the travel to the steps.
+
+## Arm raises and shoulders (Lucas, Dec 18 call)
+- Arms are what still look off, not robotic stiffness: when Pip raised his arm to wave at Bolt, the raise and the shoulder looked unnatural. The wave itself was okay.
+- An arm raise leads from the shoulder: the shoulder lifts a little and rolls forward with the upper arm, the elbow leads, and the hand follows last. Never pivot a straight arm up from a fixed shoulder.
+- Check the shoulder on every arm raise in every render: no pinching, no plate poking through, no collapse under the arm.
+- New work only. Don't go back and change episodes or shorts already posted.
+
+## Shorts humor bar (Lucas, Dec 18 call)
+- Shorts must make him lose his breath laughing. "Cute funny" (Combat Roll) isn't enough: each short needs a big physical gag and a hard punchline.
