@@ -12,11 +12,12 @@ const hd = (p, dy = 0) => [p[0], gy(p) + 1.62 + dy, p[2]];
 const hf = fov => Math.atan(Math.tan(fov * PI / 360) * 9 / 16); // half the frame's width, as an angle, in the tall 9:16 frame
 
 // a camera dist away from p, swung ang degrees off the line p->q toward the open side S
-function sgl(p, q, S, {dist, ang, fov, h, drop}) {
+function sgl(p, q, S, {dist, ang, fov, h, drop, pan = 0}) { // pan (m): the frame slides sideways, putting him that far right of centre (room for a flag in his right hand)
   const A = hd(p); let dx = q[0] - p[0], dz = q[2] - p[2]; const n = Math.hypot(dx, dz); dx /= n; dz /= n;
   let px = -dz, pz = dx; if ((S[0] - p[0]) * px + (S[2] - p[2]) * pz < 0) { px = -px; pz = -pz; }
   const r = ang * PI / 180, cx = dx * Math.cos(r) + px * Math.sin(r), cz = dz * Math.cos(r) + pz * Math.sin(r);
-  return {pos: [A[0] + cx * dist, A[1] + h, A[2] + cz * dist], look: [A[0], A[1] - drop, A[2]], fov, push: 0, focus: dist};
+  const rx = cz, rz = -cx; // the camera's right: the camera looks along -(cx, cz)
+  return {pos: [A[0] + cx * dist - pan * rx, A[1] + h, A[2] + cz * dist - pan * rz], look: [A[0] - pan * rx, A[1] - drop, A[2] - pan * rz], fov, push: 0, focus: dist};
 }
 // a single: the first angle on the open side (never across the scene's line) where nobody stands in front of him,
 // nobody is cut in half by the frame edge, and the camera sees his visor (within lim degrees of the way he faces F)
@@ -169,7 +170,7 @@ const W = [37.6, null, 22.2];                  // he stands here; the low sun (f
 const watch = {Fitz: {pos: W, yaw: yawTo(W, [0, 0, 9]), look: [3, 1.6, 9], ghost: 1}}; // a stand-in body that casts a shadow and nothing else
 
 const ep = module.exports = {
-  id: 's2e3', file: 'Hostile Terms - S2 Ep 3 - Flags', out: 's2e3', keepOpen: true, voiceDir: 'voices_s2e3/lines', lockCams: true, checkCams: true, filmQ: '&rigid=1', /* rigid armour plates (as in both shorts): Zane's shoulder armour tore in the flag-holding close-ups (Dec 18) */
+  id: 's2e3', file: 'Hostile Terms - S2 Ep 3 - Flags', out: 's2e3', keepOpen: true, voiceDir: 'voices_s2e3/lines', lockCams: true, checkCams: true, filmQ: '&rigid=1&cull=1', /* rigid armour plates (as in both shorts): Zane's shoulder armour tore in the flag-holding close-ups (Dec 18) */
   speakers: {},
   title: {sub: 'Season 2'},
   stages: {k1, k1p, k3a, k3t, k3turn, k3, b2, b2plant, b2p, b4, b4turn, b4g, meet, row, nose, leaving, noBrick, back, row9, home, alone, guard, guardGo, stare, talk6, pointRock, lookRock, gone6, gone6t, ridge, looks, takes, watch},
@@ -177,7 +178,7 @@ const ep = module.exports = {
     // scene 1: Knack's side. The rock behind them, every camera south-west of the group
     k_est: aim([-15.5, 2.3, 9.2], [-6.6, 1.5, 0.4], 34),
     k_two: aim([-11.2, 1.35, 8.3], [-8.25, 1.2, 0.5], 40),             // all three, from inside the sandbags (the old spot sat behind the concrete barrier)
-    ryze_1: single('Ryze', C1, TEAM1, S1, {...MS, ang: 40}), ryze_1c: single('Ryze', C1, TEAM1, S1, {...CU, ang: 40}), // swung round so the flagpole in his hand clears his visor
+    ryze_1: single('Ryze', C1, TEAM1, S1, {...MS, ang: 40, pan: 0.14}), ryze_1c: single('Ryze', C1, TEAM1, S1, {...CU, ang: 40}), // swung round so the flagpole in his hand clears his visor
     fitz_1: single('Fitz', C1, R1, S1, MS), fitz_1c: single('Fitz', C1, R1, S1, CU),
     pip_1: lock(sgl(P1, R1, S1, {...MS, ang: 62})), pip_1c: lock(sgl(P1, R1, S1, {...CU, ang: 62})), // swung well round: straight on sits inside the ledge
     pip_fe: ots('Pip', 'Fitz', C1, [-3, 0, -6], OT2), pip_fw: ots('Pip', 'Fitz', C1p, S1, OT2), // over Fitz's shoulder, each on the side Fitz's own shot was taken from

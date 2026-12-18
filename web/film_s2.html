@@ -123,9 +123,7 @@ const shadowed = o => { o.traverse(c => { if (c.isMesh) { c.castShadow = c.recei
 // ---------- SEASON 2 SET (v4): a real desert canyon ----------
 // One height function shapes everything: the mesh, where people stand, the sand piled against the bunkers and the wreck,
 // and the baked terrain shadows. Layout is unchanged (rock at the origin, bunkers at x = +-24, tank at (12, 5)).
-const ARMOUT = new URLSearchParams(location.search).get('armout') === '1' ? {Zane: 0.16} : {}; // S2 Ep 3: Zane's bulky arms rode into his chest and hips (loose gold shards at the armpit and elbow); his upper arms hang a little wider
-const UNSTRETCH = new URLSearchParams(location.search).get('unstretch') === '1'; // S2 Ep 3: pose each soldier in his own idle and walk, find every face that stretches to more than 1.7x its modelled size (the loose shards at Zane's armpit and shoulder), and make each one move with a single bone
-const SEAL = new URLSearchParams(location.search).get('seal') === '1'; // S2 Ep 3: no face may tie an arm to the chest, shoulder or neck (Zane's shoulders still tore into shards with rigid plates alone)
+const CULL = new URLSearchParams(location.search).get('cull') === '1'; // S2 Ep 3: a face that stretches past 1.6x its modelled length in this very frame (the loose gold shards at Zane's armpit, elbow and shoulder) is drawn as nothing; the undersuit and the plates around it fill the spot
 const LEGRIGID = new URLSearchParams(location.search).get('legrigid') === '1'; // the Combat Roll short: the hip plates hold together when the hip folds right up
 const RIGID = new URLSearchParams(location.search).get('rigid') === '1'; // the stealth short: rigid armour plates, an undersuit under the chest shell
 const WQ = new URLSearchParams(location.search), WELD_SP = +(WQ.get('weldsp') ?? 0.5), WELD_Y = +(WQ.get('weldy') ?? 0.92); // the arm-to-chest weld faces collapsed at load (test switches)
@@ -878,11 +876,6 @@ for (const [name, c] of Object.entries(CAST)) {
               if (!arm.some(x => x) || arm.every(x => x)) continue; if (!gr.some((x, i) => x >= 6 || (x === 1 && low[d[i]]))) continue;
               const na = arm.filter(x => x).length, keep = [0, 1, 2].find(i => na >= 2 ? arm[i] : !arm[i]);
               for (let i = 0; i < 3; i++) if (i !== keep) for (let k = 0; k < 4; k++) { si.setComponent(t + i, k, si.getComponent(t + keep, k)); sw.setComponent(t + i, k, sw.getComponent(t + keep, k)); } } }
-          if (SEAL && !g.index) { // (5) ?seal=1: any face with corners on both an arm (upper arm, forearm, hand) and the trunk (chest, spine, shoulder, neck) stretched into a sliver or a hanging shard as the arm moved: the whole face follows the side most of it belongs to (the dark undersuit fills any gap)
-            const kind = o.skeleton.bones.map(b => /Shoulder/.test(b.name) ? 2 : /(Arm|ForeArm|Hand)/.test(b.name) ? 1 : /(Spine|Neck|Head|Hips)/.test(b.name) ? 2 : 0), dom = v => { let b = 0, w = -1; for (let k = 0; k < 4; k++) if (sw.getComponent(v, k) > w) { w = sw.getComponent(v, k); b = si.getComponent(v, k); } return b; };
-            for (let t = 0; t + 2 < P.count; t += 3) { const kd = [t, t + 1, t + 2].map(v => kind[dom(v)]), na = kd.filter(x => x === 1).length, nt = kd.filter(x => x === 2).length; if (!na || !nt) continue;
-              const keep = [0, 1, 2].find(i => na >= 2 ? kd[i] === 1 : kd[i] === 2);
-              for (let i = 0; i < 3; i++) if (i !== keep) for (let k = 0; k < 4; k++) { si.setComponent(t + i, k, si.getComponent(t + keep, k)); sw.setComponent(t + i, k, sw.getComponent(t + keep, k)); } } }
           if (LEGRIGID) { // ?legrigid=1 (the Combat Roll short): the hip folds right up in a roll. (4) a plate hanging off the belt over the thigh (two corners wholly on the thigh, one shared with the waist) tore into a sheet: the whole face follows the thigh
             const pure = (v, b) => { for (let k = 0; k < 4; k++) if (si.getComponent(v, k) === b && sw.getComponent(v, k) > 0.97) return true; return false; }, legs = o.skeleton.bones.map((b, i) => /UpLeg$/.test(b.name) ? i : -1).filter(i => i >= 0);
             if (!g.index) for (let t = 0; t + 2 < P.count; t += 3) for (const lb of legs) { const pv = [0, 1, 2].filter(i => pure(t + i, lb)); if (pv.length !== 2) continue; const odd = [0, 1, 2].find(i => !pv.includes(i)); let trunk = false; for (let k = 0; k < 4; k++) if (grp[si.getComponent(t + odd, k)] === 1 && sw.getComponent(t + odd, k) > 0.2) trunk = true; if (!trunk) continue;
@@ -898,16 +891,29 @@ for (const [name, c] of Object.entries(CAST)) {
       const m0 = o.material; o.material = new THREE.MeshPhysicalMaterial({map: PAINT[name] || m0.map, side: THREE.DoubleSide, roughness: +(Q.get('arough') || 0.26), metalness: +(Q.get('ametal') || 0.32), clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 2.1, specularIntensity: 1.0}); // glossy clear-coated paint from the concept
       const g = o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, hi = o.skeleton.bones.findIndex(b => /Head$/.test(b.name));
       if (!g.attributes.aHead) { const a = new Float32Array(si.count); for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === hi) a[i] += sw.getComponent(i, k); g.setAttribute('aHead', new THREE.BufferAttribute(a, 1)); }
+      if (CULL && !g.index && !g.attributes.aP1) { const P = g.attributes.position, n = P.count, A = {aP1: [3], aP2: [3], aI1: [4], aI2: [4], aW1: [4], aW2: [4], aL: [3], aC: [1]}; for (const k in A) A[k].push(new Float32Array(n * A[k][0])); // each corner carries its two neighbours (rest place and bones) and the face's three modelled edge lengths
+        const at = (src, v, c) => src.getComponent(v, c), len = (u, w) => Math.hypot(P.getX(u) - P.getX(w), P.getY(u) - P.getY(w), P.getZ(u) - P.getZ(w));
+        for (let t = 0; t + 2 < n; t += 3) for (let i = 0; i < 3; i++) { const v = t + i, u = t + (i + 1) % 3, w = t + (i + 2) % 3;
+          for (let c = 0; c < 3; c++) { A.aP1[1][3 * v + c] = at(P, u, c); A.aP2[1][3 * v + c] = at(P, w, c); }
+          for (let c = 0; c < 4; c++) { A.aI1[1][4 * v + c] = at(si, u, c); A.aI2[1][4 * v + c] = at(si, w, c); A.aW1[1][4 * v + c] = at(sw, u, c); A.aW2[1][4 * v + c] = at(sw, w, c); }
+          A.aL[1].set([len(v, u), len(u, w), len(w, v)], 3 * v); A.aC[1][v] = i; }
+        for (const k in A) g.setAttribute(k, new THREE.BufferAttribute(A[k][1], A[k][0])); }
       const gold = new THREE.Color(c.visor).r > 0.5 ? 1 : 0; // Knack visors are gold, Bolt visors blue: find the visor in the painted texture by its colour, on the helmet only
       o.material.onBeforeCompile = sh => { sh.uniforms.uShade = shadeU;
         sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', 'reflectedLight.directDiffuse *= uShade; reflectedLight.directSpecular *= mix(1.0, uShade, 0.6); reflectedLight.indirectDiffuse *= mix(1.0, uShade, 0.5);\n#include <aomap_fragment>').replace('void main() {', 'uniform float uShade;\nvoid main() {');
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHead; varying float vHead;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHead = aHead;');
+        if (CULL) sh.vertexShader = sh.vertexShader.replace('#include <skinning_pars_vertex>', `#include <skinning_pars_vertex>
+          attribute vec3 aP1; attribute vec3 aP2; attribute vec4 aI1; attribute vec4 aI2; attribute vec4 aW1; attribute vec4 aW2; attribute vec3 aL; attribute float aC;
+          vec3 skinAt(vec3 p, vec4 i, vec4 w) { vec4 v = bindMatrix * vec4(p, 1.0); vec4 s = getBoneMatrix(i.x) * v * w.x + getBoneMatrix(i.y) * v * w.y + getBoneMatrix(i.z) * v * w.z + getBoneMatrix(i.w) * v * w.w; return (bindMatrixInverse * s).xyz; }`).replace('#include <skinning_vertex>', `#include <skinning_vertex>
+          { vec3 q1 = skinAt(aP1, aI1, aW1), q2 = skinAt(aP2, aI2, aW2), d = vec3(length(transformed - q1), length(q1 - q2), length(q2 - transformed));
+            vec3 e = step(vec3(1.6), d / max(aL, vec3(1e-4))) * step(vec3(0.006), d - aL);
+            if (max(e.x, max(e.y, e.z)) > 0.5) transformed = aC < 0.5 ? transformed : (aC < 1.5 ? q2 : q1); }`);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHead;').replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
           vec3 dc = diffuseColor.rgb; float mx = max(dc.r, max(dc.g, dc.b)) + 1e-4;
           float vis = ${gold ? 'smoothstep(0.2, 0.35, dc.g / mx) * (1.0 - smoothstep(0.72, 0.85, dc.g / mx)) * (1.0 - smoothstep(0.18, 0.3, dc.b / mx)) * step(0.5, dc.r / mx)' : 'smoothstep(0.08, 0.2, dc.b - max(dc.r, dc.g))'} * smoothstep(0.85, 0.97, vHead);
           roughnessFactor = mix(roughnessFactor, 0.02, vis); metalnessFactor = mix(metalnessFactor, 0.8, vis);`);
       };
-      o.material.customProgramCacheKey = () => 'freshS2v' + gold;
+      o.material.customProgramCacheKey = () => 'freshS2v' + gold + (CULL ? 'c' : '');
       return; }
     { const m0 = o.material; o.material = new THREE.MeshPhysicalMaterial({name: m0.name, map: m0.map, normalMap: m0.normalMap, clearcoat: 0.8, clearcoatRoughness: 0.12}); } // polished, clear-coated paint
     if (/visor/i.test(o.material.name)) { // reflective tinted glass, Halo-style
@@ -923,15 +929,6 @@ for (const [name, c] of Object.entries(CAST)) {
   const bones = {}; body.traverse(o => { if (o.isBone) bones[o.name.replace(/^mixamorig:?/, "")] = o; });
   const corr = src ? Object.entries(src.scene.userData.corr || {}).map(([bn, qa]) => [body.getObjectByName(bn), new THREE.Quaternion().fromArray(qa)]).filter(([b]) => b) : []; // keeps each model's own stance
   const pre = src ? Object.entries(src.scene.userData.pre || {}).map(([bn, qa]) => [body.getObjectByName(bn), new THREE.Quaternion().fromArray(qa)]).filter(([b]) => b) : []; // arms swing a little wider, clear of bulky hips
-  if (UNSTRETCH && src) { let sm; body.traverse(o => { if (o.isSkinnedMesh && !sm) sm = o; });
-    const g = sm && sm.geometry; if (g && !g.index && !g.userData.unstretched) { g.userData.unstretched = true; const P = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = P.count, bad = new Uint8Array(n / 3), v = new THREE.Vector3(), q = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], r = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-      for (const [wi, t] of [[1, 0], [1, 0.7], [1, 1.5], [1, 2.3], [0, 0.1], [0, 0.35], [0, 0.6], [0, 0.85]]) { idle.setEffectiveWeight(wi); walk.setEffectiveWeight(1 - wi); mixer.setTime(t); for (const [bn, cq] of corr) bn.quaternion.multiply(cq); body.updateMatrixWorld(true); sm.skeleton.update();
-        for (let f = 0; f < n / 3; f++) { if (bad[f]) continue; let mx = 0; for (let i = 0; i < 3; i++) { q[i].fromBufferAttribute(P, 3 * f + i); r[i].copy(q[i]); sm.applyBoneTransform(3 * f + i, r[i]); }
-          for (let i = 0; i < 3; i++) { const j = (i + 1) % 3, l0 = q[i].distanceTo(q[j]); if (l0 > 1e-4) mx = Math.max(mx, r[i].distanceTo(r[j]) / l0); } if (mx > 1.7) bad[f] = 1; } }
-      const dom = i => { let b = 0, w = -1; for (let k = 0; k < 4; k++) if (sw.getComponent(i, k) > w) { w = sw.getComponent(i, k); b = si.getComponent(i, k); } return b; }; let nb = 0;
-      for (let f = 0; f < n / 3; f++) if (bad[f]) { nb++; const d = [0, 1, 2].map(i => dom(3 * f + i)), keep = d[1] === d[2] ? 1 : 0;
-        for (let i = 0; i < 3; i++) if (i !== keep) for (let k = 0; k < 4; k++) { si.setComponent(3 * f + i, k, si.getComponent(3 * f + keep, k)); sw.setComponent(3 * f + i, k, sw.getComponent(3 * f + keep, k)); } }
-      si.needsUpdate = sw.needsUpdate = true; idle.setEffectiveWeight(1); walk.setEffectiveWeight(1); console.log('unstretch', name, nb); } }
   actors[name] = {name, fresh: !!src, corr, pre, root, body, mixer, idle, walk, bones, phase: Object.keys(actors).length * 1.37, yaw: 0, look: new THREE.Vector3(), headYaw: 0, headPitch: 0};
   if (RIGID && src) { let sm; body.traverse(o => { if (o.isSkinnedMesh && !sm) sm = o; }); // a dark undersuit inside the chest shell, riding the spine: a gap in the armour (the armpit when an arm lifts) shows cloth, not daylight
     const under = new THREE.MeshStandardMaterial({color: 0x1b1c20, roughness: 0.92, metalness: 0});
@@ -1226,10 +1223,6 @@ window.film = {
           scene.updateMatrixWorld(true); const rc = new THREE.Raycaster(new THREE.Vector3(s.pos[0], (s.pos[1] ?? groundY(s.pos[0], s.pos[2])) + 1.3, s.pos[2]), sunDir.clone().normalize(), 0.3, 80);
           a.root.userData.shade.value = rc.intersectObjects(SHADE_SOLIDS, false).length ? 0.5 : 1; } }
       a.root.updateMatrixWorld(true); // fresh head position for the look-at below (the last frame's is stale after a cut)
-      if (a.fresh && ARMOUT[name] && !s.pose && !(s.sit > 0)) { const V = THREE.Vector3, ch = a.bones.Spine2.getWorldPosition(new V()); // each upper arm swings out a little, away from the chest
-        for (const sd of ['Left', 'Right']) { const ab = a.bones[sd + 'Arm'], fb = a.bones[sd + 'ForeArm']; if (!ab || !fb) continue; const o = ab.getWorldPosition(new V()), cur = fb.getWorldPosition(new V()).sub(o).normalize(), out = o.clone().sub(ch); out.y = 0; if (out.lengthSq() < 1e-6) continue;
-          const want = cur.clone().addScaledVector(out.normalize(), ARMOUT[name]).normalize(), qw = new THREE.Quaternion().setFromUnitVectors(cur, want), pq = ab.parent.getWorldQuaternion(new THREE.Quaternion()), bq = ab.getWorldQuaternion(new THREE.Quaternion());
-          ab.quaternion.copy(pq.invert().multiply(qw.multiply(bq))); a.root.updateMatrixWorld(true); } }
       const B = a.bones, talk = s.talk || 0;
       // look at target with head/neck (game-style: whole helmet turns)
       if (s.look && !s.pose && s.look.every(Number.isFinite)) { // lying/falling bodies don't aim their heads
