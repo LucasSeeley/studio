@@ -1,0 +1,82 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "Raspy gravelly old Southern drill sergeant. Slow, deliberate drawl. Almost bored but still authoritative. Hits the last word of the line a little harder.",
+  "Pip": "Sweet, childlike, and a little weird. Soft and earnest. Slight upward inflection at the end of lines.",
+  "Fitz": "Exhausted deadpan. Flat delivery, minimal energy, like he's already done with the conversation.",
+  "Zane": "Cocky trash-talker. Confident, a little sharp, but still dry. Not excited.",
+  "Brick": "Deep, low voice. Talks naturally in a normal steady flow, like a real guy chatting: plain, simple and sincere. Never word by word, no pauses between words.",
+  "Jett": "Snitch energy. Slightly higher and quicker, but still controlled and dry."
+ },
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "delivery": "Talk like a real guy mid-conversation with someone standing right next to you: not performing, no announcer voice, no sing-song, stress the word a person would naturally stress, natural pauses only where a person would take them.",
+ "title": "S2 Short: Combat Roll",
+ "solo": true,
+ "takes": 2,
+ "lines": [
+  [
+   "p1",
+   "Pip",
+   "Watch this. Tactical roll.",
+   "quiet and confident, showing off to a buddy standing next to him, a tiny proud beat before 'Tactical roll'"
+  ],
+  [
+   "b1",
+   "Brick",
+   "...Hi.",
+   "deep and calm, one soft word after a long awkward silence, face to face with a stranger who just rolled up to him, not surprised, just polite"
+  ],
+  [
+   "p2",
+   "Pip",
+   "Wrong base.",
+   "quiet and matter-of-fact, very calm, like noting a small mistake, not embarrassed out loud"
+  ],
+  [
+   "j1",
+   "Jett",
+   "Did you just...",
+   "flat and dry, staring, trailing off in disbelief, not finishing the sentence"
+  ],
+  [
+   "p3",
+   "Pip",
+   "Recon.",
+   "instant, flat, totally confident, one word, as if that explains everything"
+  ]
+ ],
+ "only": [
+  "p1#1",
+  "p1#2",
+  "b1#1",
+  "b1#2",
+  "p2#1",
+  "p2#2",
+  "j1#1",
+  "j1#2",
+  "p3#1",
+  "p3#2"
+ ]
+}
