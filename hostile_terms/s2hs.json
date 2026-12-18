@@ -1,0 +1,134 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "Raspy gravelly old Southern drill sergeant. Slow, deliberate drawl. Almost bored but still authoritative. Hits the last word of the line a little harder.",
+  "Pip": "Sweet, childlike, and a little weird. Soft and earnest. Slight upward inflection at the end of lines.",
+  "Fitz": "Exhausted deadpan. Flat delivery, minimal energy, like he's already done with the conversation.",
+  "Zane": "Cocky trash-talker. Confident, a little sharp, but still dry. Not excited.",
+  "Brick": "Deep, low voice. Talks naturally in a normal steady flow, like a real guy chatting: plain, simple and sincere. Never word by word, no pauses between words.",
+  "Jett": "Snitch energy. Slightly higher and quicker, but still controlled and dry."
+ },
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "delivery": "Talk like a real guy mid-conversation with someone standing right next to you: not performing, no announcer voice, no sing-song, stress the word a person would naturally stress, natural pauses only where a person would take them.",
+ "title": "S2 Short: Hide and Seek",
+ "solo": true,
+ "takes": 2,
+ "lines": [
+  [
+   "r1",
+   "Ryze",
+   "Fitz. Where's Pip?",
+   "flat, walking up, mildly annoyed, not shouting"
+  ],
+  [
+   "f1",
+   "Fitz",
+   "Hiding.",
+   "flat, not looking up, bored"
+  ],
+  [
+   "r2",
+   "Ryze",
+   "From what?",
+   "flat, a little suspicious"
+  ],
+  [
+   "f2",
+   "Fitz",
+   "You. He says he's the best hider on the base.",
+   "deadpan, tired, like he's heard it all day"
+  ],
+  [
+   "r3",
+   "Ryze",
+   "He's behind the flag.",
+   "flat, after a long look, not impressed"
+  ],
+  [
+   "f3",
+   "Fitz",
+   "Yep.",
+   "flat, one word"
+  ],
+  [
+   "r4",
+   "Ryze",
+   "The flag is two inches wide.",
+   "slow, flat, pointing out the obvious"
+  ],
+  [
+   "p1",
+   "Pip",
+   "He can't see me.",
+   "a loud whisper to himself, thrilled, sure of it"
+  ],
+  [
+   "f4",
+   "Fitz",
+   "He can hear you.",
+   "flat, deadpan"
+  ],
+  [
+   "p2",
+   "Pip",
+   "He can't hear me either.",
+   "a loud whisper, completely confident"
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Well, damn. Where could he be.",
+   "flat, giving up, playing along with zero effort, no question in his voice"
+  ],
+  [
+   "p3",
+   "Pip",
+   "Best hider on the base.",
+   "a proud whisper to himself"
+  ]
+ ],
+ "only": [
+  "r1#1",
+  "r1#2",
+  "f1#1",
+  "r2#1",
+  "r2#2",
+  "f2#1",
+  "r3#1",
+  "r3#2",
+  "f3#1",
+  "r4#1",
+  "r4#2",
+  "p1#1",
+  "p1#2",
+  "f4#1",
+  "p2#1",
+  "p2#2",
+  "r5#1",
+  "r5#2",
+  "p3#1",
+  "p3#2"
+ ]
+}
