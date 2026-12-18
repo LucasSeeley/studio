@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), {spawn, execFileSync} = requir
 const {chromium} = require('playwright');
 const ep = require(path.resolve(process.argv[2]));
 const STILLS = process.argv.includes('--stills');
-const VERT = process.argv.includes('--vertical'); // tall 9:16 cut for TikTok/Shorts: same shots, framed tighter around the middle
+const VERT = process.argv.includes('--vertical') && !process.argv.includes('--landscape'); // --landscape (in a matrix row's x) wins: the 16:9 cut for YouTube // tall 9:16 cut for TikTok/Shorts: same shots, framed tighter around the middle
 const S2 = !!process.env.S2; // season 2 look: film_s2.html, full HD, a slow push and a breath of handheld on every shot, word-by-word captions
 const [VW, VH] = VERT ? (S2 ? [1080, 1920] : [720, 1280]) : (S2 ? [1920, 1080] : [1280, 720]);
 // the phone cut uses its own hand-picked framings: beat.v names a camera in ep.vcams (fov as given); beats without one keep their wide shot, untouched
@@ -311,7 +311,14 @@ function wordCaptions(ts, esc, TX) {
   }
   const audio = soundtrack();
   const tsh = S2 ? ':shadowcolor=black@0.55:shadowx=3:shadowy=3' : '';
-  const title = ep.title ? [`drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='HOSTILE TERMS':fontsize=${Math.round((VERT ? 62 : 92) * VW / (VERT ? 720 : 1280))}${tsh}:fontcolor=white:x=(w-tw)/2:y=(h-th)/2-40:enable='between(t,${ep.title.at},${TOTAL})'${S2 ? `:alpha='min(1,(t-${ep.title.at})/0.08)'` : ''}`,
+  // season 2 end card (Lucas, Dec 18): just HOSTILE TERMS, no season line, in Black Ops One (SIL OFL, web/fonts): HOSTILE slams in on the outro hit, TERMS in gold on the thud
+  const BOF = path.resolve('web/fonts/BlackOpsOne-Regular.ttf'), BOS = `:borderw=${Math.round(VW / 270)}:bordercolor=black@0.55:shadowcolor=black@0.6:shadowx=${Math.round(VW / 216)}:shadowy=${Math.round(VW / 180)}`;
+  const s2title = () => { const at = ep.title.at, at2 = at + 0.72, fs = VERT ? Math.round(VW * 0.185) : Math.round(VH * 0.15), gap = Math.round(fs * 0.06);
+    return VERT ? [`drawtext=fontfile=${BOF}:text='HOSTILE':fontsize=${fs}${BOS}:fontcolor=white:x=(w-tw)/2:y=h/2-th-${gap}:enable='between(t,${at},${TOTAL})':alpha='min(1,(t-${at})/0.06)'`,
+        `drawtext=fontfile=${BOF}:text='TERMS':fontsize=${fs}${BOS}:fontcolor=0xd9a91c:x=(w-tw)/2:y=h/2+${gap}:enable='between(t,${at2},${TOTAL})':alpha='min(1,(t-${at2})/0.06)'`]
+      : [`drawtext=fontfile=${BOF}:text='HOSTILE':fontsize=${fs}${BOS}:fontcolor=white:x=(w-1.8008*tw-${Math.round(fs * 0.26)})/2:y=(h-th)/2:enable='between(t,${at},${TOTAL})':alpha='min(1,(t-${at})/0.06)'`,
+        `drawtext=fontfile=${BOF}:text='TERMS':fontsize=${fs}${BOS}:fontcolor=0xd9a91c:x=(w+0.2488*tw+${Math.round(fs * 0.26)})/2:y=(h-th)/2:enable='between(t,${at2},${TOTAL})':alpha='min(1,(t-${at2})/0.06)'`]; };
+  const title = ep.title && S2 ? s2title() : ep.title ? [`drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='HOSTILE TERMS':fontsize=${Math.round((VERT ? 62 : 92) * VW / (VERT ? 720 : 1280))}${tsh}:fontcolor=white:x=(w-tw)/2:y=(h-th)/2-40:enable='between(t,${ep.title.at},${TOTAL})'${S2 ? `:alpha='min(1,(t-${ep.title.at})/0.08)'` : ''}`,
     `drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans${S2 ? '-Bold' : ''}.ttf:text='${S2 ? ep.title.sub.toUpperCase() : ep.title.sub}':fontsize=${Math.round((VERT ? 30 : 40) * VW / (VERT ? 720 : 1280) * (S2 ? 1.35 : 1))}${tsh}:fontcolor=0xd9a91c:x=(w-tw)/2:y=(h-th)/2+${S2 ? Math.round(VH * 0.045) : 60}:enable='between(t,${ep.title.at + 0.4},${TOTAL})'${S2 ? `:alpha='min(1,(t-${ep.title.at + 0.4})/0.1)'` : ''}`] : [];
   const cards = ep.beats.filter(b => b.text).map(b => `drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='${b.text}':fontsize=54:fontcolor=white:x=(w-tw)/2:y=(h-th)/2:enable='between(t,${b.start.toFixed(2)},${(b.start + b.len).toFixed(2)})'`);
   // burned-in captions (most TikTok viewers watch muted): speaker name in gold, the line in white, above the app's buttons
