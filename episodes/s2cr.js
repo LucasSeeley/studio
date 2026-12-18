@@ -25,17 +25,17 @@ const F = [-15.4, null, 2.0];           // Fitz, a step back and to the side, wa
 // ---------- the montage roll: in front of the big rock, on the flat sand south of it ----------
 const PM = [-5.3, null, 8.5], PM1 = east(PM, RDZ);
 // ---------- Bolt: in front of their sandbag wall (its face at x 18.44, the door behind it) ----------
-const B = [17.7, null, 0.3];            // Brick, standing guard, facing west
-const PE = [17.1, null, 0.3];           // where Pip comes up: nose to nose with Brick
+const B = [17.7, null, -0.8];           // Brick, standing guard in front of the sandbags, facing west (off the props' line, so the near tool chest stays below frame)
+const PE = [17.1, null, -0.8];           // where Pip comes up: nose to nose with Brick
 const PS = east(PE, -RDZ);              // where that roll starts
 const PB = east(PE, BDZ);               // after one roll back
 const PB2 = east(PB, BDZ);              // after the second
-const J = [16.0, null, -1.6];           // Jett, a few steps off, on the near side of the wall's end
-const JL = [16.9, 1.3, 0.3];            // where Jett looks: the two of them
+const ROOF = 3.52, J = [21.3, ROOF, -2.0]; // Jett up on Bolt's roof, the same spot as in the stealth short
+const JL = [17.4, 1.2, -0.8];           // where Jett looks: down at the two of them
 
 const fitz = {pos: F, yaw: 1.9, look: 'Pip'};
 const brick = {pos: B, yaw: -PI / 2, look: hd(PE, -0.15)};
-const jett = {pos: J, yaw: yawTo(J, JL), look: JL};
+const jett = {pos: J, yaw: yawTo(J, JL) + 0.25, look: JL}; // turned a touch toward the camera side
 const pipK = {pos: PA, yaw: PI / 2, look: hd(F)};
 
 const ep = module.exports = {
@@ -47,28 +47,28 @@ const ep = module.exports = {
     mont1: {Pip: {pos: PM, yaw: PI / 2}},
     mont2: {Pip: {pos: PM1, yaw: PI / 2}},
     // Brick on guard looking out west, then at the thing that just rolled up to him
-    arrive: {Brick: {...brick, look: [[0, hd([8, null, 0.6], -0.3)], [0.55, hd(PE, -0.15)]]}, Jett: {...jett, look: [[0, hd([8, null, 0.6], -0.3)], [0.8, JL]]}, Pip: {pos: PS, yaw: PI / 2}},
+    arrive: {Brick: {...brick, look: [[0, hd([8, null, -0.4], -0.3)], [0.55, hd(PE, -0.15)]]}, Jett: {...jett, look: [[0, [8, 1.2, -0.4]], [0.8, JL]]}, Pip: {pos: PS, yaw: PI / 2}},
     nose: {Brick: brick, Jett: jett, Pip: {pos: PE, yaw: PI / 2, look: hd(B, -0.05)}},
-    back: {Brick: {...brick, look: [[0, hd(PE, -0.15)], [1.4, hd(PB, -0.5)], [2.6, hd(PB, -0.05)]]}, Jett: {...jett, look: [[0, JL], [1.6, hd(PB, -0.2)]]}, Pip: {pos: PE, yaw: PI / 2}},
-    after: {Brick: {...brick, look: hd(PB)}, Jett: {...jett, look: hd(PB)}, Pip: {pos: PB, yaw: PI / 2, look: [[0, hd(B)], [0.2, hd(J)]]}},
-    back2: {Brick: {...brick, look: [[0, hd(PB)], [1.5, hd(PB2, -0.5)]]}, Jett: {...jett, look: [[0, hd(PB)], [1.7, hd(PB2, -0.4)]]}, Pip: {pos: PB, yaw: PI / 2}},
+    back: {Brick: {...brick, look: [[0, hd(PE, -0.15)], [1.4, hd(PB, -0.5)], [2.6, hd(PB, -0.05)]]}, Jett: {...jett, look: [[0, JL], [1.6, [PB[0], 0.8, PB[2]]]]}, Pip: {pos: PE, yaw: PI / 2}},
+    after: {Brick: {...brick, look: hd(PB)}, Jett: {...jett, look: [PB[0], 1.3, PB[2]]}, Pip: {pos: PB, yaw: PI / 2, look: [[0, hd(B)], [0.35, [J[0], J[1] + 1.6, J[2]]]]}},
+    back2: {Brick: {...brick, look: [[0, hd(PB)], [1.5, hd(PB2, -0.5)]]}, Jett: {...jett, look: [[0, [PB[0], 1.3, PB[2]]], [1.7, [PB2[0], 0.6, PB2[2]]]]}, Pip: {pos: PB, yaw: PI / 2}},
   },
   filmQ: '&rigid=1&legrigid=1', // rigid armour plates, the undersuit and the hip/waist plate fixes: the rolls fold the whole body
   cams: {
     // Pip and Fitz, both full body, from the south-east: Pip a little deeper, Fitz nearer. Pip's roll carries him out of frame right.
-    two: aim([-11.6, 1.35, 6.6], [-14.9, 0.95, 1.4], 30),
+    two: aim([-11.3, 1.35, 7.2], [-15.0, 0.85, 1.4], 42), // vertical frame: Fitz left, Pip right, both full body
     // Fitz alone, staring after him
     fitz_cu: aim([-12.0, 1.5, 3.8], hd(F, -0.12), 13),
     // the montage: tiny Pip rolling across the flat sand in front of the big rock, left to right
-    mont: aim([-1.8, 1.4, 19.0], [-1.8, 1.0, 8.5], 30),
-    // Bolt, from a little above so the concrete barrier in front stays below frame: Brick on guard, Pip tumbles in from the left
-    bolt_w: aim([14.4, 2.3, 7.4], [15.7, 0.8, 0.3], 34),
+    mont: aim([-1.8, 1.7, 22.5], [-1.8, 0.9, 8.5], 48), // wide enough to hold both rolls
+    // Bolt, from the south-east, a little above (clear of the wrecked tank and the barrels): Brick on guard right of centre, Pip tumbles in from the left
+    bolt_w: aim([18.0, 2.4, 6.4], [16.8, 0.8, -0.8], 40),
     // the nose-to-nose profile two-shot, waist up
-    nose: aim([17.35, 1.5, 4.7], [17.4, 1.4, 0.3], 20),
-    // Jett, flat, from his side
-    jett_s: aim([16.6, 1.5, 4.0], hd(J, -0.1), 16),
+    nose: aim([17.4, 1.5, 3.6], [17.4, 1.38, -0.8], 22),
+    // Jett on the roof, from the ground below (his line comes down from above)
+    jett_s: aim([15.4, 1.8, 2.6], [J[0], J[1] + 1.45, J[2]], 20),
     // Pip, back from Brick, explaining himself
-    pip_s: aim([14.0, 1.5, 3.6], hd(PB, -0.15), 18),
+    pip_s: aim([16.0, 1.55, 1.6], hd(PB, -0.2), 26),
   },
   beats: [],
 };
