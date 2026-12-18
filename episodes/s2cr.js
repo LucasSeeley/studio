@@ -72,6 +72,9 @@ const ep = module.exports = {
     jett_s: aim([15.4, 1.8, 2.6], [J[0], J[1] + 1.45, J[2]], 20),
     // Pip, back from Brick, explaining himself
     pip_s: aim([16.1, 1.55, 0.5], hd(PB, -0.2), 26),
+    // the last roll: Pip side-on in the middle of the canyon floor (the wrecked tank behind the camera), facing Bolt's base, rolling
+    // slowly backward out of frame left; we hold on the empty sand for a beat
+    out: aim([14.6, 1.6, 2.4], [14.0, 0.85, -1.9], 40),
   },
   beats: [],
 };
@@ -92,6 +95,6 @@ ep.beats = [
   {shot: 'bolt_w', stage: 'back', dur: BD + 0.25, acts: backAct(0.1), thuds: [1.25]},         // he rolls slowly backward, away from Brick
   Ln('j1', 'jett_s', 'after', {pre: 0.25, post: 0.3}),                                        // "Did you just..."
   Ln('p3', 'pip_s', 'after', {pre: 0.05, post: 0.45}),                                        // "Recon."
-  {shot: 'bolt_w', stage: 'back2', dur: BD + 0.7, acts: backAct(0.1), thuds: [1.25]},         // and rolls back out the way he came, both of them watching
+  {shot: 'out', stage: 'back2', dur: BD + 0.7, acts: backAct(0.1), thuds: [1.25]},            // and rolls back out the way he came, out of frame left; hold on the empty sand
 ];
 ep.vcams = ep.cams;
