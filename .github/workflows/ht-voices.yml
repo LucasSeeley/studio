@@ -3,6 +3,7 @@ name: ht-voices
 on:
   push:
     branches: [ht-voices]
+    paths-ignore: ["hostile_terms/music/**", ".github/workflows/ht-music.yml"]
 permissions:
   contents: write
 jobs:

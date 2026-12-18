@@ -1,0 +1,37 @@
+# Makes Hostile Terms theme-song takes with the open-source ACE-Step 1.5 model on the runner's CPU
+# whenever hostile_terms/music changes on this branch; audio goes to branch ht-music-out.
+name: ht-music
+on:
+  push:
+    branches: [ht-voices]
+    paths: ["hostile_terms/music/**"]
+permissions:
+  contents: write
+jobs:
+  music:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Room on disk
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: ACE-Step 1.5
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          git clone --depth 1 https://github.com/ACE-Step/ACE-Step-1.5.git $HOME/ace
+          cd $HOME/ace && $HOME/.local/bin/uv sync 2>&1 | tail -5; df -h /
+      - name: Takes
+        working-directory: hostile_terms/music
+        env:
+          ACE_ROOT: /home/runner/ace
+          OUT: /home/runner/music_out
+          JOB: ${{ github.workspace }}/hostile_terms/music/job.json
+        run: |
+          cd $HOME/ace && $HOME/.local/bin/uv run python $GITHUB_WORKSPACE/hostile_terms/music/gen.py
+        continue-on-error: true
+      - if: always()
+        run: |
+          mkdir -p $HOME/music_out && cd $HOME/music_out && ls -la
+          git init -q -b ht-music-out && git add . && git -c user.name=studio-bot -c user.email=studio-bot@users.noreply.github.com commit -qm music
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:ht-music-out
