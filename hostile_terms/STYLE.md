@@ -147,3 +147,6 @@ Every shot is planned with the script, line by line, around who is talking and w
 - Shorts must make him lose his breath laughing. "Cute funny" (Combat Roll) isn't enough: each short needs a big physical gag and a hard punchline.
 - Every wave, point or raise ramps in over about half a second (never a stage that starts at wave 1). The posted stealth short's wave started fully up, so the arm popped.
 - Render arm raises with filmQ '&natarm=1': the shoulder leads, the forearm follows a beat behind, the collarbone lifts with the arm and the elbow keeps a soft bend.
+- Shorts humor bar (Lucas, Dec 18 call): "fucking dirty", "young adult, late teen type of humor". Not "little child's play humor", not boring adult humor. "Don't tone it down."
+- But no "group chat energy": gossipy he-said relays are cringe.
+- One simple setup with few props. No hit-for-hit back-and-forth loop. Never reuse the same insult twice in one short. No soft "clever word" endings like "Diplomacy".
