@@ -196,7 +196,7 @@ const ep = module.exports = {
     // scene 2: Bolt's side. Every camera south-east
     b_est: aim([19.5, 2.5, -4.6], [7.8, 1.5, 0.3], 38),                    // from up the line, clear of the tank
     b_grp: two('Zane', 'Jett', C2, S2, {ang: 20, fov: 26, pad: 1.4}),
-    zane_2: single('Zane', C2, B2, S2, MS), zane_2c: single('Zane', C2, B2, S2, CU), zane_2j: lock(sgl(Z2, J2, S2, {...MS, ang: 55})),                       // swung clear of the tank's fender
+    zane_2: single('Zane', C2, B2, S2, {...MS, ang: 40}), zane_2c: single('Zane', C2, B2, S2, {...CU, ang: 40}), zane_2j: lock(sgl(Z2, J2, S2, {...MS, ang: 55})),                       // zane_2/2c swung round so the flagpole in his hand clears his chest and visor (Dec 18); zane_2j swung clear of the tank's fender
     jett_2: single('Jett', C2, Z2, S2, MS), jett_2c: single('Jett', C2, Z2, S2, CU),
     brick_2: single('Brick', C2, Z2, S2, MS), brick_2c: single('Brick', C2, Z2, S2, CU),
     jett_o2: ots('Jett', 'Zane', C2, S2, OT2),
