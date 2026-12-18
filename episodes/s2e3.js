@@ -60,6 +60,7 @@ function two(a, b, cast, S, {ang = 25, fov = 26, drop = 0.4, h = -0.15, pad = 0.
   return {pos: [M[0] + cx * dist, M[1] + h, M[2] + cz * dist], look: [M[0], M[1] - drop, M[2]], fov, push: 0, focus: dist, locked: true};
 }
 const lock = c => ({...c, push: 0, locked: true});
+const OT2 = {back: 2.0, side: 1.35}, OTC = {back: 1.6, side: 1.5, fov: 20}; // over-the-shoulder spacing tested in Ep 2: the near shoulder stays a soft edge, not half the frame
 function walker(pts, speed = 1.35) {
   const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[2] - pts[i][2])), total = seg.reduce((a, b) => a + b, 0);
   const at = d => { d = Math.max(0, Math.min(total, d)); for (let i = 0; i < seg.length; i++) { if (d <= seg[i] || i === seg.length - 1) { const k = seg[i] ? Math.min(1, d / seg[i]) : 1; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, null, pts[i][2] + (pts[i + 1][2] - pts[i][2]) * k]; } d -= seg[i]; } };
@@ -84,14 +85,14 @@ const P3 = [-8.7, null, 2.4];                  // Pip back on the ground, west o
 const kflag = {flag_k: {pos: KF, rot: 0.3}};
 const C1 = {Ryze: R1, Fitz: F1, Pip: P1}, C1p = {Ryze: R1p, Fitz: F1, Pip: P1}, C3a = {Ryze: R1p, Fitz: F1, Pip: PL}, C3 = {Ryze: R1p, Fitz: F1, Pip: P3};
 const TEAM1 = mid(F1, P1);
-const k1 = {Ryze: {pos: R1, yaw: yawTo(R1, TEAM1), hold: 'flag_k', idleLook: 'speaker'}, Fitz: {pos: F1, yaw: yawTo(F1, R1), idleLook: 'speaker'}, Pip: {pos: P1, yaw: yawTo(P1, R1), idleLook: 'speaker'}};
-const k1p = {props: kflag, Ryze: {pos: R1p, yaw: yawTo(R1p, TEAM1) + 0.5, idleLook: 'speaker'}, Fitz: {pos: F1, yaw: yawTo(F1, R1p), idleLook: 'speaker'}, Pip: {pos: P1, yaw: yawTo(P1, R1p), idleLook: 'speaker'}};
-const k3a = {props: kflag, Ryze: {pos: R1p, yaw: yawTo(R1p, PL), look: 'Pip'}, Fitz: {pos: F1, yaw: yawTo(F1, PL), look: 'Pip'}, Pip: {pos: PL, yaw: yawTo(PL, [0, 0, 0]), look: hd(R1p)}};
+const k1 = {Ryze: {pos: R1, yaw: yawTo(R1, TEAM1), hold: 'flag_k', idleLook: 'speaker'}, Fitz: {pos: F1, yaw: yawTo(F1, R1), idleLook: 'speaker'}, Pip: {pos: P1, yaw: yawTo(P1, R1) - 0.45, idleLook: 'speaker'}}; // Pip's body opens a little toward the open side, so his single sees his face
+const k1p = {props: kflag, Ryze: {pos: R1p, yaw: yawTo(R1p, TEAM1) + 0.5, idleLook: 'speaker'}, Fitz: {pos: F1, yaw: yawTo(F1, R1p), idleLook: 'speaker'}, Pip: {pos: P1, yaw: yawTo(P1, R1p) - 0.45, idleLook: 'speaker'}};
+const k3a = {props: kflag, Ryze: {pos: R1p, yaw: yawTo(R1p, PL), look: 'Pip'}, Fitz: {pos: F1, yaw: yawTo(F1, PL), look: 'Pip'}, Pip: {pos: PL, yaw: yawTo(PL, R1p), look: hd(R1p)}}; // up on the ledge, turned to answer Ryze
 const k3t = {props: kflag, Ryze: {pos: R1p, yaw: yawTo(R1p, P3), look: 'Pip'}, Fitz: {pos: F1, yaw: yawTo(F1, P3), look: 'Pip'}, Pip: {pos: P3, yaw: yawTo(P3, R1p), look: 'Ryze'}};
 const backYaw = (a, b) => lt => a + (b - a) * ease((lt - 0.15) / 1.0);
 const k3turn = {Ryze: {pos: R1p, yaw: backYaw(yawTo(R1p, P3), yawTo(R1p, KF) + 2 * PI * (yawTo(R1p, KF) < yawTo(R1p, P3) - PI ? 1 : 0)), look: lt => lt < 0.6 ? hd(P3) : top(KF, 1.4)},
   Fitz: k3t.Fitz, Pip: k3t.Pip}; // the flag is gone: no props
-const k3 = {Ryze: {pos: R1p, yaw: yawTo(R1p, F1) + 0.5, idleLook: 'speaker'}, Fitz: {pos: F1, yaw: yawTo(F1, R1p), idleLook: 'speaker'}, Pip: {pos: P3, yaw: yawTo(P3, R1p), idleLook: 'speaker'}};
+const k3 = {Ryze: {pos: R1p, yaw: yawTo(R1p, F1) + 0.5, idleLook: 'speaker'}, Fitz: {pos: F1, yaw: yawTo(F1, R1p), idleLook: 'speaker'}, Pip: {pos: P3, yaw: yawTo(P3, R1p) - 0.45, idleLook: 'speaker'}};
 
 // ---------- scenes 2 and 4: Bolt's side (east). Cameras south-east ----------
 const BF = [4.9, null, -0.6];
@@ -104,9 +105,9 @@ const b2p = {props: lean(0.16), Zane: {pos: Z2, yaw: yawTo(Z2, B2), idleLook: 's
 const tiltK = lt => 0.34 - 0.18 * ease((lt - 0.7) / 1.3);
 const b2plant = {props: {flag_b: {pos: BF, rot: -0.4, tilt: tiltK}}, Zane: b2p.Zane, Jett: b2p.Jett,
   Brick: {pos: B2, yaw: yawTo(B2, BF), look: top(BF, 1.6), point: lt => ease((lt - 0.3) / 0.4) * (1 - ease((lt - 2.1) / 0.4)), pointAt: lt => { const t = tiltK(lt); return [BF[0] - Math.sin(t) * 1.2 * Math.cos(-0.4), gy(BF) + 1.2 * Math.cos(t), BF[2] + Math.sin(t) * 1.2 * Math.sin(-0.4)]; }}};
-const Z4 = [7.4, null, 0.4], B4 = [9.0, null, 1.6], J4 = [9.6, null, -0.9];
+const Z4 = [7.0, null, -1.6], B4 = [9.2, null, -0.6], J4 = [9.6, null, -3.0], S4 = [13, 0, -10]; // up on the north side, clear of the tank; cameras north-east
 const C4 = {Zane: Z4, Brick: B4, Jett: J4};
-const b4 = {props: lean(0.16), Zane: {pos: Z4, yaw: yawTo(Z4, B4), idleLook: 'speaker'}, Brick: {pos: B4, yaw: yawTo(B4, Z4), idleLook: 'speaker'}, Jett: {pos: J4, yaw: yawTo(J4, Z4) + 0.6, hold: 'file', eat: 0.45, look: hd(J4, -0.9)}};
+const b4 = {props: lean(0.16), Zane: {pos: Z4, yaw: yawTo(Z4, B4), idleLook: 'speaker'}, Brick: {pos: B4, yaw: yawTo(B4, Z4), idleLook: 'speaker'}, Jett: {pos: J4, yaw: yawTo(J4, Z4) - 0.6, hold: 'file', eat: 0.45, look: hd(J4, -0.9)}};
 const zTurn = (() => { const a = yawTo(Z4, B4), b0 = yawTo(Z4, BF); const b = b0 - a > PI ? b0 - 2 * PI : b0 - a < -PI ? b0 + 2 * PI : b0; return backYaw(a, b); })();
 const b4turn = {Zane: {pos: Z4, yaw: zTurn, look: lt => lt < 0.6 ? hd(B4) : top(BF, 1.4)}, Brick: b4.Brick, Jett: b4.Jett};
 const b4g = {Zane: {pos: Z4, yaw: yawTo(Z4, BF), idleLook: 'speaker'}, Brick: {pos: B4, yaw: yawTo(B4, Z4), idleLook: 'speaker'}, Jett: {pos: J4, yaw: yawTo(J4, Z4), idleLook: 'speaker'}};
@@ -178,47 +179,48 @@ const ep = module.exports = {
     k_two: two('Ryze', 'Fitz', C1, S1, {ang: 30, fov: 24, pad: 1.0}),
     ryze_1: single('Ryze', C1, TEAM1, S1, MS), ryze_1c: single('Ryze', C1, TEAM1, S1, CU),
     fitz_1: single('Fitz', C1, R1, S1, MS), fitz_1c: single('Fitz', C1, R1, S1, CU),
-    pip_1: single('Pip', C1, R1, S1, MS), pip_1c: single('Pip', C1, R1, S1, CU),
+    pip_1: lock(sgl(P1, R1, S1, {...MS, ang: 62})), pip_1c: lock(sgl(P1, R1, S1, {...CU, ang: 62})), // swung well round: straight on sits inside the ledge
+    pip_fe: ots('Pip', 'Fitz', C1, [-3, 0, -6], OT2), pip_fw: ots('Pip', 'Fitz', C1p, S1, OT2), // over Fitz's shoulder, each on the side Fitz's own shot was taken from
     k_plant: aim([-10.3, 1.55, 4.9], [-5.5, 1.45, 0.1], 26),             // Ryze beside his flag, the rock behind
     ryze_p: single('Ryze', C1p, TEAM1, S1, MS),
-    pip_p: single('Pip', C1p, R1p, S1, MS, KF), fitz_p: single('Fitz', C1p, P1, S1, MS, P1), pip_pc: single('Pip', C1p, R1p, S1, CU, KF),
+    pip_p: lock(sgl(P1, R1p, S1, {...MS, ang: 62})), fitz_p: single('Fitz', C1p, P1, S1, MS, P1), pip_pc: lock(sgl(P1, R1p, S1, {...CU, ang: 62})),
     // scene 3: Pip up on the ledge against the rock, then down; Ryze turns his back on the flag to deal with him
-    k3_wide: aim([-13.5, 2.4, 9.6], [-5.0, 2.2, 1.4], 30),
+    k3_wide: aim([-14.6, 2.0, 11.9], [-5.1, 2.2, 1.7], 32),                // Ryze below, Pip up on the ledge; Fitz out of frame
     ryze_3: single('Ryze', C3a, PL, S1, MS), ryze_3c: single('Ryze', C3a, PL, S1, CU),
-    pip_l: aim([-7.4, 2.9, 7.4], hd(PL, -0.25), 16),
+    pip_l: aim([-8.8, 2.5, 2.65], hd(PL, -0.25), 16),                        // looking up at him on the ledge, his face to Ryze
     k3_two: two('Ryze', 'Pip', C3, S1, {ang: 20, fov: 22, pad: 0.9}),
-    k3_back: aim([-8.5, 1.95, 1.75], [-4.95, 1.4, -0.3], 24, {fg: 'Ryze'}), // over Ryze's shoulder: the empty crack
+    k3_back: aim([-7.09, hd(R1p)[1] + 0.05, 2.12], [-5.05, gy(KF) + 0.85, -0.15], 24, {fg: 'Ryze'}), // over Ryze's shoulder: the empty crack
     ryze_k: single('Ryze', C3, F1, S1, MS, F1), ryze_kc: single('Ryze', C3, F1, S1, CU, F1),
     fitz_k: single('Fitz', C3, R1p, S1, MS), fitz_kc: single('Fitz', C3, R1p, S1, CU),
-    pip_k: single('Pip', C3, R1p, S1, MS), ryze_ko: ots('Ryze', 'Fitz', C3, S1), fitz_ko: ots('Fitz', 'Ryze', C3, S1),
+    pip_k: lock(sgl(P3, R1p, S1, {...MS, ang: 62})), ryze_ko: ots('Ryze', 'Fitz', C3, S1), fitz_ko: ots('Fitz', 'Ryze', C3, S1),
     // scene 2: Bolt's side. Every camera south-east
-    b_est: aim([15.4, 2.3, 8.9], [6.8, 1.5, -0.1], 34),
+    b_est: aim([19.5, 2.5, -4.6], [7.8, 1.5, 0.3], 38),                    // from up the line, clear of the tank
     b_grp: two('Zane', 'Jett', C2, S2, {ang: 20, fov: 26, pad: 1.4}),
-    zane_2: single('Zane', C2, B2, S2, MS), zane_2c: single('Zane', C2, B2, S2, CU), zane_2j: single('Zane', C2, J2, S2, MS, J2),
+    zane_2: single('Zane', C2, B2, S2, MS), zane_2c: single('Zane', C2, B2, S2, CU), zane_2j: lock(sgl(Z2, J2, S2, {...MS, ang: 55})),                       // swung clear of the tank's fender
     jett_2: single('Jett', C2, Z2, S2, MS), jett_2c: single('Jett', C2, Z2, S2, CU),
     brick_2: single('Brick', C2, Z2, S2, MS), brick_2c: single('Brick', C2, Z2, S2, CU),
-    zane_o2: ots('Zane', 'Jett', C2, S2), jett_o2: ots('Jett', 'Zane', C2, S2),
-    b_plant: aim([10.6, 1.55, 4.6], [5.7, 1.45, -0.15], 26),
+    jett_o2: ots('Jett', 'Zane', C2, S2, OT2),
+    b_plant: aim([6.3, 1.7, -8.0], [5.5, 1.35, -0.1], 30),                 // from the north: Brick's face and the flag he's straightening
     // scene 4
-    b4_two: two('Zane', 'Brick', C4, S2, {ang: 20, fov: 22, pad: 0.9}),
-    zane_4: single('Zane', C4, B4, S2, MS), brick_4: single('Brick', C4, Z4, S2, MS), jett_4: single('Jett', C4, Z4, S2, MS),
-    b4_back: aim([8.9, 1.95, 1.4], [4.95, 1.4, -0.6], 24, {fg: 'Zane'}),
-    zane_4b: single('Zane', C4, BF, S2, CU, BF), jett_4b: single('Jett', C4, Z4, S2, MS),
+    b4_two: two('Zane', 'Brick', C4, S4, {ang: 20, fov: 30, pad: 0.9}),
+    zane_4: single('Zane', C4, B4, S4, MS), brick_4: single('Brick', C4, Z4, S4, MS), jett_4: lock(sgl(J4, Z4, S4, {...MS, ang: 60})),
+    b4_back: aim([7.69, hd(Z4)[1] + 0.08, -2.93], [5.05, gy(BF) + 0.85, -0.45], 24, {fg: 'Zane'}),
+    zane_4b: single('Zane', C4, BF, S4, CU, BF), jett_4b: lock(sgl(J4, Z4, S4, {...MS, ang: 60})),
     // scene 5: the meeting round the side of the rock
-    rock_w: aim([-1.2, 3.8, 27.5], [0, 1.4, 9.0], 40),
+    rock_w: aim([0, 3.6, 31], [0, 1.4, 8.5], 40),                           // far enough back that both teams walk into frame
     knack_g: aim([3.4, 1.6, 18.4], [-3.2, 1.05, 9.4], 24), bolt_g: aim([-3.4, 1.6, 18.4], [3.2, 1.05, 9.4], 24),
     ryze_5: single('Ryze', C5, sp.Zane, S5, MS), ryze_5c: single('Ryze', C5, sp.Zane, S5, CU),
     zane_5: single('Zane', C5, sp.Ryze, S5, MS), zane_5c: single('Zane', C5, sp.Ryze, S5, CU),
     fitz_5: single('Fitz', C5, sp.Ryze, S5, MS, sp.Jett), jett_5: single('Jett', C5, sp.Fitz, S5, MS),
     pip_5: single('Pip', C5, sp.Ryze, S5, MS, sp.Brick), pip_5c: single('Pip', C5, sp.Fitz, S5, CU, sp.Fitz),
     brick_5: single('Brick', C5, sp.Zane, S5, MS, sp.Pip),
-    rz_two5: two('Ryze', 'Zane', C5, S5, {ang: 0, fov: 22, pad: 1.0, drop: 0.35}),
+    rz_two5: two('Ryze', 'Zane', C5, S5, {ang: 0, fov: 30, pad: 0.8, drop: 0.5, h: 0.9}), // raised so the dune doesn't hide them
     // the four "Shut up, Fitz"s: each one turns on him in his own single
     ryze_f: single('Ryze', C5, sp.Fitz, S5, MS, sp.Fitz), zane_f: single('Zane', C5, sp.Fitz, S5, MS, sp.Fitz),
     jett_f: single('Jett', C5, sp.Fitz, S5, MS, sp.Fitz), brick_f: single('Brick', C5, sp.Fitz, S5, MS, sp.Fitz),
     fitz_5c: single('Fitz', C5, sp.Ryze, S5, CU, sp.Jett),
     // scene 6: guard duty
-    g_est: aim([0, 3.0, 20.5], [0, 1.6, 6.0], 32),
+    g_est: aim([0, 3.2, 26.5], [0, 1.5, 6.0], 36),
     g_two: two('Pip', 'Brick', C6g, S5, {ang: 0, fov: 24, pad: 1.0, drop: 0.3}),
     ryze_6: single('Ryze', C6, P6, S5, MS), zane_6: single('Zane', C6, B6, S5, MS),
     pip_6: single('Pip', C6g, KF6, S5, MS, KF6), pip_6c: single('Pip', C6g, KF6, S5, CU, KF6),
@@ -228,24 +230,24 @@ const ep = module.exports = {
     // scene 7: round two
     rz_two: two('Ryze', 'Zane', C7, S5, {ang: 0, fov: 15, pad: 0.55, drop: 0.3}),
     rz_wide: two('Ryze', 'Zane', C7, S5, {ang: 0, fov: 22, pad: 2.9, drop: 0.45}),
-    zane_oc: ots('Zane', 'Ryze', C7, S5, {back: 1.2, side: 0.55}), ryze_oc: ots('Ryze', 'Zane', C7, S5, {back: 1.2, side: 0.55}),
+    zane_oc: ots('Zane', 'Ryze', C7, S5, OTC), ryze_oc: ots('Ryze', 'Zane', C7, S5, OTC),
     pip_7: single('Pip', C7, RC, S5, MS, sp.Brick), jett_7: single('Jett', C7, ZC, S5, MS, sp.Fitz), jett_7c: single('Jett', C7, ZC, S5, CU, sp.Fitz),
     brick_7: single('Brick', C7, ZC, S5, MS, sp.Pip),
-    out_w: aim([-2.5, 2.2, 15.5], [11.5, 1.2, 12.2], 30),               // Brick heading off toward the ridge
+    out_w: aim([1.0, 2.3, 5.6], [13.5, 1.0, 12.6], 30),                    // from behind the group: Brick walking away toward the ridge
     // scene 8: past the ridge
     r_far: aim([16.8, 1.7, 10.6], [31.0, 0.9, 19.4], 18),               // Brick small, walking into the empty sand; the two poles far off
     r_flags: aim([36.9, 1.25, 18.5], [33.0, 1.3, 20.7], 26),             // the two flags side by side in front, Brick walking up behind them
     r_brick: aim([35.6, 1.45, 23.6], hd(BS, -0.3), 20),                  // Brick, looking round
     // scene 9: the rock
-    back_w: aim([-2.6, 2.1, 17.8], [5.0, 1.3, 9.6], 30),
+    back_w: aim([1.0, 2.1, 5.6], [10, 1.2, 11.4], 30),                      // the same spot: Brick coming back across the sand
     brick_9: single('Brick', C5, sp.Zane, S5, MS, sp.Ryze), brick_9c: single('Brick', C5, sp.Zane, S5, CU, sp.Ryze),
     ryze_9: single('Ryze', C5, sp.Brick, S5, MS, sp.Brick), zane_9: single('Zane', C5, sp.Brick, S5, MS, sp.Brick),
     fitz_9: single('Fitz', C5, sp.Brick, S5, MS, sp.Brick), jett_9: single('Jett', C5, sp.Brick, S5, MS, sp.Brick), jett_9c: single('Jett', C5, sp.Brick, S5, CU, sp.Brick),
     pip_9: single('Pip', C5, sp.Ryze, S5, MS, sp.Brick),
-    home_w: aim([0, 3.0, 24.5], [0, 1.2, 9.4], 38),
+    home_w: aim([1.0, 3.0, 25.0], [1.6, 1.3, 8.6], 38),                      // Brick stays in frame, left standing in the middle
     brick_end: aim([7.9, 1.6, 13.3], hd(sp.Brick, -0.2), 16),
     // scene 10: the shadow. Low, behind the head end of the shadow, tilted down so his feet stay above the frame
-    shadow: aim([31.25, 1.25, 26.6], [33.46, -0.2, 25.04], 30),
+    shadow: aim([30.6, gy([30.6, null, 25.56]) + 1.3, 25.56], [34.78, gy([34.78, null, 24.18]), 24.18], 30), // clear of the boulders at his back
   },
   beats: [],
 };
@@ -260,7 +262,7 @@ ep.beats = [
   Ln('p1', 'pip_1', 'k1'),
   Ln('r3', 'ryze_1', 'k1', {acts: {Ryze: {look: 'Pip'}}}),
   Ln('f10', 'fitz_1', 'k1', {acts: {Fitz: {look: 'Pip'}}}),            // hearing the rock's name for the first time
-  Ln('p18', 'pip_1c', 'k1', {acts: {Pip: {look: 'Fitz'}}}),
+  Ln('p18', 'pip_fe', 'k1', {acts: {Pip: {look: 'Fitz'}}}),
   hold('fitz_1c', 'k1', 0.7, {acts: {Fitz: {look: 'Pip'}}}),            // a beat on Fitz
   Ln('p2', 'pip_1c', 'k1', {pre: 0}),
   Ln('r4', 'k_two', 'k1'),
@@ -270,14 +272,14 @@ ep.beats = [
   Ln('r6', 'k_plant', 'k1p', {pre: 0, post: 0.4, acts: {Ryze: {look: top(KF, 1.6)}}}),
   Ln('p3', 'pip_pc', 'k1p', {acts: {Pip: {look: top(KF, 0.6)}}}),
   Ln('f3', 'fitz_p', 'k1p', {acts: {Fitz: {look: 'Pip'}}}),
-  Ln('p4', 'pip_p', 'k1p', {post: 0.45, acts: {Pip: {look: 'Fitz'}}}),
+  Ln('p4', 'pip_fw', 'k1p', {post: 0.45, acts: {Pip: {look: 'Fitz'}}}),
   // scene 2: Bolt plants the future
   {tag: 's2', shot: 'b_est', stage: 'b2', dur: 1.5},
   Ln('z1', 'zane_2', 'b2'),
   Ln('j1', 'jett_2c', 'b2'),
   Ln('z2', 'zane_2j', 'b2', {acts: {Zane: {look: 'Jett'}}}),
   Ln('j2', 'jett_o2', 'b2', {acts: {Jett: {look: 'Zane'}}}),
-  Ln('z3', 'zane_o2', 'b2', {acts: {Zane: {look: 'Jett'}}}),
+  Ln('z3', 'zane_2j', 'b2', {acts: {Zane: {look: 'Jett'}}}),
   Ln('j3', 'jett_o2', 'b2', {acts: {Jett: {look: 'Zane'}}}),
   hold('zane_2', 'b2', 0.4, {acts: {Zane: {look: 'Brick'}}}),
   Ln('z4', 'zane_2', 'b2', {pre: 0, acts: {Zane: {look: 'Brick'}}}),
@@ -287,7 +289,7 @@ ep.beats = [
   Ln('b2', 'brick_2c', 'b2p', {acts: {Brick: {look: top(BF, 1.6)}}}),
   Ln('z6', 'zane_2', 'b2p', {acts: {Zane: {look: top(BF, 1.8)}}}),
   Ln('b3', 'b_plant', 'b2p', {post: 0.5, acts: {Brick: {look: top(BF, 1.6)}}}),
-  // scene 3: Knack's side. Pip has climbed up on Neutral
+  // scene 3: Knack's side. Pip has climbed up on the rock
   {tag: 's3', shot: 'k3_wide', stage: 'k3a', dur: 1.3},
   Ln('r7', 'ryze_3', 'k3a'),
   Ln('p5', 'pip_l', 'k3a'),
