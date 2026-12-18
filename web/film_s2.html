@@ -125,6 +125,7 @@ const shadowed = o => { o.traverse(c => { if (c.isMesh) { c.castShadow = c.recei
 // and the baked terrain shadows. Layout is unchanged (rock at the origin, bunkers at x = +-24, tank at (12, 5)).
 const DBGB = new URLSearchParams(location.search).get('dbgbones') === '1'; // test frames only: paint each soldier by the bone that moves each bit of armour
 const ARMBITS = new URLSearchParams(location.search).get('armbits') === '1'; // S2 Ep 3: bits of the inner forearm that the rig hung on the thigh go back to the arm
+const NATARM = new URLSearchParams(location.search).get('natarm') === '1'; // natural arm raises: shoulder leads, elbow leads the hand, collarbone lifts (Lucas, Dec 18)
 const HIPFIX = new URLSearchParams(location.search).get('hipfix') === '1'; // S2 Ep 3: waist armour above the hip joint rides the hips, not the thigh
 const CULL = new URLSearchParams(location.search).get('cull') === '1'; // S2 Ep 3: a face that stretches past 1.6x its modelled length in this very frame (the loose gold shards at Zane's armpit, elbow and shoulder) is drawn as nothing; the undersuit and the plates around it fill the spot
 const LEGRIGID = new URLSearchParams(location.search).get('legrigid') === '1'; // the Combat Roll short: the hip plates hold together when the hip folds right up
@@ -393,6 +394,25 @@ const S2POSE = (THREE, groundY) => {
     arm(a, 'Right', dB(a, WAVE_U), dB(a, [-0.05 + 0.3 * sw, 1, 0.22]), k);
     if (B.RightHand) rot(B.RightHand, 0, 0, -0.25 * k * sw);
   }
+  // ---- natural arm raises (Lucas, Dec 18: Pip's raise and shoulder looked off): the shoulder leads, the elbow leads the hand, the collarbone lifts and the chest leans a touch as the arm goes up ----
+  const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  const lift = (a, sd, kU, elev, fwdW) => { const B = a.bones, sh = B[sd + 'Shoulder'], ua = B[sd + 'Arm']; if (!sh || !ua || kU <= 0) return;
+    a.root.updateMatrixWorld(true); const p0 = sh.getWorldPosition(new V()), p1 = ua.getWorldPosition(new V()), d = p1.clone().sub(p0), L = d.length();
+    const want = p1.clone().add(new V(0, (0.012 + 0.03 * elev) * kU, 0)).addScaledVector(fwdW, 0.012 * kU).sub(p0).normalize().multiplyScalar(L); // the shoulder rides up and a little forward, more the higher the arm
+    swingTo(a, sh, ua, want.normalize(), 1); };
+  function reach(a, sd, dirW, k, fwdW) { // point or raise toward a world direction; k 0..1
+    const B = a.bones, kU = sm(k / 0.7), kF = sm((k - 0.12) / 0.88), elev = Math.max(0, Math.min(1, dirW.y));
+    if (B.Spine2) rot(B.Spine2, 0, 0, (sd === 'Right' ? -1 : 1) * 0.025 * kU * (0.4 + elev));
+    lift(a, sd, kU, elev, fwdW);
+    const U = dirW.clone().add(new V(0, -0.14 * (1 - 0.5 * elev), 0)).normalize(); // the elbow sits a little below the line to the hand: a soft bend, never a locked straight arm
+    arm(a, sd, U, dirW, kF, kU); }
+  function wave2(a, s, st) { // the wave with a natural raise: the upper arm leads, the forearm comes up after it, then it swings
+    const B = a.bones, k = Math.min(1, s.wave), kU = sm(k / 0.7), kF = sm((k - 0.15) / 0.85), ph = st.t * 2 * Math.PI * 1.6 + a.phase, sw = Math.sin(ph) * kF;
+    rot(B.Spine1, 0, 0, -0.04 * kU + 0.015 * sw); rot(B.Spine2, 0, 0.03 * sw, -0.03 * kU);
+    a.root.updateMatrixWorld(true); lift(a, 'Right', kU, 0.7, dB(a, [0, 0, 1]));
+    arm(a, 'Right', dB(a, WAVE_U), dB(a, [-0.05 + 0.3 * sw, 1, 0.22]), kF, kU);
+    if (B.RightHand) rot(B.RightHand, 0, 0, -0.25 * sw);
+  }
   // ---- the combat roll: crouch, dive forward onto the hands, tuck and roll over the shoulders n times, come up onto the feet and stand ----
   // keys are built for n revolutions; dz (how far he's carried forward) is solved offline frame by frame so the point touching the sand never slides
   const TAU = Math.PI * 2;
@@ -437,7 +457,7 @@ const S2POSE = (THREE, groundY) => {
   const DZ_BACK = [0,  -0.0022,  -0.0086,  -0.019,  -0.034,  -0.0546,  -0.0784,  -0.1045,  -0.1323,  -0.1608,  -0.189,  -0.2161,  -0.241,  -0.2629,  -0.2811,  -0.2948,  -0.3037,  -0.3074,  -0.3059,  -0.2992,  -0.2878,  -0.2722,  -0.2533,  -0.2315,  -0.2074,  -0.1812,  -0.1533,  -0.1238,  -0.0931,  -0.0608,  -0.0271,  0.0085,  0.05,  0.1089,  0.1642,  0.2147,  0.2591,  0.2971,  0.3289,  0.3528,  0.3668,  0.3685,  0.355,  0.3231,  0.2694,  0.1902,  0.0829,  -0.0543,  -0.2262,  -0.4603,  -0.7581,  -1.1094,  -1.4995,  -1.915,  -2.3221,  -2.6866,  -2.982,  -3.1914,  -3.3082,  -3.3283,  -3.313,  -3.2723,  -3.2176,  -3.1603,  -3.1071,  -3.0601,  -3.0207,  -2.9898,  -2.9673,  -2.9527,  -2.9454,  -2.9443,  -2.9482,  -2.9556,  -2.9649,  -2.9744,  -2.9826,  -2.9881,  -2.9897,  -2.9865,  -2.9819,  -2.9768,  -2.9706,  -2.9625,  -2.9519,  -2.9386,  -2.9224,  -2.9035,  -2.8821,  -2.8588,  -2.8341,  -2.809,  -2.7843,  -2.7607,  -2.7391,  -2.7201,  -2.7068,  -2.6974,  -2.6917,  -2.6897];
   const ROLLS = {};
   const rollOf = (n, dzTab) => ROLLS[n] || (ROLLS[n] = rollKeys(n, dzTab));
-  return {TT, GT, herm, body, wave, rollKeys, rollOf, rollBackKeys, ROLL_D: rollKeys(1).D, ROLLB_D: rollBackKeys().D, ROLL_DZ: DZ_ROLL[DZ_ROLL.length - 1], ROLLB_DZ: DZ_BACK[DZ_BACK.length - 1],
+  return {TT, GT, herm, body, wave, wave2, reach, rollKeys, rollOf, rollBackKeys, ROLL_D: rollKeys(1).D, ROLLB_D: rollBackKeys().D, ROLL_DZ: DZ_ROLL[DZ_ROLL.length - 1], ROLLB_DZ: DZ_BACK[DZ_BACK.length - 1],
     pose(a, s) { const k = Math.max(0, Math.min(1, s.poseT || 0)); if (s.pose === 'trip') body(a, TRIP, k * TT); else if (s.pose === 'getup') body(a, GETUP, k * GT); else if (s.pose === 'roll') { const R = rollOf(1, DZ_ROLL); body(a, R.K, k * R.D); } else if (s.pose === 'rollBack') { const R = ROLLS.back || (ROLLS.back = rollBackKeys(DZ_BACK)); body(a, R.K, k * R.D); } }};
 };
 // </S2POSE>
@@ -1298,7 +1318,7 @@ window.film = {
         swingTo(B.RightForeArm, B.RightHand, B.RightArm.getWorldPosition(new V()).sub(B.RightShoulder.getWorldPosition(new V())).normalize().multiplyScalar(0).add(B.RightForeArm.getWorldPosition(new V()).sub(B.RightArm.getWorldPosition(new V())).normalize()), k * 0.85);
         swingTo(B.RightArm, B.RightHand, dir, k);
       } else if (a.fresh && s.wave && RIGID) { // the stealth short's wave: hinge-aware arm, elbow bent, forearm swinging from the elbow, body swaying with it
-        a.body.rotation.set(0, 0, 0); a.body.position.set(0, 0, 0); a.root.updateMatrixWorld(true); S2P.wave(a, s, st);
+        a.body.rotation.set(0, 0, 0); a.body.position.set(0, 0, 0); a.root.updateMatrixWorld(true); (NATARM ? S2P.wave2 : S2P.wave)(a, s, st);
       } else if (a.fresh && (s.raise || s.point || s.wave)) { // season 2: wave (wave 0..1: hand up, swinging side to side), raise the right hand (raise 0..1) or point it at s.pointAt (point 0..1); upper arm swung, elbow nearly straight
         a.root.updateMatrixWorld(true);
         const V = THREE.Vector3, swingTo = (bone, end, dirW, k) => { const o = bone.getWorldPosition(new V()), cur = end.getWorldPosition(new V()).sub(o).normalize(), want = cur.clone().lerp(dirW, k).normalize();
@@ -1309,8 +1329,9 @@ window.film = {
         let dir = s.wave ? new V(0, 1, 0).addScaledVector(fwd, 0.12).addScaledVector(right, 0.32 + 0.3 * Math.sin(st.t * 8)).normalize() : s.raise ? new V(0, 1, 0).addScaledVector(fwd, 0.06).addScaledVector(right, 0.3).normalize() /* up and out to his side, clear of the helmet */
           : (s.pointAt && s.pointAt.every(Number.isFinite) ? new V(...s.pointAt).sub(sh).normalize() : fwd.clone());
         if (!s.raise && !s.wave && dir.dot(fwd) < 0.2) dir = dir.addScaledVector(fwd, 0.6).normalize();
+        if (NATARM) S2P.reach(a, 'Right', dir, k, fwd); else {
         swingTo(B.RightArm, B.RightForeArm, dir, k); // upper arm first
-        swingTo(B.RightForeArm, B.RightHand, dir, k * 0.9); // then the forearm in line with it
+        swingTo(B.RightForeArm, B.RightHand, dir, k * 0.9); } // then the forearm in line with it
       } else if (s.arm && !a.fresh) { // right arm out / up, 0..1
         addRot(B.RightArm, -s.arm * 1.1, 0, -s.arm * 0.2); addRot(B.RightForeArm, 0, 0, s.arm * 0.2);
       }
