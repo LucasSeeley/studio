@@ -25,13 +25,13 @@ const F = [-15.4, null, 2.0];           // Fitz, a step back and to the side, wa
 // ---------- the montage roll: in front of the big rock, on the flat sand south of it ----------
 const PM = [-5.3, null, 8.5], PM1 = east(PM, RDZ);
 // ---------- Bolt: in front of their sandbag wall (its face at x 18.44, the door behind it) ----------
-const B = [17.7, null, -0.8];           // Brick, standing guard in front of the sandbags, facing west (off the props' line, so the near tool chest stays below frame)
-const PE = [17.1, null, -0.8];           // where Pip comes up: nose to nose with Brick
+const B = [18.0, null, -1.9];           // Brick, on guard by the awning post in front of the sandbag wall, facing west (here the flagpole and the post both stay clear of the two of them in every shot)
+const PE = [17.2, null, -1.9];           // where Pip comes up: nose to nose with Brick (0.8 m apart: any closer and his helmet bumps Brick's visor as he comes up out of the roll)
 const PS = east(PE, -RDZ);              // where that roll starts
 const PB = east(PE, BDZ);               // after one roll back
 const PB2 = east(PB, BDZ);              // after the second
 const ROOF = 3.52, J = [21.3, ROOF, -2.0]; // Jett up on Bolt's roof, the same spot as in the stealth short
-const JL = [17.4, 1.2, -0.8];           // where Jett looks: down at the two of them
+const JL = [17.6, 1.2, -1.9];           // where Jett looks: down at the two of them
 
 const fitz = {pos: F, yaw: 1.9, look: 'Pip'};
 const brick = {pos: B, yaw: -PI / 2, look: hd(PE, -0.15)};
@@ -61,17 +61,17 @@ const ep = module.exports = {
     fitz_cu: aim([-12.0, 1.5, 3.8], hd(F, -0.12), 13),
     // the montage: tiny Pip rolling across the flat sand in front of the big rock, left to right
     mont: aim([-1.8, 1.7, 22.5], [-1.8, 0.9, 8.5], 48), // wide enough to hold both rolls
-    // Bolt, from the south-west, just above head height, between the wrecked tank and the props: Brick on guard right of centre with
-    // the bunker behind him, Pip tumbles in from the left. Set so the red tool chest, the jerrycan, the barrels and the concrete
-    // barriers all fall outside the frame, and the flagpole stands well clear of both heads.
-    bolt_w: aim([15.5, 1.8, 4.0], [17.0, 0.9, -0.8], 40),
-    // the nose-to-nose two-shot, waist up, a little off profile from Pip's side so Bolt's flagpole falls out of frame (dead side-on
-    // it stood right between their helmets) and the awning post stays off the right edge
-    nose: aim([15.8, 1.5, 3.6], [17.35, 1.38, -0.8], 21),
+    // Bolt, from the south-west at head height, between the wrecked tank and the props: Brick on guard right of centre with the
+    // sandbag wall and the awning post behind him, Pip tumbles in from the left. The red tool chest, the jerrycan, the barrels and the
+    // concrete barriers all fall outside the frame; the flagpole is at the left edge and the post at the right, clear of both of them.
+    bolt_w: aim([15.0, 1.6, 3.5], [17.5, 1.0, -1.9], 32),
+    // the nose-to-nose two-shot, waist up, a little off profile from Pip's side so Bolt's flagpole is out of frame (dead side-on it
+    // stood right between their helmets) and the awning post is off the right edge
+    nose: aim([16.2, 1.5, 2.3], [17.6, 1.38, -1.9], 24),
     // Jett on the roof, from the ground below (his line comes down from above)
     jett_s: aim([15.4, 1.8, 2.6], [J[0], J[1] + 1.45, J[2]], 20),
     // Pip, back from Brick, explaining himself
-    pip_s: aim([16.0, 1.55, 1.6], hd(PB, -0.2), 26),
+    pip_s: aim([16.1, 1.55, 0.5], hd(PB, -0.2), 26),
   },
   beats: [],
 };
