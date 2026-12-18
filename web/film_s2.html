@@ -1328,9 +1328,9 @@ window.film = {
           const dv = (x, y, z) => new V().addScaledVector(right, x).addScaledVector(up, y).addScaledVector(fwd, z).normalize();
           swingTo(B.RightArm, B.RightForeArm, dv(0.14, -1, 0.28 + 0.5 * ke).lerp(dv(0.05, -0.35, 0.6), ke).normalize(), 1); // elbow at his side, then forward as he lifts it
           const face = B.Head.getWorldPosition(new V()).addScaledVector(fwd, 0.3).addScaledVector(up, -0.02), el = B.RightForeArm.getWorldPosition(new V());
-          swingTo(B.RightForeArm, B.RightHand, dv(-0.12, 0.22, 1).lerp(face.sub(el).normalize(), ke).normalize(), 1); // forearm out in front, then up to the visor
+          const isFlag = /flag/.test(s.hold); swingTo(B.RightForeArm, B.RightHand, (isFlag ? dv(0.4, 0.12, 0.9) : dv(-0.12, 0.22, 1)).lerp(face.sub(el).normalize(), ke).normalize(), 1); // forearm out in front, then up to the visor (a flagpole: fist out to his side, so the pole stands beside him, clear of his visor)
           const h = HELD[s.hold]; if (h) { const hp = B.RightHand.getWorldPosition(new V()), d = hp.clone().sub(B.RightForeArm.getWorldPosition(new V())).normalize();
-            h.visible = true; h.position.copy(hp).addScaledVector(d, 0.08); h.rotation.set(0, Math.atan2(fwd.x, fwd.z), 0); if (/sock|stocking/.test(s.hold)) h.rotateX(-0.15 * ke); else if (/flag/.test(s.hold)) h.rotateX(-0.08); else h.rotateX((s.hold === 'card' || s.hold === 'file' ? -0.25 - 1.15 * ke : -0.25 - 0.9 * ke)); } // in the fist, tipping toward his face as it comes up
+            h.visible = true; if (isFlag) { a.root.updateMatrixWorld(true); h.position.copy(B.RightHand.localToWorld(new V(4.4, 18.5, -10))); } /* the pole runs right through the middle of the solid fist (its centre in the hand's own frame, cm, measured from all six models) */ else h.position.copy(hp).addScaledVector(d, 0.08); h.rotation.set(0, Math.atan2(fwd.x, fwd.z), 0); if (/sock|stocking/.test(s.hold)) h.rotateX(-0.15 * ke); else if (/flag/.test(s.hold)) h.rotateX(-0.08); else h.rotateX((s.hold === 'card' || s.hold === 'file' ? -0.25 - 1.15 * ke : -0.25 - 0.9 * ke)); } // in the fist, tipping toward his face as it comes up
         }
       }
     }
