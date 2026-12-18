@@ -123,6 +123,7 @@ const shadowed = o => { o.traverse(c => { if (c.isMesh) { c.castShadow = c.recei
 // ---------- SEASON 2 SET (v4): a real desert canyon ----------
 // One height function shapes everything: the mesh, where people stand, the sand piled against the bunkers and the wreck,
 // and the baked terrain shadows. Layout is unchanged (rock at the origin, bunkers at x = +-24, tank at (12, 5)).
+const SEAL = new URLSearchParams(location.search).get('seal') === '1'; // S2 Ep 3: no face may tie an arm to the chest, shoulder or neck (Zane's shoulders still tore into shards with rigid plates alone)
 const LEGRIGID = new URLSearchParams(location.search).get('legrigid') === '1'; // the Combat Roll short: the hip plates hold together when the hip folds right up
 const RIGID = new URLSearchParams(location.search).get('rigid') === '1'; // the stealth short: rigid armour plates, an undersuit under the chest shell
 const WQ = new URLSearchParams(location.search), WELD_SP = +(WQ.get('weldsp') ?? 0.5), WELD_Y = +(WQ.get('weldy') ?? 0.92); // the arm-to-chest weld faces collapsed at load (test switches)
@@ -874,6 +875,11 @@ for (const [name, c] of Object.entries(CAST)) {
             if (!g.index) for (let t = 0; t + 2 < P.count; t += 3) { const d = [t, t + 1, t + 2].map(dom), gr = d.map(b => grp[b]), arm = gr.map(x => x >= 2 && x <= 5);
               if (!arm.some(x => x) || arm.every(x => x)) continue; if (!gr.some((x, i) => x >= 6 || (x === 1 && low[d[i]]))) continue;
               const na = arm.filter(x => x).length, keep = [0, 1, 2].find(i => na >= 2 ? arm[i] : !arm[i]);
+              for (let i = 0; i < 3; i++) if (i !== keep) for (let k = 0; k < 4; k++) { si.setComponent(t + i, k, si.getComponent(t + keep, k)); sw.setComponent(t + i, k, sw.getComponent(t + keep, k)); } } }
+          if (SEAL && !g.index) { // (5) ?seal=1: any face with corners on both an arm (upper arm, forearm, hand) and the trunk (chest, spine, shoulder, neck) stretched into a sliver or a hanging shard as the arm moved: the whole face follows the side most of it belongs to (the dark undersuit fills any gap)
+            const kind = o.skeleton.bones.map(b => /Shoulder/.test(b.name) ? 2 : /(Arm|ForeArm|Hand)/.test(b.name) ? 1 : /(Spine|Neck|Head|Hips)/.test(b.name) ? 2 : 0), dom = v => { let b = 0, w = -1; for (let k = 0; k < 4; k++) if (sw.getComponent(v, k) > w) { w = sw.getComponent(v, k); b = si.getComponent(v, k); } return b; };
+            for (let t = 0; t + 2 < P.count; t += 3) { const kd = [t, t + 1, t + 2].map(v => kind[dom(v)]), na = kd.filter(x => x === 1).length, nt = kd.filter(x => x === 2).length; if (!na || !nt) continue;
+              const keep = [0, 1, 2].find(i => na >= 2 ? kd[i] === 1 : kd[i] === 2);
               for (let i = 0; i < 3; i++) if (i !== keep) for (let k = 0; k < 4; k++) { si.setComponent(t + i, k, si.getComponent(t + keep, k)); sw.setComponent(t + i, k, sw.getComponent(t + keep, k)); } } }
           if (LEGRIGID) { // ?legrigid=1 (the Combat Roll short): the hip folds right up in a roll. (4) a plate hanging off the belt over the thigh (two corners wholly on the thigh, one shared with the waist) tore into a sheet: the whole face follows the thigh
             const pure = (v, b) => { for (let k = 0; k < 4; k++) if (si.getComponent(v, k) === b && sw.getComponent(v, k) > 0.97) return true; return false; }, legs = o.skeleton.bones.map((b, i) => /UpLeg$/.test(b.name) ? i : -1).filter(i => i >= 0);
