@@ -24,13 +24,13 @@ const walkAbs = (w, t0) => ({pos: (lt, b) => w.pos(b.start + lt - t0), walk: (lt
 
 const B = 0.6, PH = 0.06;                       // the beat and where the first one falls in the song
 const T1 = PH + 8 * B, T2 = T1 + 8 * B, T3 = T2 + 8 * B, T4 = T3 + 8 * B, END = 24.36;  // the cuts: 4.86, 9.66, 14.46, 19.26
-const Z0 = 10.0, XK = -9.2, XB = 9.2; // the lines face each other across the open sand south of the big rock
+const Z0 = 13.0, XK = -9.2, XB = 9.2; // the lines face each other across the open sand south of the big rock
 const KN = {Fitz: [XK, null, Z0 - 1.2], Ryze: [XK, null, Z0], Pip: [XK, null, Z0 + 1.2]};
 const BO = {Jett: [XB, null, Z0 - 1.2], Zane: [XB, null, Z0], Brick: [XB, null, Z0 + 1.2]};
 // where the walk out stops: the two leaders 4.4 m apart, each flanked a step behind
 const STOP = {Ryze: [-2.2, null, Z0], Fitz: [-2.8, null, Z0 - 0.8], Pip: [-2.8, null, Z0 + 0.8], Zane: [2.2, null, Z0], Jett: [2.8, null, Z0 - 0.8], Brick: [2.8, null, Z0 + 0.8]};
 // the dollies: 3.8 m in front of each line, sliding past all three
-const DK = {pos: [XK + 3.8, 1.45, Z0 - 2.6], pos2: [XK + 3.8, 1.45, Z0 + 2.6]}, DB = {pos: [XB - 3.8, 1.45, Z0 + 2.6], pos2: [XB - 3.8, 1.45, Z0 - 2.6]};
+const DK = {pos: [XK + 3.8, 1.45, Z0 - 1.9], pos2: [XK + 3.8, 1.45, Z0 + 1.9]}, DB = {pos: [XB - 3.8, 1.45, Z0 + 1.9], pos2: [XB - 3.8, 1.45, Z0 - 1.9]};
 const ss = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
 const dollyAt = (D, k) => D.pos.map((x, i) => x + (D.pos2[i] - x) * ss(k));
 // walking out: each side steps off together and stops facing the other
@@ -50,7 +50,7 @@ const ep = module.exports = {
     // Bolt: Zane, arms crossed, doesn't even look; Jett leans right into the lens; Brick's head turns to follow the camera all the way past him
     bolt: {...line(KN, PI / 2), ...line(BO, -PI / 2, {
       Zane: {pose: 'wait', taps: 0, poseAt: 0.1, poseDur: 0.4},
-      Jett: {look: (lt) => hd(dollyAt(DB, lt / (T3 - T2)), -1.6), pose: 'lean', poseAt: 2.4, poseDur: 0.5, poseBefore: false},
+      Jett: {look: (lt) => hd(dollyAt(DB, lt / (T3 - T2)), -1.6)},
       Brick: {look: (lt) => hd(dollyAt(DB, lt / (T3 - T2)), -1.6), slowLook: true}})},
     // both sides step out at once and walk to the middle; the leaders stop 4.4 m apart
     walk: {...Object.fromEntries(Object.entries(wk).map(([n, w]) => [n, {...walkAbs(w, T3), yaw: n in KN ? PI / 2 : -PI / 2, look: n in KN ? ACROSS_K : ACROSS_B}]))},
@@ -60,8 +60,8 @@ const ep = module.exports = {
     // the canyon from high above the open sand, craning down toward the big rock
     sky: aim([0, 11, 34], [0, 2.5, 0], 38, {pos2: [0, 4.5, 26], look2: [0, 2.0, 0]}),
     // the dollies: chest height, sliding along each line
-    knack: aim(DK.pos, [XK, 1.25, Z0 - 2.6], 30, {pos2: DK.pos2, look2: [XK, 1.25, Z0 + 2.6], focus: 3.8}),
-    bolt: aim(DB.pos, [XB, 1.25, Z0 + 2.6], 30, {pos2: DB.pos2, look2: [XB, 1.25, Z0 - 2.6], focus: 3.8}),
+    knack: aim(DK.pos, [XK, 1.25, Z0 - 1.9], 30, {pos2: DK.pos2, look2: [XK, 1.25, Z0 + 1.9], focus: 3.8}),
+    bolt: aim(DB.pos, [XB, 1.25, Z0 + 1.9], 30, {pos2: DB.pos2, look2: [XB, 1.25, Z0 - 1.9], focus: 3.8}),
     // low behind Knack as they walk away from us; Bolt coming the other way, the big rock behind them
     walk: aim([-17.5, 2.7, Z0 + 1.0], [0, 1.0, Z0 - 0.5], 36, {pos2: [-14.8, 2.7, Z0 + 1.0], look2: [0, 1.0, Z0 - 0.5]}),
     // the standoff: low from the south, both lines face to face, the big rock behind; held for the title
@@ -69,8 +69,8 @@ const ep = module.exports = {
   },
   beats: [
     {shot: 'sky', stage: 'sky', dur: T1},
-    {shot: 'knack', stage: 'knack', dur: T2 - T1},
-    {shot: 'bolt', stage: 'bolt', dur: T3 - T2},
+    {shot: 'knack', stage: 'knack', dur: T2 - T1, acts: {Ryze: {pose: 'wait', taps: 8, poseAt: 0.2, poseDur: 8 * 0.45 + 0.4}}},
+    {shot: 'bolt', stage: 'bolt', dur: T3 - T2, acts: {Zane: {pose: 'wait', taps: 0, poseAt: 0.1, poseDur: 0.4, poseBefore: true}, Jett: {pose: 'lean', poseAt: 2.6, poseDur: 0.5}}},
     {shot: 'walk', stage: 'walk', dur: T4 - T3},
     {shot: 'face', stage: 'walk', dur: END - T4},
   ],
