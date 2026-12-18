@@ -93,14 +93,19 @@ const C3 = {Pip: P3, Brick: B3};
 
 // ---------- scene 4: the standoff at the rock, then the staring contest ----------
 const S4 = [0, 0, 24];
-const sp = {Pip: [-3.2, null, 7.7], Ryze: [-3.2, null, 9.4], Fitz: [-3.2, null, 11.1], Brick: [3.2, null, 7.7], Zane: [3.2, null, 9.4], Jett: [3.2, null, 11.1]}; // rows spaced wide enough that a long-lens single never half-catches a neighbour
+const sp = {Pip: P3, Ryze: [-3.2, null, 9.4], Fitz: [-3.2, null, 11.1], Brick: B3, Zane: [3.2, null, 9.4], Jett: [3.2, null, 11.1]}; // rows spaced wide enough that a long-lens single never half-catches a neighbour
 const face4 = n => sp[n][0] < 0 ? PI / 2 + (n === 'Pip' ? -0.15 : n === 'Fitz' ? 0.15 : 0) : -PI / 2 + (n === 'Brick' ? 0.15 : n === 'Jett' ? -0.15 : 0);
 const rock = Object.fromEntries(Object.entries(sp).map(([n, p]) => [n, {pos: p, yaw: face4(n), idleLook: 'speaker'}]));
+// Pip and Brick stay exactly where scene 3 left them when the others arrive (Lucas, Dec 18: they used to jump outward)
+rock.Pip = {...rock.Pip, yaw: rock3.Pip.yaw}; rock.Brick = {...rock.Brick, yaw: rock3.Brick.yaw};
 const arrive = {Ryze: walker([[-7.6, null, 10.6], sp.Ryze]), Fitz: walker([[-8.0, null, 12.4], sp.Fitz]), Zane: walker([[7.6, null, 10.4], sp.Zane]), Jett: walker([[8.0, null, 12.2], sp.Jett])};
 const rock_in = {Pip: rock.Pip, Brick: rock.Brick, ...Object.fromEntries(Object.entries(arrive).map(([n, w]) => [n, walking(w, 's4', {look: n === 'Ryze' ? 'Pip' : n === 'Zane' ? 'Brick' : 'speaker'})]))};
 const RC = [-0.37, null, 9.4], ZC = [0.37, null, 9.4];
 const stepR = walker([sp.Ryze, RC], 1.2), stepZ = walker([sp.Zane, ZC], 1.2);
-const contest = {...rock, Ryze: {pos: RC, yaw: PI / 2, look: hd(ZC)}, Zane: {pos: ZC, yaw: -PI / 2, look: hd(RC)}};
+const MID = [0, null, 9.4]; // the middle of the staring contest
+const toward = (p, deg) => [p[0] + Math.cos(deg * PI / 180), null, p[2] + Math.sin(deg * PI / 180)]; // a point off p at that compass-free angle (0 = +x, 90 = +z, toward the cameras)
+// the contest: Pip and Brick turn where they stand to watch it (they don't step anywhere)
+const contest = {...rock, Pip: {...rock.Pip, yaw: yawTo(P3, MID)}, Brick: {...rock.Brick, yaw: yawTo(B3, MID)}, Ryze: {pos: RC, yaw: PI / 2, look: hd(ZC)}, Zane: {pos: ZC, yaw: -PI / 2, look: hd(RC)}};
 // Fitz's last line: he has turned round toward Knack's base, so the camera in front of him sees his visor, not the back of his helmet
 const contestEnd = {...contest, Fitz: {pos: sp.Fitz, yaw: yawTo(sp.Fitz, [-24, 0, 0]), look: [-24, 2.6, 0]}};
 const stepUp = {...rock, Ryze: walking(stepR, 's4c', {look: hd(ZC)}), Zane: walking(stepZ, 's4c', {look: hd(RC)})};
@@ -145,9 +150,9 @@ const ep = module.exports = {
     knack_g: lock({pos: [3.4, 1.6, 18.4], look: [-3.2, 1.05, 9.4], fov: 24, focus: 11}),
     bolt_g: lock({pos: [-3.4, 1.6, 18.4], look: [3.2, 1.05, 9.4], fov: 24, focus: 11}),
     ryze_4: single('Ryze', C4, sp.Zane, S4, MS), ryze_4p: single('Ryze', C4, sp.Pip, S4, MS, sp.Zane),
-    pip_4: single('Pip', C4, sp.Ryze, S4, MS, sp.Brick), pip_4c: single('Pip', C4c, RC, S4, MS, sp.Brick),
+    pip_4: single('Pip', C4, sp.Brick, S4, MS, sp.Brick), pip_4c: single('Pip', C4c, toward(P3, 95), S4, {...MS, ang: 0}, MID),
     zane_4: single('Zane', C4, sp.Ryze, S4, MS), zane_4b: single('Zane', C4, sp.Brick, S4, MS, sp.Ryze),
-    brick_4: single('Brick', C4, sp.Zane, S4, MS, sp.Pip), brick_4c: single('Brick', C4c, ZC, S4, MS, sp.Pip),
+    brick_4: single('Brick', C4, sp.Zane, S4, MS, sp.Pip), brick_4c: single('Brick', C4c, toward(B3, 85), S4, {...MS, ang: 0}, MID),
     fitz_4: single('Fitz', C4, sp.Ryze, S4, MS, sp.Jett), fitz_4c: single('Fitz', C4c, RC, S4, CU, sp.Jett),
     jett_4: single('Jett', C4, sp.Fitz, S4, MS), jett_4c: single('Jett', C4c, ZC, S4, MS, sp.Fitz),
     rz_two: two('Ryze', 'Zane', C4c, S4, {ang: 0, fov: 15, pad: 0.55, drop: 0.3}),
@@ -275,8 +280,7 @@ ep.beats = [
   Ln('z19', 'zane_oc', 'contest', {acts: {Zane: {look: FACE}}}),
   Ln('b21', 'brick_4c', 'contest', {acts: {Brick: {look: 'Zane'}}}),
   Ln('j10', 'jett_4c', 'contest', {acts: {Jett: {look: FACE}}}),
-  hold('fitz_end', 'contestEnd', 0.7, {acts: {Fitz: {look: KNACK, slowLook: true}}}),
-  Ln('f12', 'fitz_end', 'contestEnd', {pre: 0, post: 0.6, acts: {Fitz: {look: KNACK}}}),
+  // Fitz's closing callback line is cut (Lucas, Dec 18): the episode ends on Jett's line and the pull-back
   {shot: 'end_hold', stage: 'contest', dur: 4.2, titleCard: true},
 ];
 for (const b of ep.beats) if (b.line) ep.speakers[b.line] = {r: 'Ryze', f: 'Fitz', p: 'Pip', z: 'Zane', b: 'Brick', j: 'Jett'}[b.line[0]];
