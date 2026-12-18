@@ -123,6 +123,7 @@ const shadowed = o => { o.traverse(c => { if (c.isMesh) { c.castShadow = c.recei
 // ---------- SEASON 2 SET (v4): a real desert canyon ----------
 // One height function shapes everything: the mesh, where people stand, the sand piled against the bunkers and the wreck,
 // and the baked terrain shadows. Layout is unchanged (rock at the origin, bunkers at x = +-24, tank at (12, 5)).
+const DBGB = new URLSearchParams(location.search).get('dbgbones') === '1'; // test frames only: paint each soldier by the bone that moves each bit of armour
 const CULL = new URLSearchParams(location.search).get('cull') === '1'; // S2 Ep 3: a face that stretches past 1.6x its modelled length in this very frame (the loose gold shards at Zane's armpit, elbow and shoulder) is drawn as nothing; the undersuit and the plates around it fill the spot
 const LEGRIGID = new URLSearchParams(location.search).get('legrigid') === '1'; // the Combat Roll short: the hip plates hold together when the hip folds right up
 const RIGID = new URLSearchParams(location.search).get('rigid') === '1'; // the stealth short: rigid armour plates, an undersuit under the chest shell
@@ -898,6 +899,10 @@ for (const [name, c] of Object.entries(CAST)) {
           for (let c = 0; c < 4; c++) { A.aI1[1][4 * v + c] = at(si, u, c); A.aI2[1][4 * v + c] = at(si, w, c); A.aW1[1][4 * v + c] = at(sw, u, c); A.aW2[1][4 * v + c] = at(sw, w, c); }
           A.aL[1].set([len(v, u), len(u, w), len(w, v)], 3 * v); A.aC[1][v] = i; }
         for (const k in A) g.setAttribute(k, new THREE.BufferAttribute(A[k][1], A[k][0])); }
+      if (DBGB) { if (!g.attributes.color) { const n = si.count, col = new Float32Array(3 * n), C = {Spine2: [0, 0.3, 1], Spine1: [0, 0.85, 1], Spine: [0, 0.55, 0.45], Hips: [0.6, 0, 0.8], RightShoulder: [1, 0.4, 0.8], RightArm: [1, 0, 0], RightForeArm: [1, 0.55, 0], RightHand: [1, 1, 0], LeftShoulder: [0.55, 0.2, 0.4], LeftArm: [0.5, 0, 0], LeftForeArm: [0.5, 0.28, 0], LeftHand: [0.5, 0.5, 0], Neck: [1, 1, 1], Head: [0.8, 0.8, 0.8]};
+          for (let v = 0; v < n; v++) { let b = 0, w = -1; for (let k = 0; k < 4; k++) if (sw.getComponent(v, k) > w) { w = sw.getComponent(v, k); b = si.getComponent(v, k); } const bn = o.skeleton.bones[b].name.replace(/^mixamorig:?/, ''); col.set(C[bn] || (/Leg|Foot|Toe/.test(bn) ? [0, 0.7, 0] : [0.4, 0.4, 0.4]), 3 * v); }
+          g.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
+        o.material = new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide}); return; }
       const gold = new THREE.Color(c.visor).r > 0.5 ? 1 : 0; // Knack visors are gold, Bolt visors blue: find the visor in the painted texture by its colour, on the helmet only
       o.material.onBeforeCompile = sh => { sh.uniforms.uShade = shadeU;
         sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', 'reflectedLight.directDiffuse *= uShade; reflectedLight.directSpecular *= mix(1.0, uShade, 0.6); reflectedLight.indirectDiffuse *= mix(1.0, uShade, 0.5);\n#include <aomap_fragment>').replace('void main() {', 'uniform float uShade;\nvoid main() {');

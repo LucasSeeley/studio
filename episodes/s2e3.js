@@ -24,7 +24,7 @@ function sgl(p, q, S, {dist, ang, fov, h, drop, pan = 0}) { // pan (m): the fram
 function single(name, cast, q, S, o, F = q, lim = 62) {
   const p = cast[name], fl = Math.hypot(F[0] - p[0], F[2] - p[2]), fx = (F[0] - p[0]) / fl, fz = (F[2] - p[2]) / fl, others = Object.entries(cast).filter(([k]) => k !== name).map(([, v]) => v);
   for (const ang of [o.ang, o.ang + 10, o.ang - 10, o.ang + 20, o.ang - 20, o.ang + 30, o.ang + 40, o.ang + 50, o.ang + 60, o.ang + 70].filter(a => a >= 0)) {
-    const c = sgl(p, q, S, {...o, ang}), cp = c.pos;
+    const c = sgl(p, q, S, {...o, ang, pan: 0}), cp = c.pos; // the angle is chosen as if centred; a pan only slides the frame a few cm afterwards
     { const ex = cp[0] - p[0], ez = cp[2] - p[2], el = Math.hypot(ex, ez); if ((ex * fx + ez * fz) / el < Math.cos(lim * PI / 180)) continue; }
     const L = Math.hypot(p[0] - cp[0], p[2] - cp[2]), vx = (p[0] - cp[0]) / L, vz = (p[2] - cp[2]) / L;
     const bad = others.some(r => { const rx = r[0] - cp[0], rz = r[2] - cp[2], t = rx * vx + rz * vz, d = Math.abs(rx * vz - rz * vx);
@@ -36,7 +36,7 @@ function single(name, cast, q, S, o, F = q, lim = 62) {
     const sliced = others.some(r => { const ax = r[0] - cp[0], az = r[2] - cp[2], d = Math.hypot(ax, az); if (ax * lx + az * lz < 0) return false;
       const a = Math.abs(Math.atan2(ax * lz - az * lx, ax * lx + az * lz)), w = Math.atan(0.6 / Math.max(d, 0.1));
       if (d < L - 1.0) return a < h0 + w; return !(a < h0 - w || a > h0 + w); });
-    if (!bad && !sliced) return {...c, locked: true};
+    if (!bad && !sliced) return {...sgl(p, q, S, {...o, ang}), locked: true};
   }
   if (lim < 72) return single(name, cast, q, S, o, F, lim + 5);
   throw new Error('no clear single for ' + name + ' toward ' + JSON.stringify(q) + ' facing ' + JSON.stringify(F) + ' fov ' + o.fov);
