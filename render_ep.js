@@ -314,8 +314,8 @@ function wordCaptions(ts, esc, TX) {
   // season 2 end card (Lucas, Dec 18): just HOSTILE TERMS, no season line, in Black Ops One (SIL OFL, web/fonts): HOSTILE slams in on the outro hit, TERMS in gold on the thud
   const BOF = path.resolve('web/fonts/BlackOpsOne-Regular.ttf'), BOS = `:borderw=${Math.round(VW / 270)}:bordercolor=black@0.55:shadowcolor=black@0.6:shadowx=${Math.round(VW / 216)}:shadowy=${Math.round(VW / 180)}`;
   const s2title = () => { const at = ep.title.at, at2 = at + 0.72, fs = VERT ? Math.round(VW * 0.185) : Math.round(VH * 0.15), gap = Math.round(fs * 0.06);
-    return VERT ? [`drawtext=fontfile=${BOF}:text='HOSTILE':fontsize=${fs}${BOS}:fontcolor=white:x=(w-tw)/2:y=h/2-th-${gap}:enable='between(t,${at},${TOTAL})':alpha='min(1,(t-${at})/0.06)'`,
-        `drawtext=fontfile=${BOF}:text='TERMS':fontsize=${fs}${BOS}:fontcolor=0xd9a91c:x=(w-tw)/2:y=h/2+${gap}:enable='between(t,${at2},${TOTAL})':alpha='min(1,(t-${at2})/0.06)'`]
+    return VERT ? [`drawtext=fontfile=${BOF}:text='HOSTILE':fontsize=${fs}${BOS}:fontcolor=white:x=(w-tw)/2:y=h*0.33-th-${gap}:enable='between(t,${at},${TOTAL})':alpha='min(1,(t-${at})/0.06)'`,
+        `drawtext=fontfile=${BOF}:text='TERMS':fontsize=${fs}${BOS}:fontcolor=0xd9a91c:x=(w-tw)/2:y=h*0.33+${gap}:enable='between(t,${at2},${TOTAL})':alpha='min(1,(t-${at2})/0.06)'`]
       : [`drawtext=fontfile=${BOF}:text='HOSTILE':fontsize=${fs}${BOS}:fontcolor=white:x=(w-1.8008*tw-${Math.round(fs * 0.26)})/2:y=(h-th)/2:enable='between(t,${at},${TOTAL})':alpha='min(1,(t-${at})/0.06)'`,
         `drawtext=fontfile=${BOF}:text='TERMS':fontsize=${fs}${BOS}:fontcolor=0xd9a91c:x=(w+0.2488*tw+${Math.round(fs * 0.26)})/2:y=(h-th)/2:enable='between(t,${at2},${TOTAL})':alpha='min(1,(t-${at2})/0.06)'`]; };
   const title = ep.title && S2 ? s2title() : ep.title ? [`drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='HOSTILE TERMS':fontsize=${Math.round((VERT ? 62 : 92) * VW / (VERT ? 720 : 1280))}${tsh}:fontcolor=white:x=(w-tw)/2:y=(h-th)/2-40:enable='between(t,${ep.title.at},${TOTAL})'${S2 ? `:alpha='min(1,(t-${ep.title.at})/0.08)'` : ''}`,
