@@ -1,96 +1,104 @@
 {
  "dit": "acestep-v15-turbo",
- "lm": "acestep-5Hz-lm-0.6B",
  "takes": [
   {
-   "duration": 50,
-   "bpm": 128,
-   "keyscale": "E minor",
-   "timesignature": "4",
+   "duration": 26,
    "vocal_language": "en",
-   "name": "a_s11",
-   "caption": "1980s action movie theme song, epic hard rock anthem, pounding drums, distorted electric guitar riff, synth brass stabs, gruff male gang vocals shouting, military march energy, triumphant, dead serious, cinematic, polished studio mix",
-   "lyrics": "[Intro]\n\n[Verse]\nTwo flags on a canyon floor\nNobody remembers what we're fighting for\nSand in the armor, sun in our eyes\nWe hold this line till the day we die\n\n[Chorus]\nHostile Terms! Hostile Terms!\nNever give an inch, never give it back\nHostile Terms! Hostile Terms!\nWe'll still be here when they attack\n\n[Outro]\nHostile... Terms!",
-   "seed": 11
-  },
-  {
-   "duration": 50,
-   "bpm": 128,
-   "keyscale": "E minor",
-   "timesignature": "4",
-   "vocal_language": "en",
-   "name": "a_s12",
-   "caption": "1980s action movie theme song, epic hard rock anthem, pounding drums, distorted electric guitar riff, synth brass stabs, gruff male gang vocals shouting, military march energy, triumphant, dead serious, cinematic, polished studio mix",
-   "lyrics": "[Intro]\n\n[Verse]\nTwo flags on a canyon floor\nNobody remembers what we're fighting for\nSand in the armor, sun in our eyes\nWe hold this line till the day we die\n\n[Chorus]\nHostile Terms! Hostile Terms!\nNever give an inch, never give it back\nHostile Terms! Hostile Terms!\nWe'll still be here when they attack\n\n[Outro]\nHostile... Terms!",
-   "seed": 12
-  },
-  {
-   "duration": 50,
-   "bpm": 128,
-   "keyscale": "E minor",
-   "timesignature": "4",
-   "vocal_language": "en",
-   "name": "a_s13",
-   "caption": "1980s action movie theme song, epic hard rock anthem, pounding drums, distorted electric guitar riff, synth brass stabs, gruff male gang vocals shouting, military march energy, triumphant, dead serious, cinematic, polished studio mix",
-   "lyrics": "[Intro]\n\n[Verse]\nTwo flags on a canyon floor\nNobody remembers what we're fighting for\nSand in the armor, sun in our eyes\nWe hold this line till the day we die\n\n[Chorus]\nHostile Terms! Hostile Terms!\nNever give an inch, never give it back\nHostile Terms! Hostile Terms!\nWe'll still be here when they attack\n\n[Outro]\nHostile... Terms!",
-   "seed": 13
-  },
-  {
-   "duration": 50,
-   "bpm": 128,
-   "keyscale": "E minor",
-   "timesignature": "4",
-   "vocal_language": "en",
-   "name": "a_lm_s21",
-   "caption": "1980s action movie theme song, epic hard rock anthem, pounding drums, distorted electric guitar riff, synth brass stabs, gruff male gang vocals shouting, military march energy, triumphant, dead serious, cinematic, polished studio mix",
-   "lyrics": "[Intro]\n\n[Verse]\nTwo flags on a canyon floor\nNobody remembers what we're fighting for\nSand in the armor, sun in our eyes\nWe hold this line till the day we die\n\n[Chorus]\nHostile Terms! Hostile Terms!\nNever give an inch, never give it back\nHostile Terms! Hostile Terms!\nWe'll still be here when they attack\n\n[Outro]\nHostile... Terms!",
-   "seed": 21,
-   "thinking": true
-  },
-  {
-   "duration": 50,
-   "bpm": 128,
-   "keyscale": "E minor",
-   "timesignature": "4",
-   "vocal_language": "en",
-   "name": "a_lm_s22",
-   "caption": "1980s action movie theme song, epic hard rock anthem, pounding drums, distorted electric guitar riff, synth brass stabs, gruff male gang vocals shouting, military march energy, triumphant, dead serious, cinematic, polished studio mix",
-   "lyrics": "[Intro]\n\n[Verse]\nTwo flags on a canyon floor\nNobody remembers what we're fighting for\nSand in the armor, sun in our eyes\nWe hold this line till the day we die\n\n[Chorus]\nHostile Terms! Hostile Terms!\nNever give an inch, never give it back\nHostile Terms! Hostile Terms!\nWe'll still be here when they attack\n\n[Outro]\nHostile... Terms!",
-   "seed": 22,
-   "thinking": true
-  },
-  {
-   "duration": 50,
-   "bpm": 128,
-   "keyscale": "E minor",
-   "timesignature": "4",
-   "vocal_language": "en",
-   "name": "b_s31",
-   "caption": "heroic arena rock anthem, huge gated reverb drums, power chords, soaring guitar lead, deep male choir chanting, marching snare, over the top patriotic, stadium sound, professional mix",
-   "lyrics": "[Intro]\n\n[Verse]\nTwo flags on a canyon floor\nNobody remembers what we're fighting for\nSand in the armor, sun in our eyes\nWe hold this line till the day we die\n\n[Chorus]\nHostile Terms! Hostile Terms!\nNever give an inch, never give it back\nHostile Terms! Hostile Terms!\nWe'll still be here when they attack\n\n[Outro]\nHostile... Terms!",
-   "seed": 31
-  },
-  {
-   "duration": 50,
-   "bpm": 128,
-   "keyscale": "E minor",
-   "timesignature": "4",
-   "vocal_language": "en",
-   "name": "b_s32",
-   "caption": "heroic arena rock anthem, huge gated reverb drums, power chords, soaring guitar lead, deep male choir chanting, marching snare, over the top patriotic, stadium sound, professional mix",
-   "lyrics": "[Intro]\n\n[Verse]\nTwo flags on a canyon floor\nNobody remembers what we're fighting for\nSand in the armor, sun in our eyes\nWe hold this line till the day we die\n\n[Chorus]\nHostile Terms! Hostile Terms!\nNever give an inch, never give it back\nHostile Terms! Hostile Terms!\nWe'll still be here when they attack\n\n[Outro]\nHostile... Terms!",
-   "seed": 32
-  },
-  {
-   "duration": 50,
-   "bpm": 128,
-   "keyscale": "E minor",
-   "timesignature": "4",
-   "vocal_language": "en",
-   "name": "c_inst_s41",
-   "caption": "epic 80s action movie main title, instrumental, hard rock, pounding drums, distorted guitar riff, brass, marching snare, triumphant and serious, cinematic",
    "lyrics": "[Instrumental]",
-   "seed": 41
+   "name": "west_s1",
+   "caption": "spaghetti western standoff theme, lone whistling melody, twangy reverb surf guitar, galloping drums, trumpet mariachi call, whip cracks, cinematic desert duel, tense then triumphant, instrumental",
+   "bpm": 100,
+   "keyscale": "A minor",
+   "timesignature": "4",
+   "seed": 101
+  },
+  {
+   "duration": 26,
+   "vocal_language": "en",
+   "lyrics": "[Instrumental]",
+   "name": "west_s2",
+   "caption": "spaghetti western standoff theme, lone whistling melody, twangy reverb surf guitar, galloping drums, trumpet mariachi call, whip cracks, cinematic desert duel, tense then triumphant, instrumental",
+   "bpm": 100,
+   "keyscale": "A minor",
+   "timesignature": "4",
+   "seed": 102
+  },
+  {
+   "duration": 26,
+   "vocal_language": "en",
+   "lyrics": "[Instrumental]",
+   "name": "west_s3",
+   "caption": "spaghetti western standoff theme, lone whistling melody, twangy reverb surf guitar, galloping drums, trumpet mariachi call, whip cracks, cinematic desert duel, tense then triumphant, instrumental",
+   "bpm": 100,
+   "keyscale": "A minor",
+   "timesignature": "4",
+   "seed": 103
+  },
+  {
+   "duration": 26,
+   "vocal_language": "en",
+   "lyrics": "[Instrumental]",
+   "name": "funk_s1",
+   "caption": "1970s cop show theme, funky wah-wah guitar, punchy brass section, slap bass, bongos, tight breakbeat drums, swagger, instrumental",
+   "bpm": 104,
+   "keyscale": "E minor",
+   "timesignature": "4",
+   "seed": 101
+  },
+  {
+   "duration": 26,
+   "vocal_language": "en",
+   "lyrics": "[Instrumental]",
+   "name": "funk_s2",
+   "caption": "1970s cop show theme, funky wah-wah guitar, punchy brass section, slap bass, bongos, tight breakbeat drums, swagger, instrumental",
+   "bpm": 104,
+   "keyscale": "E minor",
+   "timesignature": "4",
+   "seed": 102
+  },
+  {
+   "duration": 26,
+   "vocal_language": "en",
+   "lyrics": "[Instrumental]",
+   "name": "funk_s3",
+   "caption": "1970s cop show theme, funky wah-wah guitar, punchy brass section, slap bass, bongos, tight breakbeat drums, swagger, instrumental",
+   "bpm": 104,
+   "keyscale": "E minor",
+   "timesignature": "4",
+   "seed": 103
+  },
+  {
+   "duration": 26,
+   "vocal_language": "en",
+   "lyrics": "[Instrumental]",
+   "name": "march_s1",
+   "caption": "comedic military march, snare drum rolls, brass fanfare, tuba, glockenspiel, cymbal crashes, pompous and over the top, marching band, instrumental",
+   "bpm": 120,
+   "keyscale": "B\u266d major",
+   "timesignature": "4",
+   "seed": 101
+  },
+  {
+   "duration": 26,
+   "vocal_language": "en",
+   "lyrics": "[Instrumental]",
+   "name": "march_s2",
+   "caption": "comedic military march, snare drum rolls, brass fanfare, tuba, glockenspiel, cymbal crashes, pompous and over the top, marching band, instrumental",
+   "bpm": 120,
+   "keyscale": "B\u266d major",
+   "timesignature": "4",
+   "seed": 102
+  },
+  {
+   "duration": 26,
+   "vocal_language": "en",
+   "lyrics": "[Instrumental]",
+   "name": "march_s3",
+   "caption": "comedic military march, snare drum rolls, brass fanfare, tuba, glockenspiel, cymbal crashes, pompous and over the top, marching band, instrumental",
+   "bpm": 120,
+   "keyscale": "B\u266d major",
+   "timesignature": "4",
+   "seed": 103
   }
  ]
 }
