@@ -497,7 +497,7 @@ const S2POSE = (THREE, groundY) => {
     for (let i = 0; i <= 2 * n; i++) { const t = i * h, r = i % 2 === 0;
       K.dz.push([t, PR.dz + i * step]); K.roll.push([t, (r ? 1 : -1) * 0.05]);
       K.ru.push([t, r ? RU : PU]); K.rf_.push([t, r ? RF : PF]); K.lu.push([t, r ? PU : RU]); K.lf_.push([t, r ? PF : RF]);
-      K.rk.push([t, r ? 0.05 : 0.45]); K.lk.push([t, r ? 0.45 : 0.05]); K.rf.push([t, r ? PR.rf : PR.rf + 0.15]); K.lf.push([t, r ? PR.lf + 0.15 : PR.lf]); }
+      K.rk.push([t, r ? PR.rk : 0.2]); K.lk.push([t, r ? 0.2 : PR.lk]); K.rf.push([t, r ? PR.rf : PR.rf + 0.05]); K.lf.push([t, r ? PR.lf + 0.05 : PR.lf]); } // legs drag flat behind him (a flexed hip pushes the knee into the sand and lifts him off it)
     const e = D + 0.4; K.dz.push([e, PR.dz + 2 * n * step + 0.03]); K.roll.push([e, PR.roll]);
     for (const nm of ['lf', 'lk', 'rf', 'rk', 'ru', 'rf_', 'lu', 'lf_']) K[nm].push([e, PR[nm]]);
     return {K, D: e}; }
