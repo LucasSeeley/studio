@@ -123,6 +123,7 @@ const shadowed = o => { o.traverse(c => { if (c.isMesh) { c.castShadow = c.recei
 // ---------- SEASON 2 SET (v4): a real desert canyon ----------
 // One height function shapes everything: the mesh, where people stand, the sand piled against the bunkers and the wreck,
 // and the baked terrain shadows. Layout is unchanged (rock at the origin, bunkers at x = +-24, tank at (12, 5)).
+const LEGRIGID = new URLSearchParams(location.search).get('legrigid') === '1'; // the Combat Roll short: the hip plates hold together when the hip folds right up
 const RIGID = new URLSearchParams(location.search).get('rigid') === '1'; // the stealth short: rigid armour plates, an undersuit under the chest shell
 const WQ = new URLSearchParams(location.search), WELD_SP = +(WQ.get('weldsp') ?? 0.5), WELD_Y = +(WQ.get('weldy') ?? 0.92); // the arm-to-chest weld faces collapsed at load (test switches)
 const ACT = [7.9, 8.66]; // where the two teams face off beside the tank
@@ -307,13 +308,13 @@ const S2POSE = (THREE, groundY) => {
     bone.quaternion.copy(pq.invert().multiply(qw.multiply(bq))); a.root.updateMatrixWorld(true); };
   // aim an arm like a hinge: the upper arm is turned about its own length so the elbow bends the way an elbow bends (a plain swing of each bone
   // left the twist to chance, and a forearm sent up could fold backwards through the elbow, tearing the armour open into a fan)
-  const arm = (a, sd, U, F, k) => { const B = a.bones, ua = B[sd + 'Arm'], fa = B[sd + 'ForeArm'], hd = B[sd + 'Hand']; if (!ua || !fa || !hd || k <= 0) return;
+  const arm = (a, sd, U, F, k, ku = k) => { const B = a.bones, ua = B[sd + 'Arm'], fa = B[sd + 'ForeArm'], hd = B[sd + 'Hand']; if (!ua || !fa || !hd || k <= 0) return;
     a.root.updateMatrixWorld(true); const p0 = ua.getWorldPosition(new V()), p1 = fa.getWorldPosition(new V()), p2 = hd.getWorldPosition(new V());
     const u0 = p1.clone().sub(p0).normalize(), f0 = p2.clone().sub(p1).normalize(); let h = u0.clone().cross(f0); const hl = h.lengthSq() > 1e-4 ? h.normalize().applyQuaternion(ua.getWorldQuaternion(new Q()).invert()) : null;
-    swingTo(a, ua, fa, U, k); if (!hl) { swingTo(a, fa, hd, F, k); return; }
+    swingTo(a, ua, fa, U, ku); if (!hl) { swingTo(a, fa, hd, F, k); return; }
     const u1 = fa.getWorldPosition(new V()).sub(ua.getWorldPosition(new V())).normalize(), Fk = f0.clone().lerp(F, k).normalize(), want = u1.clone().cross(Fk);
     if (want.lengthSq() > 1e-3) { const wl = want.length(); want.normalize(); const cur = hl.clone().applyQuaternion(ua.getWorldQuaternion(new Q())); cur.addScaledVector(u1, -cur.dot(u1)).normalize();
-      const bend = wl, ang = Math.max(-1.1, Math.min(1.1, Math.atan2(cur.clone().cross(want).dot(u1), cur.dot(want)))) * Math.max(0, Math.min(1, (bend - 0.25) / 0.25)); // no twist for a nearly straight arm, and never more than ~60 degrees (a bigger twist wrings the shoulder armour)
+      const bend = wl, ang = Math.max(-1.1, Math.min(1.1, Math.atan2(cur.clone().cross(want).dot(u1), cur.dot(want)))) * Math.max(0, Math.min(1, (bend - 0.25) / 0.25)) * Math.min(1, ku / Math.max(k, 1e-6)); // no twist for a nearly straight arm, and never more than ~60 degrees (a bigger twist wrings the shoulder armour)
       const qw = new Q().setFromAxisAngle(u1, ang), pq = ua.parent.getWorldQuaternion(new Q()), bq = ua.getWorldQuaternion(new Q());
       ua.quaternion.copy(pq.invert().multiply(qw.multiply(bq))); a.root.updateMatrixWorld(true); }
     swingTo(a, fa, hd, F, k); };
@@ -376,7 +377,7 @@ const S2POSE = (THREE, groundY) => {
     rot(B.LeftUpLeg, -g('lf'), 0, 0); rot(B.LeftLeg, g('lk'), 0, 0); rot(B.RightUpLeg, -g('rf'), 0, 0); rot(B.RightLeg, g('rk'), 0, 0);
     a.root.updateMatrixWorld(true); const aw = g('aw');
     for (const [sd, sx, u, f] of [['Right', 1, 'ru', 'rf_'], ['Left', -1, 'lu', 'lf_']]) { const U = vtrk(K[u], t), F = vtrk(K[f], t);
-      arm(a, sd, dB(a, [U[0] * sx, U[1], U[2]]), dB(a, [F[0] * sx, F[1], F[2]]), aw); }
+      arm(a, sd, dB(a, [U[0] * sx, U[1], U[2]]), dB(a, [F[0] * sx, F[1], F[2]]), aw, K.au ? g('au') : aw); } // au: how far the upper arms follow (low keeps the shoulder plates closed over the back)
     ground(a);
   }
   // ---- the wave: upper arm out to his side and a little forward, elbow bent, the forearm swinging from the elbow; the body sways with it ----
@@ -388,8 +389,52 @@ const S2POSE = (THREE, groundY) => {
     arm(a, 'Right', dB(a, WAVE_U), dB(a, [-0.05 + 0.3 * sw, 1, 0.22]), k);
     if (B.RightHand) rot(B.RightHand, 0, 0, -0.25 * k * sw);
   }
-  return {TT, GT, herm, body, wave,
-    pose(a, s) { const k = Math.max(0, Math.min(1, s.poseT || 0)); if (s.pose === 'trip') body(a, TRIP, k * TT); else if (s.pose === 'getup') body(a, GETUP, k * GT); }};
+  // ---- the combat roll: crouch, dive forward onto the hands, tuck and roll over the shoulders n times, come up onto the feet and stand ----
+  // keys are built for n revolutions; dz (how far he's carried forward) is solved offline frame by frame so the point touching the sand never slides
+  const TAU = Math.PI * 2;
+  function rollKeys(n, dzTab) {
+    const c = 0.26, dv = 0.18, rv = 0.56, up = 0.3, st = 0.4, t1 = c, t2 = c + dv, t3 = t2 + rv * n, t4 = t3 + up, D = t4 + st, R = TAU * n;
+    const HF = 1.9; // hip fold in the tuck
+    const tuckArmsU = [0.3, -0.85, 0.42], tuckArmsF = [-0.45, -0.25, 0.85];
+    const K = {
+      th: [[0, 0], [t1, 0.42], [t2, 1.55], [t3, R + 0.2], [t4, R + 0.36], [D, R]],
+      roll: [[0, 0], [D, 0]],
+      sp: [[0, 0], [t1, 0.3], [t2, 0.35], [t2 + 0.08, 0.7], [t3 - 0.06, 0.7], [t3, 0.55], [t4, 0.35], [D, 0]],
+      sp1: [[0, 0], [t1, 0.1], [t2 + 0.08, 0.35], [t3 - 0.06, 0.35], [t4, 0.1], [D, 0]],
+      nk: [[0, 0], [t1, 0.05], [t2, 0.45], [t2 + 0.08, 0.6], [t3 - 0.06, 0.6], [t3, 0.3], [t4, -0.05], [D, 0]],
+      hy: [[0, 0], [D, 0]],
+      lf: [[0, 0], [t1, 1.05], [t2, 0.55], [t2 + 0.1, HF], [t3 - 0.08, HF + 0.05], [t3, 1.6], [t4, 1.0], [D, 0]],
+      lk: [[0, 0], [t1, 1.6], [t2, 0.6], [t2 + 0.1, 2.1], [t3 - 0.08, 2.15], [t3, 2.0], [t4, 1.5], [D, 0]],
+      rf: [[0, 0], [t1, 1.05], [t2, 0.45], [t2 + 0.1, HF], [t3 - 0.08, HF + 0.05], [t3, 1.55], [t4, 0.95], [D, 0]],
+      rk: [[0, 0], [t1, 1.6], [t2, 0.5], [t2 + 0.1, 2.1], [t3 - 0.08, 2.15], [t3, 2.0], [t4, 1.45], [D, 0]],
+      aw: [[0, 0], [D, 0]], // the arms stay as they hang, riding the body round: an arm swung forward opens the shell's armhole into a dark gap
+      ru: [[0, [0.25, -1, 0.15]], [t1, [0.25, -0.75, 0.6]], [t2, [0.2, -0.55, 0.8]], [t2 + 0.1, tuckArmsU], [t3 - 0.06, tuckArmsU], [t3, [0.3, -0.6, 0.75]], [t4, [0.3, -0.7, 0.65]], [D, [0.25, -1, 0.15]]],
+      rf_: [[0, [0.05, -1, 0.2]], [t1, [0.1, -0.5, 0.85]], [t2, [0.1, -0.35, 0.93]], [t2 + 0.1, tuckArmsF], [t3 - 0.06, tuckArmsF], [t3, [0.0, -0.4, 0.9]], [t4, [0.05, -0.5, 0.85]], [D, [0.05, -1, 0.2]]],
+      dz: dzTab ? dzTab.map((v, i) => [i / 30, v]) : [[0, 0], [D, 0]],
+    };
+    K.lu = K.ru; K.lf_ = K.rf_; return {K, D};
+  }
+  // the backward roll (rolling back out of the wrong base): squat, sit back, over the shoulders in a tuck, up onto the feet facing the same way. Slow (sl stretches the clock)
+  function rollBackKeys(dzTab, sl = 1.5) {
+    const t1 = 0.45 * sl, t2 = t1 + 0.35 * sl, t3 = t2 + 0.6 * sl, t4 = t3 + 0.35 * sl, D = t4 + 0.45 * sl, R = TAU;
+    const K = {
+      th: [[0, 0], [t1, 0.28], [t2, -0.7], [t2 + 0.25 * sl, -2.2], [t3, -R + 0.45], [t4, -R + 0.3], [D, -R]],
+      roll: [[0, 0], [D, 0]],
+      sp: [[0, 0], [t1, 0.35], [t2, 0.6], [t3, 0.6], [t4, 0.4], [D, 0]],
+      sp1: [[0, 0], [t1, 0.15], [t2, 0.3], [t3, 0.3], [t4, 0.15], [D, 0]],
+      nk: [[0, 0], [t1, 0.2], [t2, 0.55], [t3, 0.5], [t4, 0.1], [D, 0]], hy: [[0, 0], [D, 0]],
+      lf: [[0, 0], [t1, 1.75], [t2, 1.9], [t3, 1.95], [t4, 1.7], [D, 0]], lk: [[0, 0], [t1, 2.25], [t2, 2.2], [t3, 2.2], [t4, 2.2], [D, 0]],
+      rf: [[0, 0], [t1, 1.75], [t2, 1.9], [t3, 1.95], [t4, 1.7], [D, 0]], rk: [[0, 0], [t1, 2.25], [t2, 2.2], [t3, 2.2], [t4, 2.2], [D, 0]],
+      aw: [[0, 0], [D, 0]], ru: [[0, [0.25, -1, 0.15]]], rf_: [[0, [0.05, -1, 0.2]]],
+      dz: dzTab ? dzTab.map((v, i) => [i / 30, v]) : [[0, 0], [D, 0]] };
+    K.lu = K.ru; K.lf_ = K.rf_; return {K, D}; }
+  // how far the body travels along his facing at each 30 fps frame, solved offline so the part touching the sand never slides (poser roll.mjs)
+  const DZ_ROLL = [0,  -0.0041,  -0.0204,  -0.0463,  -0.0763,  -0.1086,  -0.1433,  -0.1818,  -0.2199,  -0.2457,  -0.2527,  -0.201,  -0.1062,  -0.0029,  0.2365,  0.6567,  1.0923,  1.5563,  2.0224,  2.4884,  2.9086,  3.2448,  3.5298,  3.7339,  3.8413,  3.8522,  3.7788,  3.6412,  3.4813,  3.3705,  3.3013,  3.2508,  3.2363,  3.2422,  3.2597,  3.2836,  3.3106,  3.3379,  3.3632,  3.3849,  3.4061,  3.4298,  3.4543,  3.4781,  3.4918,  3.5013,  3.5086,  3.5139,  3.5181,  3.5214,  3.5235,  3.5243,  3.5243];
+  const DZ_BACK = [0,  -0.0022,  -0.0086,  -0.019,  -0.034,  -0.0546,  -0.0784,  -0.1045,  -0.1323,  -0.1608,  -0.189,  -0.2161,  -0.241,  -0.2629,  -0.2811,  -0.2948,  -0.3037,  -0.3074,  -0.3059,  -0.2992,  -0.2878,  -0.2722,  -0.2533,  -0.2315,  -0.2074,  -0.1812,  -0.1533,  -0.1238,  -0.0931,  -0.0608,  -0.0271,  0.0085,  0.05,  0.1089,  0.1642,  0.2147,  0.2591,  0.2971,  0.3289,  0.3528,  0.3668,  0.3685,  0.355,  0.3231,  0.2694,  0.1902,  0.0829,  -0.0543,  -0.2262,  -0.4603,  -0.7581,  -1.1094,  -1.4995,  -1.915,  -2.3221,  -2.6866,  -2.982,  -3.1914,  -3.3082,  -3.3283,  -3.313,  -3.2723,  -3.2176,  -3.1603,  -3.1071,  -3.0601,  -3.0207,  -2.9898,  -2.9673,  -2.9527,  -2.9454,  -2.9443,  -2.9482,  -2.9556,  -2.9649,  -2.9744,  -2.9826,  -2.9881,  -2.9897,  -2.9865,  -2.9819,  -2.9768,  -2.9706,  -2.9625,  -2.9519,  -2.9386,  -2.9224,  -2.9035,  -2.8821,  -2.8588,  -2.8341,  -2.809,  -2.7843,  -2.7607,  -2.7391,  -2.7201,  -2.7068,  -2.6974,  -2.6917,  -2.6897];
+  const ROLLS = {};
+  const rollOf = (n, dzTab) => ROLLS[n] || (ROLLS[n] = rollKeys(n, dzTab));
+  return {TT, GT, herm, body, wave, rollKeys, rollOf, rollBackKeys, ROLL_D: rollKeys(1).D, ROLLB_D: rollBackKeys().D, ROLL_DZ: DZ_ROLL[DZ_ROLL.length - 1], ROLLB_DZ: DZ_BACK[DZ_BACK.length - 1],
+    pose(a, s) { const k = Math.max(0, Math.min(1, s.poseT || 0)); if (s.pose === 'trip') body(a, TRIP, k * TT); else if (s.pose === 'getup') body(a, GETUP, k * GT); else if (s.pose === 'roll') { const R = rollOf(1, DZ_ROLL); body(a, R.K, k * R.D); } else if (s.pose === 'rollBack') { const R = ROLLS.back || (ROLLS.back = rollBackKeys(DZ_BACK)); body(a, R.K, k * R.D); } }};
 };
 // </S2POSE>
 const S2P = S2POSE(THREE, groundY); // season 2 body moves: a real trip and fall, a real get-up, a natural wave
@@ -829,7 +874,16 @@ for (const [name, c] of Object.entries(CAST)) {
             if (!g.index) for (let t = 0; t + 2 < P.count; t += 3) { const d = [t, t + 1, t + 2].map(dom), gr = d.map(b => grp[b]), arm = gr.map(x => x >= 2 && x <= 5);
               if (!arm.some(x => x) || arm.every(x => x)) continue; if (!gr.some((x, i) => x >= 6 || (x === 1 && low[d[i]]))) continue;
               const na = arm.filter(x => x).length, keep = [0, 1, 2].find(i => na >= 2 ? arm[i] : !arm[i]);
-              for (let i = 0; i < 3; i++) if (i !== keep) for (let k = 0; k < 4; k++) { si.setComponent(t + i, k, si.getComponent(t + keep, k)); sw.setComponent(t + i, k, sw.getComponent(t + keep, k)); } } } }
+              for (let i = 0; i < 3; i++) if (i !== keep) for (let k = 0; k < 4; k++) { si.setComponent(t + i, k, si.getComponent(t + keep, k)); sw.setComponent(t + i, k, sw.getComponent(t + keep, k)); } } }
+          if (LEGRIGID) { // ?legrigid=1 (the Combat Roll short): the hip folds right up in a roll. (4) a plate hanging off the belt over the thigh (two corners wholly on the thigh, one shared with the waist) tore into a sheet: the whole face follows the thigh
+            const pure = (v, b) => { for (let k = 0; k < 4; k++) if (si.getComponent(v, k) === b && sw.getComponent(v, k) > 0.97) return true; return false; }, legs = o.skeleton.bones.map((b, i) => /UpLeg$/.test(b.name) ? i : -1).filter(i => i >= 0);
+            if (!g.index) for (let t = 0; t + 2 < P.count; t += 3) for (const lb of legs) { const pv = [0, 1, 2].filter(i => pure(t + i, lb)); if (pv.length !== 2) continue; const odd = [0, 1, 2].find(i => !pv.includes(i)); let trunk = false; for (let k = 0; k < 4; k++) if (grp[si.getComponent(t + odd, k)] === 1 && sw.getComponent(t + odd, k) > 0.2) trunk = true; if (!trunk) continue;
+              for (let k = 0; k < 4; k++) { si.setComponent(t + odd, k, si.getComponent(t + pv[0], k)); sw.setComponent(t + odd, k, sw.getComponent(t + pv[0], k)); } }
+            // (5) a face running from a point wholly on the thigh to a point wholly on the trunk (the generated rig put a few waist points on the thigh) became a sheet when the hip folded: above the hip joint it follows the trunk, below it the thigh
+            const bpos = o.skeleton.boneInverses.map(m => new THREE.Vector3().setFromMatrixPosition(m.clone().invert())), dom = v => { let b = 0, w = -1; for (let k = 0; k < 4; k++) if (sw.getComponent(v, k) > w) { w = sw.getComponent(v, k); b = si.getComponent(v, k); } return [b, w]; }, v3 = new THREE.Vector3();
+            if (!g.index) for (let t = 0; t + 2 < P.count; t += 3) { const d = [0, 1, 2].map(i => dom(t + i)), leg = d.map(([b, w]) => /UpLeg$/.test(o.skeleton.bones[b].name) && w > 0.97), trunk = d.map(([b, w]) => grp[b] === 1 && w > 0.97);
+              if (!leg.some(x => x) || !trunk.some(x => x)) continue; const lb = d[leg.indexOf(true)][0]; let cy = 0; for (let i = 0; i < 3; i++) { v3.set(P.getX(t + i), P.getY(t + i), P.getZ(t + i)).applyMatrix4(o.bindMatrix); cy += v3.y / 3; }
+              const src = cy > bpos[lb].y ? trunk.indexOf(true) : leg.indexOf(true); for (let i = 0; i < 3; i++) if (i !== src) for (let k = 0; k < 4; k++) { si.setComponent(t + i, k, si.getComponent(t + src, k)); sw.setComponent(t + i, k, sw.getComponent(t + src, k)); } } } }
         if (!g.index) for (let t = 0; t + 2 < P.count; t += 3) { const a = [aw[t], aw[t + 1], aw[t + 2]]; if (Math.max(...a) - Math.min(...a) > WELD_SP && (P.getY(t) + P.getY(t + 1) + P.getY(t + 2)) / 3 < WELD_Y * ymax)
           for (const v of [t + 1, t + 2]) { P.setXYZ(v, P.getX(t), P.getY(t), P.getZ(t)); for (let k = 0; k < 4; k++) { si.setComponent(v, k, si.getComponent(t, k)); sw.setComponent(v, k, sw.getComponent(t, k)); } } }
         P.needsUpdate = si.needsUpdate = sw.needsUpdate = true; g.userData.unbridged = true; } // the generated mesh welds each arm to the side of the chest below the armpit: those few faces, half on the arm and half on the body, stretched into a fan whenever an arm came forward. They are collapsed to nothing (the gap sits under the arm) // smooth shading across the generated mesh's split, noisy normals; real edges over 40 degrees stay crisp
@@ -1230,7 +1284,7 @@ window.film = {
         addRot(B.LeftArm, 0, 0, f * 0.5); addRot(B.RightArm, 0, 0, -f * 0.5); addRot(B.LeftUpLeg, 0, 0, -f * 0.12); addRot(B.RightUpLeg, 0, 0, f * 0.12);
         if (p === 'twitch') addRot(B.RightLeg, Math.max(0, Math.sin(st.t * 9)) * 0.7 * (Math.sin(st.t * 1.7) > 0 ? 1 : 0.1), 0, 0);
       }
-      if (a.fresh && (p === 'trip' || p === 'getup')) { a.root.updateMatrixWorld(true); S2P.pose(a, s); } // a real stumble and fall onto his front; a real get-up (push up, knee under, stand)
+      if (a.fresh && (p === 'trip' || p === 'getup' || p === 'roll' || p === 'rollBack')) { a.root.updateMatrixWorld(true); S2P.pose(a, s); } // a real stumble and fall onto his front; a real get-up (push up, knee under, stand)
       if (p === 'spin') { // spin then crumple like a folding chair
         const sp = ease(k / 0.55); a.root.rotation.y += sp * Math.PI * 2.0;
         const c = ease((k - 0.5) / 0.35);
