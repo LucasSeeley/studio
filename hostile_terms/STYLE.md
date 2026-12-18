@@ -128,3 +128,11 @@ Every shot is planned with the script, line by line, around who is talking and w
 
 ## Brick's voice (Lucas, Dec 18, after Ep 2)
 - Brick talks naturally in a deep, low voice, in a normal steady flow. Never word by word: no pauses between words, no "slow" in his line notes. (Ep 2's first take had him chopping every line into single words; re-voiced.)
+
+## Arms, feet and rolls (Lucas, Dec 18, after the posted stealth short)
+- Check every frame of every render for two flaws Lucas saw: part of an arm disappearing (it happened on Pip's wave) and feet sliding instead of stepping (the end of the tiptoe). Neither ships.
+- Why the arm vanished: an upper arm swung forward exposes the chest plate's armhole, which shows as a dark gap. Keep upper arms near the rest pose in big body moves (rolls keep the arms hanging), and look for the gap from both sides.
+- Elbows never bend backward: the forearm must not point further down than the upper arm on a forward reach.
+- Hips and waist: render big body moves with filmQ '&rigid=1&legrigid=1' so the belt and waist plates follow the trunk and the thigh plates follow the legs (no slivers stretching between them).
+- Rolls are real rolls (S2POSE 'roll' 1.7 s, 3.52 m forward; 'rollBack' 3.3 s, 2.69 m back): the body travels along his facing with the feet planted, so the root never slides. Every stage after a roll puts his root exactly where the roll left him.
+- Any move that travels: the feet must stay planted while weight is on them. Never glide a root under a standing pose; tie the travel to the steps.
