@@ -119,7 +119,7 @@ const Ln = (line, shot, stage, x = {}) => ({shot, stage, line, pre: 0.1, post: 0
 const K1 = 0.25, K2 = 0.3;
 ep.beats = [
   {shot: 'k2', stage: 'orders', dur: 0.35},
-  Ln('r1', 'k2', 'orders', {pre: 0.45, post: 0.25}),                                 // "Pip. Go tell Zane he's a limp-dicked sand goblin."
+  Ln('r1', 'k2', 'orders', {pre: 0.35, post: 0.2}),                                 // "Pip. Go tell Zane he's a limp-dicked sand goblin."
   Ln('p1', 'k2', 'onIt', {pre: 0.05, post: 0.05}),                                    // "On it."
   {shot: 'k2', stage: 'go', dur: 1.7},                                                // he hurries off, out of frame right
   {shot: 'far', stage: 'arrive', dur: comeIn.T + 2.0},                                 // far off: up to Zane, leans right into his visor
@@ -130,9 +130,9 @@ ep.beats = [
   {shot: 'two', stage: 'tap', dur: 2.0, acts: {Ryze: {pose: 'wait', taps: 4, poseAt: 0, poseDur: waitD(4)}, Fitz: {pose: 'wait', taps: 0, poseAt: 0, poseDur: waitD(0)}}},
   {shot: 'wide', stage: 'crawl2', dur: 2.0, acts: {Pip: {pose: 'crawl', crawlN: 2, poseAt: 0, poseDur: crawlD(2)}}},
   {shot: 'over', stage: 'home', dur: crawlD(1) + 0.25, acts: {Pip: {pose: 'crawl', crawlN: 1, poseAt: 0, poseDur: crawlD(1)}}},
-  Ln('r2', 'over', 'down', {pre: 0.3}),                                                // "Well? What'd he say?"
-  Ln('p2', 'over', 'down', {pre: 0.2}),                                                // "He didn't really say anything." (into the sand)
-  Ln('r3', 'over', 'down', {pre: 0.25, post: 0.3}),                                    // "Then show me."
+  Ln('r2', 'over', 'down', {pre: 0.2}),                                                // "Well? What'd he say?"
+  Ln('p2', 'over', 'down', {pre: 0.15}),                                                // "He didn't really say anything." (into the sand)
+  Ln('r3', 'over', 'down', {pre: 0.2, post: 0.25}),                                    // "Then show me."
   {shot: 'over', stage: 'rise', dur: GT + 0.05, acts: {Pip: {pose: 'getup', poseAt: 0, poseDur: GT}}},   // hands under him, a knee under him, up
   {shot: 'over', stage: 'face', dur: stepIn.T + 0.1 + 0.5},                            // he steps in. A beat, face to face.
   {shot: 'side', stage: 'kick2', dur: K2 + CONTACT + KNEES - 0.03,                     // Pip kicks Ryze in the nuts. Ryze folds onto his knees.
