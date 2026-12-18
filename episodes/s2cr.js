@@ -95,6 +95,6 @@ ep.beats = [
   {shot: 'bolt_w', stage: 'back', dur: BD + 0.25, acts: backAct(0.1), thuds: [1.25]},         // he rolls slowly backward, away from Brick
   Ln('j1', 'jett_s', 'after', {pre: 0.25, post: 0.3}),                                        // "Did you just..."
   {shot: 'pip_s', stage: 'after', dur: 1.0},                                                 // Pip glances up at Jett and says nothing (Lucas, Dec 18: no "Recon." line)
-  {shot: 'out', stage: 'back2', dur: BD + 0.7, acts: backAct(0.1), thuds: [1.25]},            // and rolls back out the way he came, out of frame left; hold on the empty sand
+  {shot: 'out', stage: 'back2', dur: 2.55, acts: backAct(0.1), thuds: [1.25]},            // and rolls back out the way he came, out of frame left (gone at ~1.95 s); a short beat on the empty sand, then cut (Lucas, Dec 18: no dead air)
 ];
 ep.vcams = ep.cams;
