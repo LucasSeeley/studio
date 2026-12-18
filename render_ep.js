@@ -10,6 +10,10 @@ const [VW, VH] = VERT ? (S2 ? [1080, 1920] : [720, 1280]) : (S2 ? [1920, 1080] :
 // the phone cut uses its own hand-picked framings: beat.v names a camera in ep.vcams (fov as given); beats without one keep their wide shot, untouched
 const CAMS = {...ep.cams}, NATIVE = new Set();
 if (VERT) { for (const [k, c] of Object.entries(ep.vcams || {})) { CAMS[k] = c; NATIVE.add(k); } for (const b of ep.beats) { b.v ??= CAMS['v_' + b.shot] && 'v_' + b.shot; if (b.v) b.shot = b.v; } } // v_<shot> is the tall version of a wide-cut shot
+if (!VERT && ep.lcams) for (const [k, c] of Object.entries(ep.lcams)) CAMS[k] = c; // the 16:9 cut's own aim for shots the wider frame needs re-aimed
+if (!VERT && ep.lpan) for (const [k, dx] of Object.entries(ep.lpan)) { const c = CAMS[k]; if (!c) continue; // the 16:9 cut: turn a shot sideways by dx of the half-frame, so nobody is cut by the wider frame's edge
+  const a = Math.atan(dx * Math.tan((c.fov || 40) * Math.PI / 360) * 16 / 9), turn = (p, l) => { const vx = l[0] - p[0], vz = l[2] - p[2]; return [p[0] + vx * Math.cos(a) - vz * Math.sin(a), l[1], p[2] + vx * Math.sin(a) + vz * Math.cos(a)]; };
+  CAMS[k] = {...c, look: turn(c.pos, c.look), ...(c.look2 ? {look2: turn(c.pos2 || c.pos, c.look2)} : {})}; }
 const FPS = 30, OUT = path.resolve('out', (ep.out || ep.id) + (VERT ? '_v' : '')); fs.mkdirSync(OUT, {recursive: true});
 
 // ---- voice lines: length + loudness envelope (drives the helmet bob) ----
@@ -127,10 +131,20 @@ function state(t, prevBeat) {
   return {t, cam, actors, props, radio, ...env};
 }
 
+// --lcheck: for each shot, where everyone lands in the frame at the shot's middle (x: -1 left edge .. 1 right edge), to catch people cut by the frame edge
+if (process.argv.includes('--lcheck')) { const asp = VW / VH, seen = new Set();
+  for (const b of ep.beats) { const t = b.start + b.len / 2; if (b.len < 0.25) continue; const st = state(t); const c = st.cam; if (!c) continue;
+    const f0 = c.look.map((x, i) => x - c.pos[i]), fn = Math.hypot(...f0), f = f0.map(x => x / fn), r0 = [-f[2], 0, f[0]], rn = Math.hypot(...r0), r = r0.map(x => x / rn);
+    const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], th = Math.tan(c.fov * Math.PI / 360), tw = th * asp;
+    const out = []; for (const [n, a] of Object.entries(st.actors)) { if (!a.pos) continue; const y0 = a.pos[1] ?? 0;
+      const d = [a.pos[0] - c.pos[0], y0 + 0.9 - c.pos[1], a.pos[2] - c.pos[2]], df = d[0] * f[0] + d[1] * f[1] + d[2] * f[2]; if (df < 0.3) continue;
+      const x = (d[0] * r[0] + d[2] * r[2]) / df / tw, w = 0.38 / df / tw, y = (d[0] * u[0] + d[1] * u[1] + d[2] * u[2]) / df / th; out.push([n, +x.toFixed(2), +w.toFixed(2), +df.toFixed(1)]); }
+    console.log(JSON.stringify({start: +b.start.toFixed(2), shot: b.shot, line: b.line || '', cam: CAMS[b.shot] ? {pos: CAMS[b.shot].pos, look: CAMS[b.shot].look, fov: CAMS[b.shot].fov} : null, actors: out})); }
+  process.exit(0); }
 // ---- phone cut: a close-up must show the speaker's face, with nobody in the way. If the hand-set angle sees the back of
 // his helmet or someone's body blocks him, swing the camera round him (same distance, same height) until both are fine.
 const camFixes = [];
-async function fixCams(p) { const CHECK = ep.lockCams && ep.checkCams && !process.env.REFINISH; if (!VERT || (ep.lockCams && !CHECK)) return; // lockCams: every shot was set by hand for the phone frame; never swing one (checkCams: only test each hand-set shot and log any that fail)
+async function fixCams(p) { const CHECK = ep.lockCams && ep.checkCams && !process.env.REFINISH; if (ep.lockCams && !CHECK) return; // (the 16:9 cut gets the same check: a body in front of the speaker blocks the wide frame too) // lockCams: every shot was set by hand for the phone frame; never swing one (checkCams: only test each hand-set shot and log any that fail)
   const rot = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)], norm = v => { const n = Math.hypot(...v) || 1; return [v[0] / n, v[1] / n]; };
   for (const [i, b] of ep.beats.entries()) {
     if (!CAMS[b.shot]) continue;
@@ -144,7 +158,7 @@ async function fixCams(p) { const CHECK = ep.lockCams && ep.checkCams && !proces
     const body = [Math.sin(s.yaw), Math.cos(s.yaw)], face = s.look ? norm([s.look[0] - S[0], s.look[2] - S[2]]) : body;
     const facing = norm([face[0] + body[0], face[1] + body[1]]);          // the helmet points between body and gaze
     const v0 = [c.pos[0] - S[0], c.pos[2] - S[2]];
-    const hf = Math.atan(Math.tan((NATIVE.has(b.shot) ? (c.fov || 40) : vertFov(c.fov || 40)) * rad / 2) * 9 / 16);
+    const hf = Math.atan(Math.tan((!VERT || NATIVE.has(b.shot) ? (c.fov || 40) : vertFov(c.fov || 40)) * rad / 2) * VW / VH);
     // ok(v, O, LK): camera at O+v aimed at LK sees the speaker's face, nobody blocks him, nobody is sliced by the frame edge or fills the lens
     let maxTurn = 55;
     const ok = (v, O, LK) => { const P = [O[0] + v[0], c.pos[1], O[2] + v[1]], u = norm([P[0] - S[0], P[2] - S[2]]);

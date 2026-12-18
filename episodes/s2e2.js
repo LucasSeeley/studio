@@ -285,3 +285,5 @@ ep.beats = [
 ];
 for (const b of ep.beats) if (b.line) ep.speakers[b.line] = {r: 'Ryze', f: 'Fitz', p: 'Pip', z: 'Zane', b: 'Brick', j: 'Jett'}[b.line[0]];
 ep.vcams = ep.cams;
+// the 16:9 YouTube cut turns these shots sideways (fraction of the half-frame) so nobody is cut by the wider frame's edge
+ep.lpan = {"fitz_1l": 0.18, "ryze_1": 0.02, "fitz_1": -0.22, "pip_1": 0.1, "fitz_1p": 0.16, "pip_1f": -0.08, "ryze_o": -0.26, "pip_o": 0.26, "zane_o": 0.04, "jett_o": -0.02, "jett_2c": 0.28, "brick_2": 0.38, "zane_2b": 0.38, "jett_2": -0.36, "brick_2c": -0.26, "pip_3": -0.26, "brick_3": 0.26, "pip_o3": 0.26, "brick_o3": -0.26, "zane_4b": -0.08, "jett_4": 0.24, "brick_4c": -0.3, "ryze_oc": 0.14, "zane_oc": -0.08, "pip_4c": -0.28};

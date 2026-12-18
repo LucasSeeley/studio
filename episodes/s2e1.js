@@ -152,3 +152,5 @@ const ep = module.exports = {
   ],
 };
 ep.vcams = ep.cams;
+// the 16:9 YouTube cut turns these shots sideways (fraction of the half-frame) so nobody is cut by the wider frame's edge
+ep.lpan = {"pip_r": 0.02, "fitz_r": -0.16, "ryze_k": -0.06, "brick_k": 0.02, "zane_k": 0.06, "ryze_kcu": 0.3, "jett_k": -0.08, "fitz_k": -0.08, "zane_kcu": -0.26};
