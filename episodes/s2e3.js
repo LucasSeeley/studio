@@ -99,7 +99,7 @@ const BF = [4.9, null, -0.6];
 const Z2 = [8.0, null, -1.5], B2 = [6.2, null, 0.4], J2 = [9.2, null, 0.9], S2 = [14, 0, 9];
 const lean = t => ({flag_b: {pos: BF, rot: -0.4, tilt: t}});
 const C2 = {Zane: Z2, Brick: B2, Jett: J2}, TEAM2 = mid(Z2, J2);
-const b2 = {Zane: {pos: Z2, yaw: yawTo(Z2, mid(B2, J2)), hold: 'flag_b', idleLook: 'speaker'}, Brick: {pos: B2, yaw: yawTo(B2, Z2), idleLook: 'speaker'}, Jett: {pos: J2, yaw: yawTo(J2, Z2), idleLook: 'speaker'}};
+const b2 = {Zane: {pos: Z2, yaw: yawTo(Z2, mid(B2, J2)), hold: 'flag_b', holdOut: 1, idleLook: 'speaker'}, Brick: {pos: B2, yaw: yawTo(B2, Z2), idleLook: 'speaker'}, Jett: {pos: J2, yaw: yawTo(J2, Z2), idleLook: 'speaker'}};
 const b2p = {props: lean(0.16), Zane: {pos: Z2, yaw: yawTo(Z2, B2), idleLook: 'speaker'}, Brick: {pos: B2, yaw: yawTo(B2, BF), idleLook: 'speaker'}, Jett: {pos: J2, yaw: yawTo(J2, Z2), idleLook: 'speaker'}};
 // the plant: it leans, and Brick reaches out and straightens it, very carefully (still a bit crooked after)
 const tiltK = lt => 0.34 - 0.18 * ease((lt - 0.7) / 1.3);

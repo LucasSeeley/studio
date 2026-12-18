@@ -124,6 +124,7 @@ const shadowed = o => { o.traverse(c => { if (c.isMesh) { c.castShadow = c.recei
 // One height function shapes everything: the mesh, where people stand, the sand piled against the bunkers and the wreck,
 // and the baked terrain shadows. Layout is unchanged (rock at the origin, bunkers at x = +-24, tank at (12, 5)).
 const ARMOUT = new URLSearchParams(location.search).get('armout') === '1' ? {Zane: 0.16} : {}; // S2 Ep 3: Zane's bulky arms rode into his chest and hips (loose gold shards at the armpit and elbow); his upper arms hang a little wider
+const UNSTRETCH = new URLSearchParams(location.search).get('unstretch') === '1'; // S2 Ep 3: pose each soldier in his own idle and walk, find every face that stretches to more than 1.7x its modelled size (the loose shards at Zane's armpit and shoulder), and make each one move with a single bone
 const SEAL = new URLSearchParams(location.search).get('seal') === '1'; // S2 Ep 3: no face may tie an arm to the chest, shoulder or neck (Zane's shoulders still tore into shards with rigid plates alone)
 const LEGRIGID = new URLSearchParams(location.search).get('legrigid') === '1'; // the Combat Roll short: the hip plates hold together when the hip folds right up
 const RIGID = new URLSearchParams(location.search).get('rigid') === '1'; // the stealth short: rigid armour plates, an undersuit under the chest shell
@@ -922,6 +923,15 @@ for (const [name, c] of Object.entries(CAST)) {
   const bones = {}; body.traverse(o => { if (o.isBone) bones[o.name.replace(/^mixamorig:?/, "")] = o; });
   const corr = src ? Object.entries(src.scene.userData.corr || {}).map(([bn, qa]) => [body.getObjectByName(bn), new THREE.Quaternion().fromArray(qa)]).filter(([b]) => b) : []; // keeps each model's own stance
   const pre = src ? Object.entries(src.scene.userData.pre || {}).map(([bn, qa]) => [body.getObjectByName(bn), new THREE.Quaternion().fromArray(qa)]).filter(([b]) => b) : []; // arms swing a little wider, clear of bulky hips
+  if (UNSTRETCH && src) { let sm; body.traverse(o => { if (o.isSkinnedMesh && !sm) sm = o; });
+    const g = sm && sm.geometry; if (g && !g.index && !g.userData.unstretched) { g.userData.unstretched = true; const P = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = P.count, bad = new Uint8Array(n / 3), v = new THREE.Vector3(), q = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], r = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+      for (const [wi, t] of [[1, 0], [1, 0.7], [1, 1.5], [1, 2.3], [0, 0.1], [0, 0.35], [0, 0.6], [0, 0.85]]) { idle.setEffectiveWeight(wi); walk.setEffectiveWeight(1 - wi); mixer.setTime(t); for (const [bn, cq] of corr) bn.quaternion.multiply(cq); body.updateMatrixWorld(true); sm.skeleton.update();
+        for (let f = 0; f < n / 3; f++) { if (bad[f]) continue; let mx = 0; for (let i = 0; i < 3; i++) { q[i].fromBufferAttribute(P, 3 * f + i); r[i].copy(q[i]); sm.applyBoneTransform(3 * f + i, r[i]); }
+          for (let i = 0; i < 3; i++) { const j = (i + 1) % 3, l0 = q[i].distanceTo(q[j]); if (l0 > 1e-4) mx = Math.max(mx, r[i].distanceTo(r[j]) / l0); } if (mx > 1.7) bad[f] = 1; } }
+      const dom = i => { let b = 0, w = -1; for (let k = 0; k < 4; k++) if (sw.getComponent(i, k) > w) { w = sw.getComponent(i, k); b = si.getComponent(i, k); } return b; }; let nb = 0;
+      for (let f = 0; f < n / 3; f++) if (bad[f]) { nb++; const d = [0, 1, 2].map(i => dom(3 * f + i)), keep = d[1] === d[2] ? 1 : 0;
+        for (let i = 0; i < 3; i++) if (i !== keep) for (let k = 0; k < 4; k++) { si.setComponent(3 * f + i, k, si.getComponent(3 * f + keep, k)); sw.setComponent(3 * f + i, k, sw.getComponent(3 * f + keep, k)); } }
+      si.needsUpdate = sw.needsUpdate = true; idle.setEffectiveWeight(1); walk.setEffectiveWeight(1); console.log('unstretch', name, nb); } }
   actors[name] = {name, fresh: !!src, corr, pre, root, body, mixer, idle, walk, bones, phase: Object.keys(actors).length * 1.37, yaw: 0, look: new THREE.Vector3(), headYaw: 0, headPitch: 0};
   if (RIGID && src) { let sm; body.traverse(o => { if (o.isSkinnedMesh && !sm) sm = o; }); // a dark undersuit inside the chest shell, riding the spine: a gap in the armour (the armpit when an arm lifts) shows cloth, not daylight
     const under = new THREE.MeshStandardMaterial({color: 0x1b1c20, roughness: 0.92, metalness: 0});
@@ -1339,7 +1349,7 @@ window.film = {
           const dv = (x, y, z) => new V().addScaledVector(right, x).addScaledVector(up, y).addScaledVector(fwd, z).normalize();
           swingTo(B.RightArm, B.RightForeArm, dv(0.14, -1, 0.28 + 0.5 * ke).lerp(dv(0.05, -0.35, 0.6), ke).normalize(), 1); // elbow at his side, then forward as he lifts it
           const face = B.Head.getWorldPosition(new V()).addScaledVector(fwd, 0.3).addScaledVector(up, -0.02), el = B.RightForeArm.getWorldPosition(new V());
-          const isFlag = /flag/.test(s.hold); swingTo(B.RightForeArm, B.RightHand, (isFlag ? dv(0.25, 0.12, 0.95) : dv(-0.12, 0.22, 1)).lerp(face.sub(el).normalize(), ke).normalize(), 1); // forearm out in front, then up to the visor (a flagpole: fist out to his side, so the pole stands beside him, clear of his visor)
+          const isFlag = /flag/.test(s.hold); swingTo(B.RightForeArm, B.RightHand, (isFlag && s.holdOut ? dv(0.3, 0.12, 0.95) : dv(-0.12, 0.22, 1)).lerp(face.sub(el).normalize(), ke).normalize(), 1); // forearm out in front, then up to the visor (holdOut: a flagpole held with the fist out to his side, so in a close-up the pole stands beside him, clear of his visor)
           const h = HELD[s.hold]; if (h) { const hp = B.RightHand.getWorldPosition(new V()), d = hp.clone().sub(B.RightForeArm.getWorldPosition(new V())).normalize();
             h.visible = true; if (isFlag) { a.root.updateMatrixWorld(true); h.position.copy(B.RightHand.localToWorld(new V(4.4, 18.5, -10))); } /* the pole runs right through the middle of the solid fist (its centre in the hand's own frame, cm, measured from all six models) */ else h.position.copy(hp).addScaledVector(d, 0.08); h.rotation.set(0, Math.atan2(fwd.x, fwd.z), 0); if (/sock|stocking/.test(s.hold)) h.rotateX(-0.15 * ke); else if (/flag/.test(s.hold)) h.rotateX(-0.08); else h.rotateX((s.hold === 'card' || s.hold === 'file' ? -0.25 - 1.15 * ke : -0.25 - 0.9 * ke)); } // in the fist, tipping toward his face as it comes up
         }
