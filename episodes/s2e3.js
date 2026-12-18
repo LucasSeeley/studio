@@ -176,8 +176,8 @@ const ep = module.exports = {
   cams: {
     // scene 1: Knack's side. The rock behind them, every camera south-west of the group
     k_est: aim([-15.5, 2.3, 9.2], [-6.6, 1.5, 0.4], 34),
-    k_two: two('Ryze', 'Fitz', C1, S1, {ang: 30, fov: 24, pad: 1.0}),
-    ryze_1: single('Ryze', C1, TEAM1, S1, MS), ryze_1c: single('Ryze', C1, TEAM1, S1, CU),
+    k_two: aim([-11.2, 1.35, 8.3], [-8.25, 1.2, 0.5], 40),             // all three, from inside the sandbags (the old spot sat behind the concrete barrier)
+    ryze_1: single('Ryze', C1, TEAM1, S1, {...MS, ang: 40}), ryze_1c: single('Ryze', C1, TEAM1, S1, {...CU, ang: 40}), // swung round so the flagpole in his hand clears his visor
     fitz_1: single('Fitz', C1, R1, S1, MS), fitz_1c: single('Fitz', C1, R1, S1, CU),
     pip_1: lock(sgl(P1, R1, S1, {...MS, ang: 62})), pip_1c: lock(sgl(P1, R1, S1, {...CU, ang: 62})), // swung well round: straight on sits inside the ledge
     pip_fe: ots('Pip', 'Fitz', C1, [-3, 0, -6], OT2), pip_fw: ots('Pip', 'Fitz', C1p, S1, OT2), // over Fitz's shoulder, each on the side Fitz's own shot was taken from
@@ -189,7 +189,7 @@ const ep = module.exports = {
     ryze_3: single('Ryze', C3a, PL, S1, MS), ryze_3c: single('Ryze', C3a, PL, S1, CU),
     pip_l: aim([-8.8, 2.5, 2.65], hd(PL, -0.25), 16),                        // looking up at him on the ledge, his face to Ryze
     k3_two: two('Ryze', 'Pip', C3, S1, {ang: 20, fov: 22, pad: 0.9}),
-    k3_back: aim([-7.09, hd(R1p)[1] + 0.05, 2.12], [-5.05, gy(KF) + 0.85, -0.15], 24, {fg: 'Ryze'}), // over Ryze's shoulder: the empty crack
+    k3_back: aim([-10.3, 1.55, 4.9], [-5.5, 1.65, 0.1], 28),             // the planting shot's own angle, so the empty crack reads: Ryze turns, the flag is gone
     ryze_k: single('Ryze', C3, F1, S1, MS, F1), ryze_kc: single('Ryze', C3, F1, S1, CU, F1),
     fitz_k: single('Fitz', C3, R1p, S1, MS), fitz_kc: single('Fitz', C3, R1p, S1, CU),
     pip_k: lock(sgl(P3, R1p, S1, {...MS, ang: 62})), ryze_ko: ots('Ryze', 'Fitz', C3, S1), fitz_ko: ots('Fitz', 'Ryze', C3, S1),
@@ -204,7 +204,7 @@ const ep = module.exports = {
     // scene 4
     b4_two: two('Zane', 'Brick', C4, S4, {ang: 20, fov: 30, pad: 0.9}),
     zane_4: single('Zane', C4, B4, S4, MS), brick_4: single('Brick', C4, Z4, S4, MS), jett_4: lock(sgl(J4, Z4, S4, {...MS, ang: 60})),
-    b4_back: aim([7.69, hd(Z4)[1] + 0.08, -2.93], [5.05, gy(BF) + 0.85, -0.45], 24, {fg: 'Zane'}),
+    b4_back: aim([11.4, 1.6, -7.6], [5.95, 1.6, -1.1], 26),              // Zane full length, turning round, and the empty spot where Bolt's flag stood
     zane_4b: single('Zane', C4, BF, S4, CU, BF), jett_4b: lock(sgl(J4, Z4, S4, {...MS, ang: 60})),
     // scene 5: the meeting round the side of the rock
     rock_w: aim([0, 3.6, 31], [0, 1.4, 8.5], 40),                           // far enough back that both teams walk into frame
@@ -221,7 +221,7 @@ const ep = module.exports = {
     fitz_5c: single('Fitz', C5, sp.Ryze, S5, CU, sp.Jett),
     // scene 6: guard duty
     g_est: aim([0, 3.2, 26.5], [0, 1.5, 6.0], 36),
-    g_two: two('Pip', 'Brick', C6g, S5, {ang: 0, fov: 24, pad: 1.0, drop: 0.3}),
+    g_two: aim([-15.5, 1.5, 11.0], [0.4, 1.35, 5.6], 17),               // down the guard line from the west: Pip near, both flags, Brick facing us (a flat two-shot left them tiny at the edges)
     ryze_6: single('Ryze', C6, P6, S5, MS), zane_6: single('Zane', C6, B6, S5, MS),
     pip_6: single('Pip', C6g, KF6, S5, MS, KF6), pip_6c: single('Pip', C6g, KF6, S5, CU, KF6),
     brick_6: single('Brick', C6g, BF6, S5, MS, BF6), brick_6c: single('Brick', C6g, BF6, S5, CU, BF6),
@@ -329,8 +329,8 @@ ep.beats = [
   Ln('r18', 'ryze_5', 'row'),
   Ln('z15', 'zane_5c', 'row', {pre: 0.15}),
   Ln('r19', 'ryze_5c', 'row'),
-  Ln('z16', 'rz_two5', 'row'),
-  Ln('r20', 'rz_two5', 'row'),
+  Ln('z16', 'zane_5', 'row'),
+  Ln('r20', 'ryze_5', 'row'),
   hold('zane_5', 'row', 0.5),
   Ln('z17', 'zane_5', 'row', {pre: 0}),
   Ln('r21', 'ryze_5c', 'row'),
