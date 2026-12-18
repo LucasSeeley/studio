@@ -118,3 +118,13 @@ Every shot is planned with the script, line by line, around who is talking and w
 - A fall is a real fall, never the body rotating flat: stumble, a lurching catch step, arms thrown out, land on the front, legs settle flat. A get-up is real too: hands under the shoulders, push up, a knee under him, rise on one foot. (Hand-keyed in film_s2.html, the S2POSE block: poses 'trip' and 'getup'.)
 - A wave bends at the elbow with the forearm swinging from it and the body swaying a little with it. Never swing a straight arm.
 - When an arm moves far (fall, get-up, wave), render with rigid armour plates (filmQ '&rigid=1'): each plate follows one bone, so no part of an arm stretches into a fan or goes missing, and a dark undersuit fills the armpit gap.
+
+## Keeping cameras clear of the set (Dec 18, S2 Ep 3 stills review)
+- Before any render, print every camera's spot and check it is clear: above the ground, not inside the tank, a bunker or the ledge, and not just under the rock's surface (a camera near a surface shows a tan blur).
+- Check each shot's framing by numbers too: everyone meant to be in it sits inside the frame edges with room to spare, and nobody meant to be out of it creeps in.
+- Over-the-shoulder spacing in S2: about 2 m behind the listener and 1.35 m out to the side; for a tight pair (closer than 2 m) 1.6 m back, 1.5 m out, on a 20 degree lens. If that still puts the camera in a set piece, use a single instead.
+- A camera can't sit in a crowd: a shot that ends up inside a character becomes a shoulder close-up. Check it against everyone standing in the scene, not just the two in the shot.
+- Wide shots across the sand must clear dunes and boulders between the camera and the people; look for them along the line of sight.
+
+## Brick's voice (Lucas, Dec 18, after Ep 2)
+- Brick talks naturally in a deep, low voice, in a normal steady flow. Never word by word: no pauses between words, no "slow" in his line notes. (Ep 2's first take had him chopping every line into single words; re-voiced.)

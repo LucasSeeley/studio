@@ -1,0 +1,663 @@
+{
+ "title": "S2 Ep 2: The Rock (Brick redo, natural delivery)",
+ "solo": true,
+ "takes": 2,
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "Raspy gravelly old Southern drill sergeant. Slow, deliberate drawl. Almost bored but still authoritative. Hits the last word of the line a little harder.",
+  "Pip": "Sweet, childlike, and a little weird. Soft and earnest. Slight upward inflection at the end of lines.",
+  "Fitz": "Exhausted deadpan. Flat delivery, minimal energy, like he's already done with the conversation.",
+  "Zane": "Cocky trash-talker. Confident, a little sharp, but still dry. Not excited.",
+  "Brick": "Deep, low voice. Talks naturally in a normal steady flow, like a real guy chatting: plain, simple and sincere. Never word by word, no pauses between words.",
+  "Jett": "Snitch energy. Slightly higher and quicker, but still controlled and dry."
+ },
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "f1",
+   "Fitz",
+   "Somebody moved the ladder.",
+   "flat, quietly bothered, noticing something small"
+  ],
+  [
+   "r1",
+   "Ryze",
+   "Nobody moved the ladder.",
+   "dismissive, not even looking"
+  ],
+  [
+   "f2",
+   "Fitz",
+   "It's on the left.",
+   "flat, insisting, a little unsure"
+  ],
+  [
+   "r2",
+   "Ryze",
+   "It's been on the left for eleven years, son.",
+   "tired drawl, ending it, \"son\" said like a sigh"
+  ],
+  [
+   "f3",
+   "Fitz",
+   "...Okay.",
+   "a short pause first, letting it go but not convinced"
+  ],
+  [
+   "r3",
+   "Ryze",
+   "Listen up. Today, we take the rock.",
+   "gruff, rallying, plain, not a speech"
+  ],
+  [
+   "f4",
+   "Fitz",
+   "The rock is neutral.",
+   "flat, pointing out the obvious"
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Neutral's a choice. And that rock chose wrong.",
+   "slow, certain, like it is wisdom"
+  ],
+  [
+   "p1",
+   "Pip",
+   "He's my friend.",
+   "happy, simple, like it is obvious"
+  ],
+  [
+   "f5",
+   "Fitz",
+   "Who?",
+   "flat, confused, one word"
+  ],
+  [
+   "p2",
+   "Pip",
+   "The rock. He has a name, but it's private.",
+   "patient, matter of fact, a little protective of his friend"
+  ],
+  [
+   "f6",
+   "Fitz",
+   "The rock has a private name.",
+   "flat, slowly repeating it back to himself"
+  ],
+  [
+   "p3",
+   "Pip",
+   "Everybody has a private name, Fitz.",
+   "gentle, simple, a little knowing, not spooky"
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Hold on. Pip. How long have you been talking to the rock?",
+   "stops, then interested, leaning in"
+  ],
+  [
+   "p4",
+   "Pip",
+   "Every day. He's a very good listener.",
+   "proud, sweet"
+  ],
+  [
+   "r6",
+   "Ryze",
+   "And does he like you?",
+   "serious, like a briefing question"
+  ],
+  [
+   "p5",
+   "Pip",
+   "He's never said no.",
+   "proud, earnest"
+  ],
+  [
+   "r7",
+   "Ryze",
+   "Then this changes everything. We're not taking that rock by force.",
+   "a realization, getting fired up, still dry"
+  ],
+  [
+   "f7",
+   "Fitz",
+   "We were never taking it by force. We don't have any bullets.",
+   "flat, quick, stating a fact"
+  ],
+  [
+   "r8",
+   "Ryze",
+   "We take it with friendship. Pip, you're going in.",
+   "decisive, an order"
+  ],
+  [
+   "p6",
+   "Pip",
+   "I'm going to visit my friend!",
+   "thrilled, bright"
+  ],
+  [
+   "f8",
+   "Fitz",
+   "You can't conquer a rock by being nice to it.",
+   "flat, deadpan, done with this"
+  ],
+  [
+   "r9",
+   "Ryze",
+   "Watch me, son.",
+   "slow, confident, low"
+  ],
+  [
+   "j1",
+   "Jett",
+   "Knack's little one is talking to the rock again.",
+   "reporting, a little smug"
+  ],
+  [
+   "z1",
+   "Zane",
+   "Talking to it?",
+   "sharp, suspicious"
+  ],
+  [
+   "j2",
+   "Jett",
+   "Forty minutes. I wrote down everything the rock said back.",
+   "matter of fact, proud of his notes"
+  ],
+  [
+   "z2",
+   "Zane",
+   "What'd it say?",
+   "impatient"
+  ],
+  [
+   "j3",
+   "Jett",
+   "Page and a half of nothing.",
+   "dry, flat, a short pause before \"nothing\""
+  ],
+  [
+   "b1",
+   "Brick",
+   "That's a good listener.",
+   "warm, sincere"
+  ],
+  [
+   "z3",
+   "Zane",
+   "Oh, fuck. They're turning it. They're turning the rock.",
+   "alarmed, building, swearing for real"
+  ],
+  [
+   "b2",
+   "Brick",
+   "I'd like the rock.",
+   "simple, honest, a little wistful"
+  ],
+  [
+   "z4",
+   "Zane",
+   "Everybody would like the rock, Brick. That's the whole point of the rock.",
+   "exasperated, explaining to a child"
+  ],
+  [
+   "j4",
+   "Jett",
+   "And then Ryze is gonna stand on it again. Like after the staring contest.",
+   "needling him on purpose, casual"
+  ],
+  [
+   "z5",
+   "Zane",
+   "Don't.",
+   "flat warning, one word"
+  ],
+  [
+   "j5",
+   "Jett",
+   "Three years he's been standing on it.",
+   "pushing it, enjoying this"
+  ],
+  [
+   "z6",
+   "Zane",
+   "He blinked.",
+   "quiet, certain, still bitter"
+  ],
+  [
+   "j6",
+   "Jett",
+   "You can't see his eyes.",
+   "dry, reasonable"
+  ],
+  [
+   "z7",
+   "Zane",
+   "I don't need to see it. I heard it.",
+   "dead serious, like it is evidence"
+  ],
+  [
+   "b3",
+   "Brick",
+   "You can't hear a blink.",
+   "gentle correction"
+  ],
+  [
+   "z8",
+   "Zane",
+   "You can if you're listening. Brick. Go make friends with the rock. Better friends.",
+   "sure of himself, then snapping into an order"
+  ],
+  [
+   "b4",
+   "Brick",
+   "How?",
+   "simple, unsure"
+  ],
+  [
+   "z9",
+   "Zane",
+   "I don't know. Do whatever you do with me.",
+   "impatient, waving it off"
+  ],
+  [
+   "b5",
+   "Brick",
+   "I don't do anything with you.",
+   "flat, honest, no offense meant"
+  ],
+  [
+   "z10",
+   "Zane",
+   "Then do that.",
+   "flat, done, final"
+  ],
+  [
+   "p7",
+   "Pip",
+   "Hi, Doug. Ryze says I have to take you over. Sorry.",
+   "soft, apologetic, talking to a friend"
+  ],
+  [
+   "b6",
+   "Brick",
+   "Hi.",
+   "flat, friendly, one word"
+  ],
+  [
+   "p8",
+   "Pip",
+   "Oh! Hi, Brick. This is Doug.",
+   "surprised, delighted, introducing a friend"
+  ],
+  [
+   "b7",
+   "Brick",
+   "I know the rock.",
+   "flat, simple, a little hurt"
+  ],
+  [
+   "p9",
+   "Pip",
+   "He's my friend.",
+   "protective, sweet"
+  ],
+  [
+   "b8",
+   "Brick",
+   "He's my friend too. Zane said.",
+   "simple, proud"
+  ],
+  [
+   "p10",
+   "Pip",
+   "He can't have two friends. He's neutral.",
+   "gently correcting him, very sure"
+  ],
+  [
+   "b9",
+   "Brick",
+   "Then he doesn't have any friends.",
+   "working it out out loud"
+  ],
+  [
+   "p11",
+   "Pip",
+   "...That's so sad.",
+   "a pause first, then genuinely sad, quiet"
+  ],
+  [
+   "b10",
+   "Brick",
+   "Yeah.",
+   "quiet, agreeing, sad"
+  ],
+  [
+   "p12",
+   "Pip",
+   "I brought him a present. It's a smaller rock.",
+   "proud, a little shy"
+  ],
+  [
+   "b11",
+   "Brick",
+   "Is that his kid?",
+   "curious, sincere"
+  ],
+  [
+   "p13",
+   "Pip",
+   "No. It's just a rock I found.",
+   "quick, puzzled"
+  ],
+  [
+   "b12",
+   "Brick",
+   "You took a kid away from his family?",
+   "accusing, gentle"
+  ],
+  [
+   "p14",
+   "Pip",
+   "Oh no.",
+   "small, horrified, quiet"
+  ],
+  [
+   "b13",
+   "Brick",
+   "Did he tell you he likes you?",
+   "curious, simple"
+  ],
+  [
+   "p15",
+   "Pip",
+   "He doesn't talk, Brick.",
+   "patient, explaining"
+  ],
+  [
+   "b14",
+   "Brick",
+   "Then how do you know you're friends?",
+   "simple, a real question"
+  ],
+  [
+   "p16",
+   "Pip",
+   "He's never told me to leave.",
+   "sure of himself"
+  ],
+  [
+   "b15",
+   "Brick",
+   "He's never told me to leave either.",
+   "thoughtful, matching him"
+  ],
+  [
+   "p17",
+   "Pip",
+   "Then we'll share him. You get him in the mornings, I get him in the afternoons.",
+   "brightening, a good idea"
+  ],
+  [
+   "b16",
+   "Brick",
+   "When's the morning?",
+   "simple question"
+  ],
+  [
+   "p18",
+   "Pip",
+   "When the sun's on your side.",
+   "helpful, confident"
+  ],
+  [
+   "b17",
+   "Brick",
+   "The sun's never on our side.",
+   "flat, sad fact, no self pity"
+  ],
+  [
+   "p19",
+   "Pip",
+   "Oh. Then I guess I get him.",
+   "a pause, then a little guilty but pleased"
+  ],
+  [
+   "r10",
+   "Ryze",
+   "Report, Pip. Is the rock ours?",
+   "gruff, calling out across the ground"
+  ],
+  [
+   "p20",
+   "Pip",
+   "He's thinking about it.",
+   "earnest, hopeful"
+  ],
+  [
+   "z11",
+   "Zane",
+   "Brick. Is the rock ours?",
+   "sharp, demanding"
+  ],
+  [
+   "b18",
+   "Brick",
+   "I get him when the sun's on our side.",
+   "proud, like he negotiated well"
+  ],
+  [
+   "z12",
+   "Zane",
+   "The sun's never on our side.",
+   "flat, annoyed"
+  ],
+  [
+   "b19",
+   "Brick",
+   "That's what I said.",
+   "simple, agreeing"
+  ],
+  [
+   "r11",
+   "Ryze",
+   "Then it's settled. Knack has the rock.",
+   "smug, decisive"
+  ],
+  [
+   "z13",
+   "Zane",
+   "The rock's neutral, Ryze.",
+   "flat, irritated"
+  ],
+  [
+   "r12",
+   "Ryze",
+   "Not since my boy made friends with it.",
+   "proud, a little sentimental, \"my boy\""
+  ],
+  [
+   "z14",
+   "Zane",
+   "Fine. We settle it like men. Rematch.",
+   "cold, a challenge"
+  ],
+  [
+   "f9",
+   "Fitz",
+   "Oh, for fuck's sake.",
+   "quiet, exhausted, under his breath"
+  ],
+  [
+   "r13",
+   "Ryze",
+   "Name it.",
+   "calm, ready"
+  ],
+  [
+   "z15",
+   "Zane",
+   "Staring contest. Right here. Right now.",
+   "intense, slow, each phrase landing"
+  ],
+  [
+   "f10",
+   "Fitz",
+   "You can't see each other's eyes.",
+   "flat, pointing out the obvious"
+  ],
+  [
+   "j7",
+   "Jett",
+   "I'll judge.",
+   "eager, a volunteer"
+  ],
+  [
+   "f11",
+   "Fitz",
+   "You can't see their eyes either, Jett.",
+   "flat, tired"
+  ],
+  [
+   "j8",
+   "Jett",
+   "I'll judge harder.",
+   "completely serious"
+  ],
+  [
+   "p21",
+   "Pip",
+   "He's nervous.",
+   "a worried whisper"
+  ],
+  [
+   "b20",
+   "Brick",
+   "Me too.",
+   "a whisper, nervous"
+  ],
+  [
+   "z16",
+   "Zane",
+   "He blinked.",
+   "sudden, sure, triumphant"
+  ],
+  [
+   "r14",
+   "Ryze",
+   "I did not.",
+   "flat, firm, not moving"
+  ],
+  [
+   "z17",
+   "Zane",
+   "I heard it.",
+   "certain, a little too intense"
+  ],
+  [
+   "j9",
+   "Jett",
+   "I didn't see anything. That's a tie.",
+   "officious, like a referee"
+  ],
+  [
+   "z18",
+   "Zane",
+   "It's not a goddamn tie. Pip. Ask the rock.",
+   "angry, then snapping to Pip"
+  ],
+  [
+   "p22",
+   "Pip",
+   "He says you both blinked.",
+   "apologetic, passing on bad news"
+  ],
+  [
+   "r15",
+   "Ryze",
+   "That rock's a liar.",
+   "offended, flat"
+  ],
+  [
+   "z19",
+   "Zane",
+   "That rock is a fucking liar.",
+   "furious, agreeing"
+  ],
+  [
+   "b21",
+   "Brick",
+   "Don't talk about him like that.",
+   "hurt, protective"
+  ],
+  [
+   "j10",
+   "Jett",
+   "I'm writing up the rock.",
+   "officious, writing it down"
+  ],
+  [
+   "f12",
+   "Fitz",
+   "It was on the right.",
+   "flat, quiet, to himself, almost a whisper"
+  ],
+  [
+   "fs1",
+   "Fitz",
+   "Pip. I can hear you. Bolt can hear you.",
+   "flat, not turning around, completely unbothered, a little tired"
+  ]
+ ],
+ "delivery": "Talk like a real guy mid-conversation with someone standing right next to you: not performing, no announcer voice, no sing-song, stress the word a person would naturally stress, natural pauses only where a person would take them.",
+ "only": [
+  "b1#1",
+  "b2#1",
+  "b3#1",
+  "b4#1",
+  "b5#1",
+  "b6#1",
+  "b7#1",
+  "b8#1",
+  "b9#1",
+  "b10#1",
+  "b11#1",
+  "b12#1",
+  "b13#1",
+  "b14#1",
+  "b15#1",
+  "b16#1",
+  "b17#1",
+  "b18#1",
+  "b19#1",
+  "b20#1",
+  "b21#1"
+ ]
+}

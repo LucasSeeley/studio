@@ -1,0 +1,865 @@
+{
+ "title": "S2 Ep 3: Flags",
+ "solo": true,
+ "takes": 2,
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "Raspy gravelly old Southern drill sergeant. Slow, deliberate drawl. Almost bored but still authoritative. Hits the last word of the line a little harder.",
+  "Pip": "Sweet, childlike, and a little weird. Soft and earnest. Slight upward inflection at the end of lines.",
+  "Fitz": "Exhausted deadpan. Flat delivery, minimal energy, like he's already done with the conversation.",
+  "Zane": "Cocky trash-talker. Confident, a little sharp, but still dry. Not excited.",
+  "Brick": "Deep, low voice. Talks naturally in a normal steady flow, like a real guy chatting: plain, simple and sincere. Never word by word, no pauses between words.",
+  "Jett": "Snitch energy. Slightly higher and quicker, but still controlled and dry."
+ },
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "lines": [
+  [
+   "r1",
+   "Ryze",
+   "Gentlemen. History.",
+   "proud, a little grand, like unveiling a statue"
+  ],
+  [
+   "f1",
+   "Fitz",
+   "It's a pole.",
+   "flat, unimpressed"
+  ],
+  [
+   "r2",
+   "Ryze",
+   "It's a flag on a pole, son. That's what history is.",
+   "patient, explaining something obvious to a child"
+  ],
+  [
+   "p1",
+   "Pip",
+   "Sir, you can't put a flag in Doug.",
+   "earnest, worried, a little upset"
+  ],
+  [
+   "r3",
+   "Ryze",
+   "I'm not putting it in Doug. I'm putting it on Doug.",
+   "correcting him, as if that settles it"
+  ],
+  [
+   "f10",
+   "Fitz",
+   "Did you name the rock?",
+   "flat, a little thrown, hearing it for the first time"
+  ],
+  [
+   "p18",
+   "Pip",
+   "No. He told me.",
+   "simple and sweet, matter of fact, like everyone knows that"
+  ],
+  [
+   "p2",
+   "Pip",
+   "That's worse. That's on his face.",
+   "more upset, quietly horrified"
+  ],
+  [
+   "r4",
+   "Ryze",
+   "It's not a claim. It is a flag of observation.",
+   "stiff, official, making it sound legit"
+  ],
+  [
+   "f2",
+   "Fitz",
+   "What are we observing?",
+   "flat, genuinely asking"
+  ],
+  [
+   "r5",
+   "Ryze",
+   "Them. Observing us. Observing our flag.",
+   "certain, building it up as he goes"
+  ],
+  [
+   "r6",
+   "Ryze",
+   "There.",
+   "satisfied, short"
+  ],
+  [
+   "p3",
+   "Pip",
+   "Sorry, Doug.",
+   "soft, to the rock, sincere"
+  ],
+  [
+   "f3",
+   "Fitz",
+   "He's fine. He's a rock.",
+   "flat, tired"
+  ],
+  [
+   "p4",
+   "Pip",
+   "You don't know what he's fine with.",
+   "quietly stubborn, a little hurt"
+  ],
+  [
+   "z1",
+   "Zane",
+   "Alright. Listen up. This is not a claim.",
+   "loud, taking charge, cocky"
+  ],
+  [
+   "j1",
+   "Jett",
+   "It's a claim.",
+   "dry, instant"
+  ],
+  [
+   "z2",
+   "Zane",
+   "It is a flag of observer-vation.",
+   "cocky, trying a big word and fumbling it into observer-vation"
+  ],
+  [
+   "j2",
+   "Jett",
+   "Observation.",
+   "dry correction"
+  ],
+  [
+   "z3",
+   "Zane",
+   "That's what I said.",
+   "defensive, fast"
+  ],
+  [
+   "j3",
+   "Jett",
+   "You said observer-vation.",
+   "dry, almost enjoying it"
+  ],
+  [
+   "z4",
+   "Zane",
+   "Brick, did I say observer-vation?",
+   "annoyed, looking for backup"
+  ],
+  [
+   "b1",
+   "Brick",
+   "You said it with extra.",
+   "honest, literal"
+  ],
+  [
+   "z5",
+   "Zane",
+   "Plant the flag, Brick.",
+   "snapping, done with it"
+  ],
+  [
+   "b2",
+   "Brick",
+   "It's a little crooked.",
+   "worried, looking at it closely"
+  ],
+  [
+   "z6",
+   "Zane",
+   "It's perfect. It's proud.",
+   "cocky, sure"
+  ],
+  [
+   "b3",
+   "Brick",
+   "It's crooked and proud.",
+   "agreeable, taking it literally"
+  ],
+  [
+   "r7",
+   "Ryze",
+   "Pip, get down off of him.",
+   "barking, irritated"
+  ],
+  [
+   "p5",
+   "Pip",
+   "I'm apologizing.",
+   "muffled, sincere"
+  ],
+  [
+   "r8",
+   "Ryze",
+   "Apologize from the ground like a soldier.",
+   "barking"
+  ],
+  [
+   "r9",
+   "Ryze",
+   "...Fitz.",
+   "slow, quiet, very calm, dread creeping in"
+  ],
+  [
+   "f4",
+   "Fitz",
+   "Yeah.",
+   "flat"
+  ],
+  [
+   "r10",
+   "Ryze",
+   "Where is history.",
+   "quiet, controlled, menacing calm"
+  ],
+  [
+   "f5",
+   "Fitz",
+   "What?",
+   "flat, not following"
+  ],
+  [
+   "r11",
+   "Ryze",
+   "The flag, son. Where's the flag?",
+   "louder, pointing"
+  ],
+  [
+   "f6",
+   "Fitz",
+   "Huh. It was right there.",
+   "flat, mildly surprised, not bothered"
+  ],
+  [
+   "r12",
+   "Ryze",
+   "I know where it was. I put it there. I'm asking where it is.",
+   "losing patience, drawl hitting each word"
+  ],
+  [
+   "p6",
+   "Pip",
+   "Maybe Doug didn't want it.",
+   "soft, helpful, sincere"
+  ],
+  [
+   "r13",
+   "Ryze",
+   "Bolt. It's Bolt. Those sons of bitches.",
+   "sure of it now, low, spitting it out"
+  ],
+  [
+   "z7",
+   "Zane",
+   "You don't straighten a proud flag, Brick. You let it lean into the wind.",
+   "lecturing, cocky, philosophical"
+  ],
+  [
+   "b4",
+   "Brick",
+   "There's no wind.",
+   "plain"
+  ],
+  [
+   "z8",
+   "Zane",
+   "Then it leans into the future.",
+   "cocky, deep, satisfied with himself"
+  ],
+  [
+   "z9",
+   "Zane",
+   "...Where's the future.",
+   "quiet, stunned, slow"
+  ],
+  [
+   "j4",
+   "Jett",
+   "Huh.",
+   "dry, mildly surprised"
+  ],
+  [
+   "z10",
+   "Zane",
+   "Knack. Fucking Knack.",
+   "flat anger, then the swear lands hard"
+  ],
+  [
+   "r14",
+   "Ryze",
+   "Give it back.",
+   "low, threatening"
+  ],
+  [
+   "z11",
+   "Zane",
+   "You give it back.",
+   "right back at him, sharp"
+  ],
+  [
+   "r15",
+   "Ryze",
+   "I don't have yours. I have no interest in yours. Yours is yellow.",
+   "dismissive, picking at it"
+  ],
+  [
+   "z12",
+   "Zane",
+   "What's wrong with yellow?",
+   "offended, quick"
+  ],
+  [
+   "r16",
+   "Ryze",
+   "It's the color of a coward, son.",
+   "drawl, slow contempt"
+  ],
+  [
+   "z13",
+   "Zane",
+   "Olive's the color of a pickle.",
+   "sharp, pleased with the burn"
+  ],
+  [
+   "r17",
+   "Ryze",
+   "A pickle is brave. It sits in that jar for years.",
+   "serious, proud, like defending a soldier"
+  ],
+  [
+   "f7",
+   "Fitz",
+   "Eleven of them.",
+   "flat, quietly, to nobody"
+  ],
+  [
+   "z14",
+   "Zane",
+   "You stole our flag, you sand-eating dirt goblin.",
+   "trash talk, building"
+  ],
+  [
+   "r18",
+   "Ryze",
+   "You stole ours, you rock-licking... pole thief.",
+   "stalling for an insult, then landing a dumb one with pride"
+  ],
+  [
+   "z15",
+   "Zane",
+   "Pole thief?",
+   "genuinely confused"
+  ],
+  [
+   "r19",
+   "Ryze",
+   "You heard me.",
+   "firm, standing by it"
+  ],
+  [
+   "z16",
+   "Zane",
+   "Pickle.",
+   "a dumb comeback, short"
+  ],
+  [
+   "r20",
+   "Ryze",
+   "Banana.",
+   "a dumber comeback, deadly serious"
+  ],
+  [
+   "z17",
+   "Zane",
+   "...That's not even an insult.",
+   "confused, almost laughing"
+  ],
+  [
+   "r21",
+   "Ryze",
+   "It's yellow and it's bent, son. Think about it.",
+   "slow, very serious, like it's a proven point"
+  ],
+  [
+   "j5",
+   "Jett",
+   "Flags don't walk.",
+   "dry, skeptical, flat"
+  ],
+  [
+   "f8",
+   "Fitz",
+   "Or nobody took them.",
+   "flat, offhand, quietly"
+  ],
+  [
+   "r22",
+   "Ryze",
+   "Shut up, Fitz.",
+   "instant, irritated"
+  ],
+  [
+   "z18",
+   "Zane",
+   "Shut up, Fitz.",
+   "instant, irritated"
+  ],
+  [
+   "j6",
+   "Jett",
+   "Shut up, Fitz.",
+   "instant, a little smug"
+  ],
+  [
+   "b5",
+   "Brick",
+   "Shut up, Fitz.",
+   "a beat late, joining in"
+  ],
+  [
+   "p7",
+   "Pip",
+   "...I like Fitz.",
+   "soft, small, sincere"
+  ],
+  [
+   "r23",
+   "Ryze",
+   "You do not blink. You do not look away.",
+   "drill sergeant, close and intense"
+  ],
+  [
+   "p8",
+   "Pip",
+   "Yes sir.",
+   "small, eager"
+  ],
+  [
+   "z19",
+   "Zane",
+   "Eyes on the flag, Brick. Don't even breathe.",
+   "intense, close"
+  ],
+  [
+   "b6",
+   "Brick",
+   "I have to breathe.",
+   "worried"
+  ],
+  [
+   "z20",
+   "Zane",
+   "Breathe quietly.",
+   "flat, annoyed"
+  ],
+  [
+   "p9",
+   "Pip",
+   "Hi Brick.",
+   "soft, friendly, a little shy"
+  ],
+  [
+   "b7",
+   "Brick",
+   "Hi Pip.",
+   "friendly"
+  ],
+  [
+   "p10",
+   "Pip",
+   "Do you like your flag?",
+   "sweet, curious"
+  ],
+  [
+   "b8",
+   "Brick",
+   "It's crooked.",
+   "honest"
+  ],
+  [
+   "p11",
+   "Pip",
+   "Mine's crooked too.",
+   "sweet, a little proud"
+  ],
+  [
+   "b9",
+   "Brick",
+   "...Do you want to see a good rock?",
+   "shy, offering something special"
+  ],
+  [
+   "p12",
+   "Pip",
+   "Is it Doug?",
+   "hopeful"
+  ],
+  [
+   "b10",
+   "Brick",
+   "No. It's a little one. Over there.",
+   "pleased"
+  ],
+  [
+   "p13",
+   "Pip",
+   "Did you take my flag?",
+   "small, suspicious but polite"
+  ],
+  [
+   "b11",
+   "Brick",
+   "No. Did you take mine?",
+   "honest"
+  ],
+  [
+   "p14",
+   "Pip",
+   "No.",
+   "small"
+  ],
+  [
+   "b12",
+   "Brick",
+   "Okay.",
+   "accepting"
+  ],
+  [
+   "p15",
+   "Pip",
+   "Okay.",
+   "small, accepting"
+  ],
+  [
+   "b13",
+   "Brick",
+   "I think we're gonna get in trouble.",
+   "quietly worried"
+  ],
+  [
+   "z21",
+   "Zane",
+   "Twice. Twice, you bastards.",
+   "furious, through his teeth"
+  ],
+  [
+   "r24",
+   "Ryze",
+   "You took it while my guard was talking to your guard. That's dirty, son.",
+   "drawl, accusing, offended"
+  ],
+  [
+   "z22",
+   "Zane",
+   "Your guard distracted my guard.",
+   "sharp, pointing"
+  ],
+  [
+   "p16",
+   "Pip",
+   "We were looking at a rock.",
+   "small, honest, unhelpful"
+  ],
+  [
+   "r25",
+   "Ryze",
+   "Pip, I swear to God.",
+   "low, at the end of his rope"
+  ],
+  [
+   "j7",
+   "Jett",
+   "This is stupid. There's six of us. Nobody went anywhere.",
+   "dry, exasperated, the only sane man"
+  ],
+  [
+   "z23",
+   "Zane",
+   "Then where are they, Jett?",
+   "snapping at him"
+  ],
+  [
+   "j8",
+   "Jett",
+   "I don't know! The flag fairy.",
+   "throwing his hands up, sarcastic"
+  ],
+  [
+   "b14",
+   "Brick",
+   "I'll go look.",
+   "simple, already decided"
+  ],
+  [
+   "z24",
+   "Zane",
+   "Brick, there's nothing out there.",
+   "calling after him, half-hearted"
+  ],
+  [
+   "b15",
+   "Brick",
+   "Huh.",
+   "soft, puzzled, to himself"
+  ],
+  [
+   "b16",
+   "Brick",
+   "They were out past the ridge.",
+   "plain, matter of fact"
+  ],
+  [
+   "r26",
+   "Ryze",
+   "...Both of them?",
+   "quiet, thrown"
+  ],
+  [
+   "b17",
+   "Brick",
+   "Together. Standing up straight.",
+   "plain"
+  ],
+  [
+   "z25",
+   "Zane",
+   "Who put them out there?",
+   "sharp, suspicious"
+  ],
+  [
+   "b18",
+   "Brick",
+   "Nobody. There's no footprints.",
+   "plain, a little unsettled"
+  ],
+  [
+   "f9",
+   "Fitz",
+   "Huh.",
+   "flat, quietly interested"
+  ],
+  [
+   "b19",
+   "Brick",
+   "Felt like someone was watching me.",
+   "quiet, a little unsure"
+  ],
+  [
+   "j9",
+   "Jett",
+   "Watching you. Brick. There's nothing out there. There's sand. The sand is watching you.",
+   "laughing, mocking, then dry"
+  ],
+  [
+   "b20",
+   "Brick",
+   "Okay.",
+   "accepting"
+  ],
+  [
+   "z26",
+   "Zane",
+   "You walked out there and planted them yourself to make us look stupid.",
+   "sharp, accusing"
+  ],
+  [
+   "r27",
+   "Ryze",
+   "You did it to make us look stupid.",
+   "drawl, right back"
+  ],
+  [
+   "p17",
+   "Pip",
+   "We look stupid anyway.",
+   "flat, honest, a little sad"
+  ],
+  [
+   "r28",
+   "Ryze",
+   "Pip.",
+   "short, warning"
+  ]
+ ],
+ "delivery": "Talk like a real guy mid-conversation with someone standing right next to you: not performing, no announcer voice, no sing-song, stress the word a person would naturally stress, natural pauses only where a person would take them.",
+ "only": [
+  "r1#1",
+  "r1#2",
+  "f1#1",
+  "r2#1",
+  "r2#2",
+  "p1#1",
+  "p1#2",
+  "r3#1",
+  "r3#2",
+  "f10#1",
+  "p18#1",
+  "p18#2",
+  "p2#1",
+  "p2#2",
+  "r4#1",
+  "r4#2",
+  "f2#1",
+  "r5#1",
+  "r5#2",
+  "r6#1",
+  "r6#2",
+  "p3#1",
+  "p3#2",
+  "f3#1",
+  "p4#1",
+  "p4#2",
+  "z1#1",
+  "j1#1",
+  "z2#1",
+  "j2#1",
+  "z3#1",
+  "j3#1",
+  "z4#1",
+  "b1#1",
+  "z5#1",
+  "b2#1",
+  "z6#1",
+  "b3#1",
+  "r7#1",
+  "r7#2",
+  "p5#1",
+  "p5#2",
+  "r8#1",
+  "r8#2",
+  "r9#1",
+  "r9#2",
+  "f4#1",
+  "r10#1",
+  "r10#2",
+  "f5#1",
+  "r11#1",
+  "r11#2",
+  "f6#1",
+  "r12#1",
+  "r12#2",
+  "p6#1",
+  "p6#2",
+  "r13#1",
+  "r13#2",
+  "z7#1",
+  "b4#1",
+  "z8#1",
+  "z9#1",
+  "j4#1",
+  "z10#1",
+  "r14#1",
+  "r14#2",
+  "z11#1",
+  "r15#1",
+  "r15#2",
+  "z12#1",
+  "r16#1",
+  "r16#2",
+  "z13#1",
+  "r17#1",
+  "r17#2",
+  "f7#1",
+  "z14#1",
+  "r18#1",
+  "r18#2",
+  "z15#1",
+  "r19#1",
+  "r19#2",
+  "z16#1",
+  "r20#1",
+  "r20#2",
+  "z17#1",
+  "r21#1",
+  "r21#2",
+  "j5#1",
+  "f8#1",
+  "r22#1",
+  "r22#2",
+  "z18#1",
+  "j6#1",
+  "b5#1",
+  "p7#1",
+  "p7#2",
+  "r23#1",
+  "r23#2",
+  "p8#1",
+  "p8#2",
+  "z19#1",
+  "b6#1",
+  "z20#1",
+  "p9#1",
+  "p9#2",
+  "b7#1",
+  "p10#1",
+  "p10#2",
+  "b8#1",
+  "p11#1",
+  "p11#2",
+  "b9#1",
+  "p12#1",
+  "p12#2",
+  "b10#1",
+  "p13#1",
+  "p13#2",
+  "b11#1",
+  "p14#1",
+  "p14#2",
+  "b12#1",
+  "p15#1",
+  "p15#2",
+  "b13#1",
+  "z21#1",
+  "r24#1",
+  "r24#2",
+  "z22#1",
+  "p16#1",
+  "p16#2",
+  "r25#1",
+  "r25#2",
+  "j7#1",
+  "z23#1",
+  "j8#1",
+  "b14#1",
+  "z24#1",
+  "b15#1",
+  "b16#1",
+  "r26#1",
+  "r26#2",
+  "b17#1",
+  "z25#1",
+  "b18#1",
+  "f9#1",
+  "b19#1",
+  "j9#1",
+  "b20#1",
+  "z26#1",
+  "r27#1",
+  "r27#2",
+  "p17#1",
+  "p17#2",
+  "r28#1",
+  "r28#2"
+ ]
+}
