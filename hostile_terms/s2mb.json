@@ -1,0 +1,114 @@
+{
+ "voices": {
+  "Ryze": "Algenib",
+  "Pip": "Enceladus",
+  "Fitz": "Charon",
+  "Zane": "Fenrir",
+  "Brick": "Algieba",
+  "Jett": "Alnilam"
+ },
+ "style": {
+  "Ryze": "Raspy gravelly old Southern drill sergeant. Slow, deliberate drawl. Almost bored but still authoritative. Hits the last word of the line a little harder.",
+  "Pip": "Sweet, childlike, and a little weird. Soft and earnest. Slight upward inflection at the end of lines.",
+  "Fitz": "Exhausted deadpan. Flat delivery, minimal energy, like he's already done with the conversation.",
+  "Zane": "Cocky trash-talker. Confident, a little sharp, but still dry. Not excited.",
+  "Brick": "Deep, low voice. Talks naturally in a normal steady flow, like a real guy chatting: plain, simple and sincere. Never word by word, no pauses between words.",
+  "Jett": "Snitch energy. Slightly higher and quicker, but still controlled and dry."
+ },
+ "pairs": [
+  [
+   "Ryze"
+  ],
+  [
+   "Pip"
+  ],
+  [
+   "Fitz",
+   "Zane"
+  ],
+  [
+   "Brick",
+   "Jett"
+  ]
+ ],
+ "delivery": "Talk like a real guy mid-conversation with someone standing right next to you: not performing, no announcer voice, no sing-song, stress the word a person would naturally stress, natural pauses only where a person would take them.",
+ "title": "S2 Short: Message Boy",
+ "solo": true,
+ "takes": 2,
+ "lines": [
+  [
+   "r1",
+   "Ryze",
+   "Pip. Go tell Zane he's a limp-dicked sand goblin.",
+   "bored drill sergeant giving a routine order, dead serious, a tiny pause after 'Pip.', the insult said flat like reading off a list, leaning on 'goblin'"
+  ],
+  [
+   "p1",
+   "Pip",
+   "On it.",
+   "eager and instant, proud to be trusted with a job"
+  ],
+  [
+   "r2",
+   "Ryze",
+   "Well? What'd he say?",
+   "impatient, looking down at a guy lying at his feet, expecting a good comeback"
+  ],
+  [
+   "p2",
+   "Pip",
+   "He didn't really say anything.",
+   "muffled and strained, face down in the sand, still in pain, short breathy words, honest"
+  ],
+  [
+   "r3",
+   "Ryze",
+   "Then show me.",
+   "impatient and careless, like 'just get on with it', no idea what's coming"
+  ],
+  [
+   "f1",
+   "Fitz",
+   "Why would you say show me?",
+   "completely flat deadpan, genuinely baffled, not shouting, quiet disbelief"
+  ],
+  [
+   "r4",
+   "Ryze",
+   "Was it that hard?",
+   "wheezing, winded, high and tight from pain, barely getting the words out, face in the sand"
+  ],
+  [
+   "p3",
+   "Pip",
+   "Harder.",
+   "sweet and simple, totally sincere, a little apologetic"
+  ],
+  [
+   "r5",
+   "Ryze",
+   "NO.",
+   "one sudden shrill panicked shout, voice cracking high, cut off sharp"
+  ]
+ ],
+ "only": [
+  "r1#1",
+  "r1#2",
+  "p1#1",
+  "p1#2",
+  "r2#1",
+  "r2#2",
+  "p2#1",
+  "p2#2",
+  "r3#1",
+  "r3#2",
+  "f1#1",
+  "f1#2",
+  "r4#1",
+  "r4#2",
+  "p3#1",
+  "p3#2",
+  "r5#1",
+  "r5#2"
+ ]
+}
