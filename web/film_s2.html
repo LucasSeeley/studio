@@ -379,7 +379,7 @@ const S2POSE = (THREE, groundY) => {
     const B = a.bones, g = n => herm(K[n], t);
     { const y = yq(a); a.body.quaternion.copy(y).multiply(new Q().setFromEuler(new THREE.Euler(-g('th'), 0, g('roll'), 'XYZ'))).multiply(y.clone().invert()); a.body.position.set(0, 0, -g('dz')).applyQuaternion(y); } // pitch forward about the feet along his true facing, carried forward
     rot(B.Spine, g('sp'), 0, 0); rot(B.Spine1, g('sp1'), 0, 0); rot(B.Neck, g('nk'), 0, 0); rot(B.Head, 0, g('hy'), 0);
-    rot(B.LeftUpLeg, -g('lf'), 0, 0); rot(B.LeftLeg, g('lk'), 0, 0); rot(B.RightUpLeg, -g('rf'), 0, 0); rot(B.RightLeg, g('rk'), 0, 0);
+    rot(B.LeftUpLeg, -g('lf'), 0, 0); rot(B.LeftLeg, g('lk'), 0, 0); rot(B.RightUpLeg, -g('rf'), 0, 0); rot(B.RightLeg, g('rk'), 0, 0); if (K.rft) rot(B.RightFoot, g('rft'), 0, 0);
     a.root.updateMatrixWorld(true); const aw = g('aw');
     for (const [sd, sx, u, f] of [['Right', 1, 'ru', 'rf_'], ['Left', -1, 'lu', 'lf_']]) { const U = vtrk(K[u], t), F = vtrk(K[f], t);
       arm(a, sd, dB(a, [U[0] * sx, U[1], U[2]]), dB(a, [F[0] * sx, F[1], F[2]]), aw, K.au ? g('au') : aw); } // au: how far the upper arms follow (low keeps the shoulder plates closed over the back)
@@ -455,10 +455,70 @@ const S2POSE = (THREE, groundY) => {
   // how far the body travels along his facing at each 30 fps frame, solved offline so the part touching the sand never slides (poser roll.mjs)
   const DZ_ROLL = [0,  -0.0041,  -0.0204,  -0.0463,  -0.0763,  -0.1086,  -0.1433,  -0.1818,  -0.2199,  -0.2457,  -0.2527,  -0.201,  -0.1062,  -0.0029,  0.2365,  0.6567,  1.0923,  1.5563,  2.0224,  2.4884,  2.9086,  3.2448,  3.5298,  3.7339,  3.8413,  3.8522,  3.7788,  3.6412,  3.4813,  3.3705,  3.3013,  3.2508,  3.2363,  3.2422,  3.2597,  3.2836,  3.3106,  3.3379,  3.3632,  3.3849,  3.4061,  3.4298,  3.4543,  3.4781,  3.4918,  3.5013,  3.5086,  3.5139,  3.5181,  3.5214,  3.5235,  3.5243,  3.5243];
   const DZ_BACK = [0,  -0.0022,  -0.0086,  -0.019,  -0.034,  -0.0546,  -0.0784,  -0.1045,  -0.1323,  -0.1608,  -0.189,  -0.2161,  -0.241,  -0.2629,  -0.2811,  -0.2948,  -0.3037,  -0.3074,  -0.3059,  -0.2992,  -0.2878,  -0.2722,  -0.2533,  -0.2315,  -0.2074,  -0.1812,  -0.1533,  -0.1238,  -0.0931,  -0.0608,  -0.0271,  0.0085,  0.05,  0.1089,  0.1642,  0.2147,  0.2591,  0.2971,  0.3289,  0.3528,  0.3668,  0.3685,  0.355,  0.3231,  0.2694,  0.1902,  0.0829,  -0.0543,  -0.2262,  -0.4603,  -0.7581,  -1.1094,  -1.4995,  -1.915,  -2.3221,  -2.6866,  -2.982,  -3.1914,  -3.3082,  -3.3283,  -3.313,  -3.2723,  -3.2176,  -3.1603,  -3.1071,  -3.0601,  -3.0207,  -2.9898,  -2.9673,  -2.9527,  -2.9454,  -2.9443,  -2.9482,  -2.9556,  -2.9649,  -2.9744,  -2.9826,  -2.9881,  -2.9897,  -2.9865,  -2.9819,  -2.9768,  -2.9706,  -2.9625,  -2.9519,  -2.9386,  -2.9224,  -2.9035,  -2.8821,  -2.8588,  -2.8341,  -2.809,  -2.7843,  -2.7607,  -2.7391,  -2.7201,  -2.7068,  -2.6974,  -2.6917,  -2.6897];
+  // ---- Message Boy (Dec 18): the nut kick, the fold to the sand, the elbow crawl, the big wind-up, crossed arms with a foot tap, leaning in, head snapping up off the sand ----
+  const REST_U = [0.25, -1, 0.15], REST_F = [0.05, -1, 0.2];
+  const still = (D, o = {}) => { const K = {th: 0, dz: 0, roll: 0, sp: 0, sp1: 0, nk: 0, hy: 0, lf: 0, lk: 0, rf: 0, rk: 0, aw: 0, ru: REST_U, rf_: REST_F, lu: REST_U, lf_: REST_F}; for (const n of Object.keys(K)) K[n] = o[n] || [[0, K[n]], [D, K[n]]]; for (const n of Object.keys(o)) K[n] = o[n]; return K; };
+  const KD = 0.8; // the kick: a short chamber back, the right leg whips up from the hip, the body leans back over the planted left foot, arms out against it
+  const KICK = still(KD, {
+    th: [[0, 0], [0.2, 0.02], [0.36, -0.1], [0.5, -0.08], [0.7, 0], [KD, 0]],
+    sp: [[0, 0], [0.2, 0.12], [0.36, -0.16], [0.5, -0.12], [0.7, 0.02], [KD, 0]],
+    nk: [[0, 0], [0.36, 0.18], [0.5, 0.15], [KD, 0]],
+    lf: [[0, 0], [0.2, 0.1], [0.36, 0.12], [0.6, 0.1], [KD, 0]], lk: [[0, 0], [0.2, 0.22], [0.36, 0.12], [0.6, 0.18], [KD, 0]],
+    rf: [[0, 0], [0.2, -0.38], [0.36, 1.2], [0.46, 1.15], [0.66, 0.3], [KD, 0]], rk: [[0, 0], [0.2, 1.05], [0.36, 0.18], [0.46, 0.3], [0.66, 0.6], [KD, 0]],
+    aw: [[0, 0], [0.12, 1], [0.66, 1], [KD, 0]],
+    ru: [[0, REST_U], [0.2, [0.45, -0.85, 0]], [0.36, [0.62, -0.72, 0.05]], [0.6, [0.5, -0.8, 0]], [KD, REST_U]],
+    rf_: [[0, REST_F], [0.2, [0.3, -0.7, 0.5]], [0.36, [0.45, -0.3, 0.6]], [0.6, [0.2, -0.8, 0.4]], [KD, REST_F]],
+    lu: [[0, REST_U], [0.2, [0.4, -0.8, 0.3]], [0.36, [0.65, -0.5, 0.4]], [0.6, [0.45, -0.8, 0.2]], [KD, REST_U]],
+    lf_: [[0, REST_F], [0.2, [0.2, -0.5, 0.8]], [0.36, [0.4, -0.2, 0.85]], [0.6, [0.2, -0.7, 0.5]], [KD, REST_F]] });
+  const FD = 2.0, CR_U = [0.18, -0.85, 0.5], CR_F = [-0.6, -0.65, 0.45]; // the fold: hands to the crotch, knees together, down onto the knees, then over onto his front
+  const FOLD = still(FD, {
+    th: [[0, 0], [0.1, 0.05], [0.5, 0.12], [0.95, 0.05], [1.25, 0.35], [1.6, PR.th, 1.5, 0], [FD, PR.th]],
+    dz: [[0, 0], [0.95, 0.05], [1.25, 0.25], [1.6, PR.dz * 0.95], [FD, PR.dz]],
+    roll: [[0, 0], [0.5, 0.04], [1.6, PR.roll], [FD, PR.roll]],
+    sp: [[0, 0], [0.1, 0.4], [0.5, 0.7], [0.95, 0.65], [1.3, 0.4], [1.6, 0.1], [FD, PR.sp]],
+    sp1: [[0, 0], [0.1, 0.15], [0.5, 0.3], [1.3, 0.15], [FD, 0]],
+    nk: [[0, 0], [0.1, 0.35], [0.5, 0.4], [0.95, 0.35], [1.4, 0.0], [1.6, -0.2], [FD, PR.nk]],
+    hy: [[0, 0], [1.3, 0], [1.7, PR.hy], [FD, PR.hy]],
+    lf: [[0, 0], [0.1, 0.3], [0.5, 0.75], [0.95, 0.05], [1.3, 0.1], [1.6, 0], [FD, PR.lf]],
+    lk: [[0, 0], [0.1, 0.35], [0.5, 1.15], [0.95, 1.65], [1.3, 1.2], [1.6, 0.3], [FD, PR.lk]],
+    rf: [[0, 0], [0.1, 0.35], [0.5, 0.8], [0.95, 0.05], [1.3, 0.1], [1.6, 0.05], [FD, PR.rf]],
+    rk: [[0, 0], [0.1, 0.4], [0.5, 1.2], [0.95, 1.7], [1.3, 1.25], [1.6, 0.3], [FD, PR.rk]],
+    aw: [[0, 0], [0.08, 1], [FD, 1]],
+    ru: [[0, REST_U], [0.1, CR_U], [1.3, CR_U], [1.55, [0.6, -0.3, 0.6]], [FD, PR.ru]],
+    rf_: [[0, REST_F], [0.1, CR_F], [1.3, CR_F], [1.55, [0, 0.5, 0.8]], [FD, PR.rf_]],
+    lu: [[0, REST_U], [0.12, CR_U], [1.3, CR_U], [1.55, [0.6, -0.3, 0.6]], [FD, PR.lu]],
+    lf_: [[0, REST_F], [0.12, CR_F], [1.3, CR_F], [1.55, [0, 0.5, 0.8]], [FD, PR.lf_]] });
+  const prK = D => still(D, Object.fromEntries(Object.entries({...PR, aw: 1}).map(([n, v]) => [n, [[0, v], [D, v]]])));
+  const LUD = 0.3, LOOKUP = {...prK(LUD), nk: [[0, PR.nk], [LUD, -0.9]], sp: [[0, PR.sp], [LUD, -0.2]], hy: [[0, PR.hy], [LUD, 0]]}; // lying on his front, the head snaps up off the sand
+  function crawlKeys(n, step = 0.16, h = 0.6) { // the elbow crawl, n strokes each side: one elbow reaches ahead while the other pulls back, the body dragging along
+    const D = 2 * n * h, K = {...prK(D + 0.4), nk: [[0, -0.45], [D, -0.45], [D + 0.4, PR.nk]], hy: [[0, 0], [D, 0], [D + 0.4, PR.hy]]};
+    for (const nm of ['dz', 'roll', 'lf', 'lk', 'rf', 'rk', 'ru', 'rf_', 'lu', 'lf_']) K[nm] = [];
+    const RU = [0.35, 0.9, 0.22], RF = [-0.1, 0.97, 0.18], PU = [0.78, -0.55, 0.25], PF = [-0.3, 0.92, 0.2];
+    for (let i = 0; i <= 2 * n; i++) { const t = i * h, r = i % 2 === 0;
+      K.dz.push([t, PR.dz + i * step]); K.roll.push([t, (r ? 1 : -1) * 0.05]);
+      K.ru.push([t, r ? RU : PU]); K.rf_.push([t, r ? RF : PF]); K.lu.push([t, r ? PU : RU]); K.lf_.push([t, r ? PF : RF]);
+      K.rk.push([t, r ? 0.05 : 0.45]); K.lk.push([t, r ? 0.45 : 0.05]); K.rf.push([t, r ? PR.rf : PR.rf + 0.15]); K.lf.push([t, r ? PR.lf + 0.15 : PR.lf]); }
+    const e = D + 0.4; K.dz.push([e, PR.dz + 2 * n * step + 0.03]); K.roll.push([e, PR.roll]);
+    for (const nm of ['lf', 'lk', 'rf', 'rk', 'ru', 'rf_', 'lu', 'lf_']) K[nm].push([e, PR[nm]]);
+    return {K, D: e}; }
+  const WD = 0.7; // the wind-up: weight onto the left foot, the right leg swung way back with the knee bent, arms out for balance, leaning in
+  const WINDUP = still(WD, {th: [[0, 0], [WD, 0.04]], dz: [[0, 0], [WD, -0.05]], sp: [[0, 0], [0.35, 0.15], [WD, 0.22]], sp1: [[0, 0], [WD, 0.08]], nk: [[0, 0], [WD, 0.2]],
+    lf: [[0, 0], [WD, 0.12]], lk: [[0, 0], [WD, 0.22]], rf: [[0, 0], [0.3, -0.3], [WD, -0.85]], rk: [[0, 0], [0.3, 0.7], [WD, 1.35]], aw: [[0, 0], [0.15, 1], [WD, 1]],
+    ru: [[0, REST_U], [WD, [0.75, 0.05, 0.55]]], rf_: [[0, REST_F], [WD, [0.3, 0.4, 0.85]]], lu: [[0, REST_U], [WD, [0.85, 0.2, -0.2]]], lf_: [[0, REST_F], [WD, [0.6, 0.6, 0.2]]]});
+  const LD = 0.5, LEAN = still(LD, {th: [[0, 0], [LD, 0.1]], sp: [[0, 0], [LD, 0.2]], nk: [[0, 0], [LD, -0.15]]}); // leaning right into someone's visor
+  function waitKeys(taps = 6, per = 0.45) { // arms crossed, tapping the right foot
+    const D = taps * per + 0.4, CU = [0.22, -0.9, 0.38], CF = [-0.9, 0.18, 0.4], CUL = [0.22, -0.9, 0.36], CFL = [-0.9, 0.28, 0.33];
+    const K = still(D, {sp: [[0, 0], [D, -0.04]], aw: [[0, 0], [0.4, 1], [D, 1]], ru: [[0, REST_U], [0.4, CU], [D, CU]], rf_: [[0, REST_F], [0.4, CF], [D, CF]], lu: [[0, REST_U], [0.4, CUL], [D, CUL]], lf_: [[0, REST_F], [0.4, CFL], [D, CFL]], rft: [[0, 0], [0.4, 0]]});
+    for (let i = 0; i < taps; i++) { const t = 0.4 + i * per; K.rft.push([t + per * 0.35, TAP]); K.rft.push([t + per, 0]); }
+    return {K, D}; }
+  const TAP = -0.4;
   const ROLLS = {};
   const rollOf = (n, dzTab) => ROLLS[n] || (ROLLS[n] = rollKeys(n, dzTab));
   return {TT, GT, herm, body, wave, wave2, reach, rollKeys, rollOf, rollBackKeys, ROLL_D: rollKeys(1).D, ROLLB_D: rollBackKeys().D, ROLL_DZ: DZ_ROLL[DZ_ROLL.length - 1], ROLLB_DZ: DZ_BACK[DZ_BACK.length - 1],
-    pose(a, s) { const k = Math.max(0, Math.min(1, s.poseT || 0)); if (s.pose === 'trip') body(a, TRIP, k * TT); else if (s.pose === 'getup') body(a, GETUP, k * GT); else if (s.pose === 'roll') { const R = rollOf(1, DZ_ROLL); body(a, R.K, k * R.D); } else if (s.pose === 'rollBack') { const R = ROLLS.back || (ROLLS.back = rollBackKeys(DZ_BACK)); body(a, R.K, k * R.D); } }};
+    pose(a, s) { const k = Math.max(0, Math.min(1, s.poseT || 0)); if (s.pose === 'trip') body(a, TRIP, k * TT); else if (s.pose === 'getup') body(a, GETUP, k * GT); else if (s.pose === 'roll') { const R = rollOf(1, DZ_ROLL); body(a, R.K, k * R.D); } else if (s.pose === 'rollBack') { const R = ROLLS.back || (ROLLS.back = rollBackKeys(DZ_BACK)); body(a, R.K, k * R.D); }
+      else if (s.pose === 'kick') body(a, KICK, k * KD); else if (s.pose === 'fold') body(a, FOLD, k * FD); else if (s.pose === 'windup') body(a, WINDUP, k * WD); else if (s.pose === 'lean') body(a, LEAN, k * LD); else if (s.pose === 'lookUp') body(a, LOOKUP, k * LUD); else if (s.pose === 'prone') body(a, LOOKUP, 0);
+      else if (s.pose === 'crawl') { const n = s.crawlN || 3, R = ROLLS['c' + n] || (ROLLS['c' + n] = crawlKeys(n)); body(a, R.K, k * R.D); } else if (s.pose === 'wait') { const n = s.taps || 6, R = ROLLS['w' + n] || (ROLLS['w' + n] = waitKeys(n)); body(a, R.K, k * R.D); } },
+    KD, FD, WD, LD, LUD, crawlD: n => crawlKeys(n).D, waitD: n => waitKeys(n).D, MB_POSES: ['kick', 'fold', 'windup', 'lean', 'lookUp', 'prone', 'crawl', 'wait']};
 };
 // </S2POSE>
 const S2P = S2POSE(THREE, groundY); // season 2 body moves: a real trip and fall, a real get-up, a natural wave
@@ -1346,7 +1406,7 @@ window.film = {
         addRot(B.LeftArm, 0, 0, f * 0.5); addRot(B.RightArm, 0, 0, -f * 0.5); addRot(B.LeftUpLeg, 0, 0, -f * 0.12); addRot(B.RightUpLeg, 0, 0, f * 0.12);
         if (p === 'twitch') addRot(B.RightLeg, Math.max(0, Math.sin(st.t * 9)) * 0.7 * (Math.sin(st.t * 1.7) > 0 ? 1 : 0.1), 0, 0);
       }
-      if (a.fresh && (p === 'trip' || p === 'getup' || p === 'roll' || p === 'rollBack')) { a.root.updateMatrixWorld(true); S2P.pose(a, s); } // a real stumble and fall onto his front; a real get-up (push up, knee under, stand)
+      if (a.fresh && (p === 'trip' || p === 'getup' || p === 'roll' || p === 'rollBack' || S2P.MB_POSES.includes(p))) { a.root.updateMatrixWorld(true); S2P.pose(a, s); } // a real stumble and fall onto his front; a real get-up (push up, knee under, stand)
       if (p === 'spin') { // spin then crumple like a folding chair
         const sp = ease(k / 0.55); a.root.rotation.y += sp * Math.PI * 2.0;
         const c = ease((k - 0.5) / 0.35);
