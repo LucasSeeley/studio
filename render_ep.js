@@ -260,7 +260,7 @@ function soundtrack() {
     [0, 0.14, 0.26, 0.36, 0.44, 0.5, 0.55, 0.59, 0.62].forEach((o, i) => { ins.push('-i', snare); f.push(`[${n}]volume=${(0.35 + i * 0.06).toFixed(2)},adelay=${Math.round((ep.title.at + o) * 1000)}:all=1[v${n}]`); mix.push(`[v${n}]`); n++; });
     ins.push('-i', thud); f.push(`[${n}]volume=1.6,adelay=${Math.round((ep.title.at + 0.72) * 1000)}:all=1[v${n}]`); mix.push(`[v${n}]`); n++;
   }
-  f.push(`${mix.join('')}amix=inputs=${mix.length}:normalize=0:duration=longest,atrim=0:${TOTAL.toFixed(3)},${S2 ? `afade=t=out:st=${(TOTAL - 0.7).toFixed(2)}:d=0.7,` : ''}alimiter=limit=0.9[a]`);
+  f.push(`${mix.join('')}amix=inputs=${mix.length}:normalize=0:duration=longest,atrim=0:${TOTAL.toFixed(3)},${S2 && !ep.cutEnd ? `afade=t=out:st=${(TOTAL - 0.7).toFixed(2)}:d=0.7,` : `afade=t=out:st=${(TOTAL - 0.05).toFixed(2)}:d=0.05,`}alimiter=limit=0.9[a]`);
   const wav = path.join(OUT, 'mix.wav');
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...ins, '-filter_complex', f.join(';'), '-map', '[a]', '-ac', '2', wav]);
   return wav;
@@ -349,7 +349,7 @@ function wordCaptions(ts, esc, TX) {
   if (S2) fs.writeFileSync(ass, wordCaptions(ts, assEsc, TX)); // season 2: big word-by-word captions
   const gAt = ep.evening && (ep.beats.find(b => b.tag === ep.evening) || {}).start; // an evening scene: warmer, lower light from its first beat on, under the captions
   const grade = gAt == null ? [] : [`colorbalance=rs=0.12:gs=-0.02:bs=-0.15:rm=0.10:gm=-0.02:bm=-0.12:rh=0.06:bh=-0.12:enable='gte(t,${gAt.toFixed(2)})'`, `eq=brightness=-0.07:saturation=1.12:gamma=0.9:enable='gte(t,${gAt.toFixed(2)})'`];
-  const vf = [...grade, `subtitles=${ass}`, ...title, ...cards, ...(S2 ? [`fade=t=out:st=${(TOTAL - 0.6).toFixed(2)}:d=0.6`] : [])].join(','); // no vignette or film grain: the plain frames match re-rendered patches exactly
+  const vf = [...grade, `subtitles=${ass}`, ...title, ...cards, ...(S2 && !ep.cutEnd ? [`fade=t=out:st=${(TOTAL - 0.6).toFixed(2)}:d=0.6`] : [])].join(','); // no vignette or film grain: the plain frames match re-rendered patches exactly
 
   const FINAL = path.join(OUT, `${ep.file}${VERT ? ' - Vertical' : ''}.mp4`), CLEAN = path.join(OUT, 'clean.mp4');
   if (S2 && process.env.REFINISH && fs.existsSync(CLEAN)) { // redo captions/titles/sound on the saved clean picture, no re-render
