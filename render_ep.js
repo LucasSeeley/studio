@@ -131,6 +131,10 @@ function state(t, prevBeat) {
   return {t, cam, actors, props, radio, ...env};
 }
 
+// --walkdump file: every frame's walkers (position, facing, walk weight and stride clock), for the foot-slide check (tools/footcheck.mjs)
+if (process.argv.includes('--walkdump')) { const out = [];
+  for (let f = 0; f < N; f++) { const t = f / FPS, st = state(t); for (const [n, s] of Object.entries(st.actors)) if (s && s.walk > 0) out.push({f, t, n, pos: s.pos, yaw: s.yaw, walk: s.walk, clock: s.walkClock, rate: s.walkRate, pose: s.pose || null}); }
+  fs.writeFileSync(process.argv[process.argv.indexOf('--walkdump') + 1], JSON.stringify(out)); console.log('walkers', out.length); process.exit(0); }
 // --lcheck: for each shot, where everyone lands in the frame at the shot's middle (x: -1 left edge .. 1 right edge), to catch people cut by the frame edge
 if (process.argv.includes('--lcheck')) { const asp = VW / VH, seen = new Set();
   for (const b of ep.beats) { const t = b.start + b.len / 2; if (b.len < 0.25) continue; const st = state(t); const c = st.cam; if (!c) continue;

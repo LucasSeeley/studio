@@ -27,13 +27,13 @@ const KNEES = 1.05;     // the fold has him down on his knees, doubled over, thi
 const KICK_F = 0.86, KICK_R = 0.36;
 
 // a walk that eases in and out: the stride clock follows the distance covered (1.35 m a second at the stock stride), so the feet never slide
-const WALK = 1.35;
+const WALK = 1.702; // the stock walk's own stride covers 1.702 m a second (measured off the clip's planted foot, Dec 19); the stride clock below runs on distance / WALK so a planted foot never slides
 function walker(pts, speed, E = 0.45) {
   const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[2] - pts[i][2])), total = seg.reduce((a, b) => a + b, 0);
   const at = d => { d = Math.max(0, Math.min(total, d)); for (let i = 0; i < seg.length; i++) { if (d <= seg[i] || i === seg.length - 1) { const k = seg[i] ? Math.min(1, d / seg[i]) : 1; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, null, pts[i][2] + (pts[i + 1][2] - pts[i][2]) * k]; } d -= seg[i]; } return pts[pts.length - 1]; };
   const T = total / speed + E; // accelerating over E and slowing over E costs E in all
   const dist = u => u <= 0 ? 0 : u >= T ? total : u < E ? speed * u * u / (2 * E) : u > T - E ? total - speed * (T - u) ** 2 / (2 * E) : speed * (u - E / 2);
-  return {T, end: pts[pts.length - 1], pos: u => at(dist(u)), walk: u => u <= 0 || u >= T ? 0 : Math.min(1, u / E, (T - u) / E), clock: u => dist(u) / WALK, rate: speed / WALK};
+  return {T, end: pts[pts.length - 1], pos: u => at(dist(u)), walk: u => u <= 0 ? 0 : u < T ? Math.min(1, u / 0.2) : u < T + 0.3 ? 1 - (u - T) / 0.3 : 0 /* full stride the whole time he moves (the clock slows with him, so no slide); he settles into his stance only once he's stopped */, clock: u => dist(u) / WALK, rate: speed / WALK};
 }
 const walking = (w, t0 = 0, cut = false) => ({pos: lt => w.pos(lt - t0), walk: lt => w.walk(lt - t0) || (cut && lt > t0 ? 1 : 0), walkClock: lt => w.clock(lt - t0), walkRate: w.rate});
 
@@ -76,7 +76,7 @@ const ep = module.exports = {
     watch: {Ryze: {...ryze, look: ACROSS}, Fitz: {...fitz, look: [[0, ACROSS], [0.7, hd(R)]], slowLook: true}},
     // 5. the crawl, side on and low: tiny Pip on his elbows in the middle of the canyon, right to left
     crawl1: {Pip: {pos: PW, yaw: -PI / 2, pose: 'crawl', crawlN: 3}},
-    tap: {Ryze: {...ryze, look: ACROSS, pose: 'wait', taps: 4}, Fitz: {...fitz, look: ACROSS, pose: 'wait', taps: 0}},
+    tap: {Ryze: {...ryze, look: ACROSS, pose: 'tap', taps: 4}, Fitz: {...fitz, look: ACROSS}}, // no crossed arms (Dec 19: the forearms passed through each other): Ryze's arms hang, he taps his boot
     crawl2: {Pip: {pos: PW2, yaw: -PI / 2, pose: 'crawl', crawlN: 2}},
     // 6. he crawls up to Ryze's boots and stops face down
     home: {Fitz: {...fitz, look: [PC[0] - 2.2, 0.3, PC[2]]}, Ryze: {...ryze, look: [PC[0] - 2.2, 0.3, PC[2]]}, Pip: {pos: PC0, yaw: -PI / 2, pose: 'crawl', crawlN: 1}},
@@ -127,7 +127,7 @@ ep.beats = [
     acts: {Zane: {pose: 'kick', poseAt: K1, poseDur: KD}, Pip: {pose: 'fold', poseAt: K1 + CONTACT - 0.03, poseDur: FD}}, thuds: [K1 + CONTACT]},
   {shot: 'two', stage: 'watch', dur: 2.1},                                            // silence. Fitz turns his head to Ryze.
   {shot: 'wide', stage: 'crawl1', dur: 3.5, acts: {Pip: {pose: 'crawl', crawlN: 3, poseAt: 0, poseDur: crawlD(3)}}},
-  {shot: 'two', stage: 'tap', dur: 2.0, acts: {Ryze: {pose: 'wait', taps: 4, poseAt: 0, poseDur: waitD(4)}, Fitz: {pose: 'wait', taps: 0, poseAt: 0, poseDur: waitD(0)}}},
+  {shot: 'two', stage: 'tap', dur: 2.0, acts: {Ryze: {pose: 'tap', taps: 4, poseAt: 0, poseDur: waitD(4)}}},
   {shot: 'wide', stage: 'crawl2', dur: 2.0, acts: {Pip: {pose: 'crawl', crawlN: 2, poseAt: 0, poseDur: crawlD(2)}}},
   {shot: 'over', stage: 'home', dur: crawlD(1) + 0.25, acts: {Pip: {pose: 'crawl', crawlN: 1, poseAt: 0, poseDur: crawlD(1)}}},
   Ln('r2', 'over', 'down', {pre: 0.2}),                                                // "Well? What'd he say?"

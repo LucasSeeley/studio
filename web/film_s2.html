@@ -413,6 +413,15 @@ const S2POSE = (THREE, groundY) => {
     arm(a, 'Right', dB(a, WAVE_U), dB(a, [-0.05 + 0.3 * sw, 1, 0.22]), kF, kU);
     if (B.RightHand) rot(B.RightHand, 0, 0, -0.25 * sw);
   }
+  // ---- the low wave (Dec 19: the high wave lifted Pip's shoulder plate off his arm): the upper arm stays low and forward, the elbow by his ribs, the forearm up and swinging from the elbow ----
+  function wave3(a, s, st) {
+    const B = a.bones, k = Math.min(1, s.wave), kU = sm(k / 0.6), kF = sm((k - 0.1) / 0.9), ph = st.t * 2 * Math.PI * 1.6 + a.phase, sw = Math.sin(ph) * kF;
+    rot(B.Spine1, 0, 0, -0.02 * kU + 0.012 * sw); rot(B.Spine2, 0, 0.025 * sw, -0.015 * kU);
+    a.root.updateMatrixWorld(true);
+    arm(a, 'Right', dB(a, WAVE_LOW_U), dB(a, [0.1 + 0.32 * sw, 0.92, 0.42]), kF, kU);
+    if (B.RightHand) rot(B.RightHand, 0, 0, -0.2 * sw);
+  }
+  const WAVE_LOW_U = [0.32, -0.62, 0.55];
   // ---- the combat roll: crouch, dive forward onto the hands, tuck and roll over the shoulders n times, come up onto the feet and stand ----
   // keys are built for n revolutions; dz (how far he's carried forward) is solved offline frame by frame so the point touching the sand never slides
   const TAU = Math.PI * 2;
@@ -506,6 +515,10 @@ const S2POSE = (THREE, groundY) => {
     lf: [[0, 0], [WD, 0.12]], lk: [[0, 0], [WD, 0.22]], rf: [[0, 0], [0.3, -0.3], [WD, -0.85]], rk: [[0, 0], [0.3, 0.7], [WD, 1.35]], aw: [[0, 0], [0.15, 1], [WD, 1]],
     ru: [[0, REST_U], [WD, [0.75, 0.05, 0.55]]], rf_: [[0, REST_F], [WD, [0.3, 0.4, 0.85]]], lu: [[0, REST_U], [WD, [0.85, 0.2, -0.2]]], lf_: [[0, REST_F], [WD, [0.6, 0.6, 0.2]]]});
   const LD = 0.5, LEAN = still(LD, {th: [[0, 0], [LD, 0.1]], sp: [[0, 0], [LD, 0.2]], nk: [[0, 0], [LD, -0.15]]}); // leaning right into someone's visor
+  function tapKeys(taps = 6, per = 0.45) { // arms left hanging (no crossed arms: the armour can't fold that far without the forearms passing through each other), weight on the left leg, tapping the right boot
+    const D = taps * per + 0.4, K = still(D, {sp: [[0, 0], [0.4, -0.03], [D, -0.03]], rft: [[0, 0], [0.4, 0]]});
+    for (let i = 0; i < taps; i++) { const t = 0.4 + i * per; K.rft.push([t + per * 0.35, TAP]); K.rft.push([t + per, 0]); }
+    return {K, D}; }
   function waitKeys(taps = 6, per = 0.45) { // arms crossed, tapping the right foot
     const D = taps * per + 0.4, CU = [0.22, -0.9, 0.38], CF = [-0.9, 0.18, 0.4], CUL = [0.22, -0.9, 0.36], CFL = [-0.9, 0.28, 0.33];
     const K = still(D, {sp: [[0, 0], [D, -0.04]], aw: [[0, 0], [0.4, 1], [D, 1]], ru: [[0, REST_U], [0.4, CU], [D, CU]], rf_: [[0, REST_F], [0.4, CF], [D, CF]], lu: [[0, REST_U], [0.4, CUL], [D, CUL]], lf_: [[0, REST_F], [0.4, CFL], [D, CFL]], rft: [[0, 0], [0.4, 0]]});
@@ -514,11 +527,11 @@ const S2POSE = (THREE, groundY) => {
   const TAP = -0.4;
   const ROLLS = {};
   const rollOf = (n, dzTab) => ROLLS[n] || (ROLLS[n] = rollKeys(n, dzTab));
-  return {TT, GT, herm, body, wave, wave2, reach, rollKeys, rollOf, rollBackKeys, ROLL_D: rollKeys(1).D, ROLLB_D: rollBackKeys().D, ROLL_DZ: DZ_ROLL[DZ_ROLL.length - 1], ROLLB_DZ: DZ_BACK[DZ_BACK.length - 1],
+  return {TT, GT, herm, body, wave, wave2, wave3, reach, rollKeys, rollOf, rollBackKeys, ROLL_D: rollKeys(1).D, ROLLB_D: rollBackKeys().D, ROLL_DZ: DZ_ROLL[DZ_ROLL.length - 1], ROLLB_DZ: DZ_BACK[DZ_BACK.length - 1],
     pose(a, s) { const k = Math.max(0, Math.min(1, s.poseT || 0)); if (s.pose === 'trip') body(a, TRIP, k * TT); else if (s.pose === 'getup') body(a, GETUP, k * GT); else if (s.pose === 'roll') { const R = rollOf(1, DZ_ROLL); body(a, R.K, k * R.D); } else if (s.pose === 'rollBack') { const R = ROLLS.back || (ROLLS.back = rollBackKeys(DZ_BACK)); body(a, R.K, k * R.D); }
       else if (s.pose === 'kick') body(a, KICK, k * KD); else if (s.pose === 'fold') body(a, FOLD, k * FD); else if (s.pose === 'windup') body(a, WINDUP, k * WD); else if (s.pose === 'lean') body(a, LEAN, k * LD); else if (s.pose === 'lookUp') body(a, LOOKUP, k * LUD); else if (s.pose === 'prone') body(a, LOOKUP, 0);
-      else if (s.pose === 'crawl') { const n = s.crawlN || 3, R = ROLLS['c' + n] || (ROLLS['c' + n] = crawlKeys(n)); body(a, R.K, k * R.D); } else if (s.pose === 'wait') { const n = s.taps || 6, R = ROLLS['w' + n] || (ROLLS['w' + n] = waitKeys(n)); body(a, R.K, k * R.D); } },
-    KD, FD, WD, LD, LUD, crawlD: n => crawlKeys(n).D, waitD: n => waitKeys(n).D, MB_POSES: ['kick', 'fold', 'windup', 'lean', 'lookUp', 'prone', 'crawl', 'wait']};
+      else if (s.pose === 'crawl') { const n = s.crawlN || 3, R = ROLLS['c' + n] || (ROLLS['c' + n] = crawlKeys(n)); body(a, R.K, k * R.D); } else if (s.pose === 'wait') { const n = s.taps || 6, R = ROLLS['w' + n] || (ROLLS['w' + n] = waitKeys(n)); body(a, R.K, k * R.D); } else if (s.pose === 'tap') { const n = s.taps || 6, R = ROLLS['t' + n] || (ROLLS['t' + n] = tapKeys(n)); body(a, R.K, k * R.D); } },
+    KD, FD, WD, LD, LUD, crawlD: n => crawlKeys(n).D, waitD: n => waitKeys(n).D, tapD: n => tapKeys(n).D, MB_POSES: ['kick', 'fold', 'windup', 'lean', 'lookUp', 'prone', 'crawl', 'wait', 'tap']};
 };
 // </S2POSE>
 const S2P = S2POSE(THREE, groundY); // season 2 body moves: a real trip and fall, a real get-up, a natural wave
@@ -1381,7 +1394,7 @@ window.film = {
         swingTo(B.RightForeArm, B.RightHand, B.RightArm.getWorldPosition(new V()).sub(B.RightShoulder.getWorldPosition(new V())).normalize().multiplyScalar(0).add(B.RightForeArm.getWorldPosition(new V()).sub(B.RightArm.getWorldPosition(new V())).normalize()), k * 0.85);
         swingTo(B.RightArm, B.RightHand, dir, k);
       } else if (a.fresh && s.wave && RIGID) { // the stealth short's wave: hinge-aware arm, elbow bent, forearm swinging from the elbow, body swaying with it
-        a.body.rotation.set(0, 0, 0); a.body.position.set(0, 0, 0); a.root.updateMatrixWorld(true); (NATARM ? S2P.wave2 : S2P.wave)(a, s, st);
+        a.body.rotation.set(0, 0, 0); a.body.position.set(0, 0, 0); a.root.updateMatrixWorld(true); (s.waveLow ? S2P.wave3 : NATARM ? S2P.wave2 : S2P.wave)(a, s, st);
       } else if (a.fresh && (s.raise || s.point || s.wave)) { // season 2: wave (wave 0..1: hand up, swinging side to side), raise the right hand (raise 0..1) or point it at s.pointAt (point 0..1); upper arm swung, elbow nearly straight
         a.root.updateMatrixWorld(true);
         const V = THREE.Vector3, swingTo = (bone, end, dirW, k) => { const o = bone.getWorldPosition(new V()), cur = end.getWorldPosition(new V()).sub(o).normalize(), want = cur.clone().lerp(dirW, k).normalize();

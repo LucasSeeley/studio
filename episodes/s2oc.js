@@ -11,13 +11,13 @@ const clamp = x => Math.max(0, Math.min(1, x));
 const ease = x => (k => k * k * (3 - 2 * k))(clamp(x));
 const lock = c => ({push: 0, locked: true, ...c});
 const aim = (pos, look, fov, x = {}) => lock({pos, look, fov, focus: Math.hypot(look[0] - pos[0], look[2] - pos[2]), ...x});
-const WALK = 1.35;
+const WALK = 1.702; // the stock walk's own stride covers 1.702 m a second (measured off the clip's planted foot, Dec 19); the stride clock below runs on distance / WALK so a planted foot never slides
 function walker(pts, speed, E = 0.45) {
   const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[2] - pts[i][2])), total = seg.reduce((a, b) => a + b, 0);
   const at = d => { d = Math.max(0, Math.min(total, d)); for (let i = 0; i < seg.length; i++) { if (d <= seg[i] || i === seg.length - 1) { const k = seg[i] ? Math.min(1, d / seg[i]) : 1; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, null, pts[i][2] + (pts[i + 1][2] - pts[i][2]) * k]; } d -= seg[i]; } };
   const T = total / speed + E;
   const dist = u => u <= 0 ? 0 : u >= T ? total : u < E ? speed * u * u / (2 * E) : u > T - E ? total - speed * (T - u) ** 2 / (2 * E) : speed * (u - E / 2);
-  return {T, pos: u => at(dist(u)), walk: u => u <= 0 || u >= T ? 0 : Math.min(1, u / E, (T - u) / E), clock: u => dist(u) / WALK, rate: speed / WALK};
+  return {T, pos: u => at(dist(u)), walk: u => u <= 0 ? 0 : u < T ? Math.min(1, u / 0.2) : u < T + 0.3 ? 1 - (u - T) / 0.3 : 0 /* full stride the whole time he moves (the clock slows with him, so no slide); he settles into his stance only once he's stopped */, clock: u => dist(u) / WALK, rate: speed / WALK};
 }
 // walking on the episode clock (t0 = when he sets off), so a walk carries across a cut
 const walkAbs = (w, t0) => ({pos: (lt, b) => w.pos(b.start + lt - t0), walk: (lt, b) => w.walk(b.start + lt - t0), walkClock: (lt, b) => w.clock(b.start + lt - t0), walkRate: w.rate});
@@ -34,7 +34,7 @@ const DK = {pos: [XK + 3.8, 1.45, Z0 - 1.9], pos2: [XK + 3.8, 1.45, Z0 + 1.9]}, 
 const ss = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
 const dollyAt = (D, k) => D.pos.map((x, i) => x + (D.pos2[i] - x) * ss(k));
 // walking out: each side steps off together and stops facing the other
-const wk = {}; for (const [n, p] of Object.entries({...KN, ...BO})) wk[n] = walker([p, STOP[n]], Math.hypot(STOP[n][0] - p[0], STOP[n][2] - p[2]) / 6.6 * WALK); // the leaders and flankers arrive together
+const wk = {}; for (const [n, p] of Object.entries({...KN, ...BO})) wk[n] = walker([p, STOP[n]], Math.hypot(STOP[n][0] - p[0], STOP[n][2] - p[2]) / 6.6 * 1.55); // the leaders and flankers arrive together
 const ACROSS_K = [XB, 1.6, Z0], ACROSS_B = [XK, 1.6, Z0];
 
 const line = (team, yaw, extra = {}) => Object.fromEntries(Object.entries(team).map(([n, p]) => [n, {pos: p, yaw, look: yaw > 0 ? ACROSS_K : ACROSS_B, ...(extra[n] || {})}]));
@@ -42,15 +42,16 @@ const ep = module.exports = {
   id: 's2oc', file: 'Hostile Terms - Opening', out: 's2oc', keepOpen: true, noTheme: true, voiceDir: 'voices_s2mb/lines', lockCams: true, speakers: {},
   stages: {
     sky: {...line(KN, PI / 2), ...line(BO, -PI / 2)},
-    // Knack: Fitz watches the camera come, then looks away, tired; Ryze stands arms crossed, tapping a boot; Pip waves at the lens like it's his mom
+    // Knack: Fitz watches the camera come, then looks away, tired; Ryze taps a boot, impatient; Pip leans right into the lens like it's his mom filming
+    // (Dec 19: no crossed arms and no raised-arm wave: the armour can't do either without the forearms passing through each other or the shoulder plate lifting off)
     knack: {...line(KN, PI / 2, {
       Fitz: {look: (lt) => lt < 1.9 ? hd(dollyAt(DK, (lt + 0.4) / (T2 - T1)), -1.6) : [XK + 6, 1.4, Z0 - 6], slowLook: true},
-      Ryze: {pose: 'wait', taps: 8, poseAt: 0.2, poseDur: 8 * 0.45 + 0.4, look: (lt) => hd(dollyAt(DK, lt / (T2 - T1)), -1.6), slowLook: true},
-      Pip: {look: (lt) => hd(dollyAt(DK, lt / (T2 - T1)), -1.6), wave: (lt) => clamp((lt - 2.2) / 0.35)}}), ...line(BO, -PI / 2)},
-    // Bolt: Zane, arms crossed, doesn't even look; Jett leans right into the lens; Brick's head turns to follow the camera all the way past him
+      Ryze: {look: (lt) => hd(dollyAt(DK, lt / (T2 - T1)), -1.6), slowLook: true},
+      Pip: {look: (lt) => hd(dollyAt(DK, lt / (T2 - T1)), -1.6)}}), ...line(BO, -PI / 2)},
+    // Bolt: Zane won't even look at the camera; Jett, the skeptic, eyes it slowly all the way past; Brick's head turns to follow the camera all the way past him
     bolt: {...line(KN, PI / 2), ...line(BO, -PI / 2, {
-      Zane: {pose: 'wait', taps: 0, poseAt: 0.1, poseDur: 0.4},
-      Jett: {look: (lt) => hd(dollyAt(DB, lt / (T3 - T2)), -1.6)},
+      Zane: {look: [XB + 3, 1.75, Z0 - 7]},
+      Jett: {look: (lt) => hd(dollyAt(DB, lt / (T3 - T2)), -1.6), slowLook: true},
       Brick: {look: (lt) => hd(dollyAt(DB, lt / (T3 - T2)), -1.6), slowLook: true}})},
     // both sides step out at once and walk to the middle; the leaders stop 4.4 m apart
     walk: {...Object.fromEntries(Object.entries(wk).map(([n, w]) => [n, {...walkAbs(w, T3), yaw: n in KN ? PI / 2 : -PI / 2, look: n in KN ? ACROSS_K : ACROSS_B}]))},
@@ -69,8 +70,8 @@ const ep = module.exports = {
   },
   beats: [
     {shot: 'sky', stage: 'sky', dur: T1},
-    {shot: 'knack', stage: 'knack', dur: T2 - T1, acts: {Ryze: {pose: 'wait', taps: 8, poseAt: 0.2, poseDur: 8 * 0.45 + 0.4}}},
-    {shot: 'bolt', stage: 'bolt', dur: T3 - T2, acts: {Zane: {pose: 'wait', taps: 0, poseAt: 0.1, poseDur: 0.4, poseBefore: true}, Jett: {pose: 'lean', poseAt: 2.6, poseDur: 0.5}}},
+    {shot: 'knack', stage: 'knack', dur: T2 - T1, acts: {Ryze: {pose: 'tap', taps: 8, poseAt: 0.2, poseDur: 8 * 0.45 + 0.4}, Pip: {pose: 'lean', poseAt: 2.3, poseDur: 0.5}}},
+    {shot: 'bolt', stage: 'bolt', dur: T3 - T2},
     {shot: 'walk', stage: 'walk', dur: T4 - T3},
     {shot: 'face', stage: 'walk', dur: END - T4},
   ],
