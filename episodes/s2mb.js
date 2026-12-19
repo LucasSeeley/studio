@@ -61,7 +61,7 @@ const comeIn = walker([[12.6, null, PZ[2]], PZ], 1.95);
 const stepIn = walker([PG, PK], 0.9, 0.3);
 
 const ep = module.exports = {
-  id: 's2mb', file: 'Hostile Terms - S2 Short - Message Boy', out: 's2mb', keepOpen: true, noTheme: true, voiceDir: 'voices_s2mb/lines', lockCams: true, checkCams: true,
+  id: 's2mb', file: 'Hostile Terms - S2 Short - Message Boy', out: 's2mb', keepOpen: true, cutEnd: true /* the script's hard cut on "NO.": no fade */, noTheme: true, voiceDir: 'voices_s2mb/lines', lockCams: true, checkCams: true,
   speakers: {r1: 'Ryze', p1: 'Pip', r2: 'Ryze', p2: 'Pip', r3: 'Ryze', f1: 'Fitz', r4: 'Ryze', p3: 'Pip', r5: 'Ryze'},
   stages: {
     // 1. orders: Ryze points across the canyon, his arm coming up from the shoulder; Pip looks where he's pointing, then at him
@@ -109,7 +109,7 @@ const ep = module.exports = {
     // medium, side on from the south: both full body
     side: aim([-13.9, 1.15, 6.6], [-14.2, 0.9, 0.95], 33),
     // Fitz waist up
-    fitz_s: aim([-12.4, 1.55, 5.0], hd(F, -0.15), 15),
+    fitz_s: aim([-12.6, 1.2, 4.8], hd(F, -0.12), 16), // from a touch below his chin: a camera above the collar shows the neck-hole fill beside his helmet (Dec 19)
     // low and close on Ryze's face in the sand, from in front of him; Pip's boots behind him
     floor: aim([-10.2, 0.35, 1.9], [-12.5, 0.32, 0.72], 26),
   },
