@@ -597,11 +597,14 @@ await Promise.all([['Barrel_01'], ['Barrel_02'], ['barrel_03'], ['wooden_barrels
 for (const n of ['Boulder3', 'Boulder4', 'Boulder5', 'boulder_01', 'rock_07', 'rock_09']) LIB[n].traverse(c => { if (c.isMesh) { c.material = c.material.clone(); c.material.color.multiply(new THREE.Color(1.06, 0.9, 0.8)); } }); // warmed a touch toward the sandstone
 for (const n of ['dry_branches_medium_01', 'dead_quiver_trunk']) LIB[n].traverse(c => { if (c.isMesh) { c.material = c.material.clone(); c.material.color.setRGB(1.9, 1.6, 1.3); } });
 for (const o of Object.values(LIB)) o.traverse(c => { if (c.isMesh && !c.material.userData.setLit) { c.material.userData.setLit = 1; setLitMat(c.material); } }); // props light like the rest of the set
+const UNROCK = (Q.get('unrock') || '').split(';').filter(Boolean).map(t => t.split(',').map(Number)); // e.g. unrock=-13.6,13.5,2.5 hides dressing stones within 2.5 m of that spot
 function place(n, x, z, {rot = 0, s = 1, y, sink = 0, tilt = [0, 0], parent = scene, cast = true} = {}) {
   const o = LIB[n].clone(true); o.scale.setScalar(s); o.rotation.set(tilt[0], rot, tilt[1]);
   let base = y; if (base === undefined) { if (parent === scene) base = terrain(x, z); else { parent.updateMatrixWorld(true); const w = parent.localToWorld(new THREE.Vector3(x, 0, z)); base = terrain(w.x, w.z) - parent.position.y; } }
   o.position.set(0, 0, 0); o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o); o.position.set(x, base - bb.min.y - sink * (bb.max.y - bb.min.y), z);
-  parent.add(shadowed(o)); if (!cast) o.traverse(c => { if (c.isMesh) c.castShadow = false; }); return o;
+  parent.add(shadowed(o)); if (!cast) o.traverse(c => { if (c.isMesh) c.castShadow = false; });
+  if (parent === scene && /^(Boulder|boulder_|rock_0)/.test(n) && UNROCK.some(([ux, uz, ur]) => Math.hypot(x - ux, z - uz) < ur)) o.visible = false; // an episode clears a stone off its own camera path
+  return o;
 }
 
 // ---------- bunkers: poured concrete, weathered and lived in ----------
