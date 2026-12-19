@@ -132,6 +132,7 @@ const HIPFIX = new URLSearchParams(location.search).get('hipfix') === '1'; // S2
 const CULL = new URLSearchParams(location.search).get('cull') === '1'; // S2 Ep 3: a face that stretches past 1.6x its modelled length in this very frame (the loose gold shards at Zane's armpit, elbow and shoulder) is drawn as nothing; the undersuit and the plates around it fill the spot
 const LEGRIGID = new URLSearchParams(location.search).get('legrigid') === '1'; // the Combat Roll short: the hip plates hold together when the hip folds right up
 const RIGID = new URLSearchParams(location.search).get('rigid') === '1' && new URLSearchParams(location.search).get('norigid') !== '1';
+const NOFAN = new URLSearchParams(location.search).get('nofan') === '1'; // ?nofan=1: the generated mesh closes each neck hole with a fan of thin faces from one point; seen from above it showed as a star of shards beside the helmet. Those faces are dropped (the dark undersuit neck fills the hole)
 const WSMOOTH = +(new URLSearchParams(location.search).get('wsmooth') || 0); // ?wsmooth=N: skin weights smoothed N rounds across the mesh (no tears or shards where neighbouring points hung on different bones) // the stealth short: rigid armour plates, an undersuit under the chest shell
 const WQ = new URLSearchParams(location.search), WELD_SP = +(WQ.get('weldsp') ?? 0.5), WELD_Y = +(WQ.get('weldy') ?? 0.92); // the arm-to-chest weld faces collapsed at load (test switches)
 const ACT = [7.9, 8.66]; // where the two teams face off beside the tank
@@ -1016,6 +1017,11 @@ for (const [name, c] of Object.entries(CAST)) {
               v3.set(P.getX(v), P.getY(v), P.getZ(v)).applyMatrix4(o.bindMatrix); const d = v3.clone().sub(h); if (d.length() > R || d.dot(ax) > R * 0.75) continue;
               si.setXYZW(v, iS, iA, 0, 0); sw.setXYZW(v, 1 - F, F, 0, 0); np++; } }
           console.log('pad', name, np); }
+        if (NOFAN && !g.index) { const key = new Map(), id = new Int32Array(P.count); let nu = 0; for (let v = 0; v < P.count; v++) { const k = Math.round(P.getX(v) * 2e4) + ',' + Math.round(P.getY(v) * 2e4) + ',' + Math.round(P.getZ(v) * 2e4); let u = key.get(k); if (u === undefined) { u = nu++; key.set(k, u); } id[v] = u; }
+          const val = new Int32Array(nu); for (let v = 0; v < P.count; v++) val[id[v]]++; const nk = o.skeleton.bones.findIndex(b => /Neck$/.test(b.name)), np = new THREE.Vector3().setFromMatrixPosition(o.skeleton.boneInverses[nk].clone().invert()), v3 = new THREE.Vector3(); let nf = 0;
+          for (let t = 0; t + 2 < P.count; t += 3) { let hub = -1; for (let i = 0; i < 3; i++) { if (val[id[t + i]] < 40) continue; v3.set(P.getX(t + i), P.getY(t + i), P.getZ(t + i)).applyMatrix4(o.bindMatrix); if (v3.distanceTo(np) < 0.1) hub = t + i; } if (hub < 0) continue;
+            for (let i = 0; i < 3; i++) P.setXYZ(t + i, P.getX(hub), P.getY(hub), P.getZ(hub)); nf++; }
+          console.log('nofan', name, nf); }
         if (WSMOOTH && !g.index) { // ?wsmooth=N: each point's bone weights become a blend with its neighbours', N rounds (points at the same place count as one). The helmet stays wholly on the head.
           const key = new Map(), id = new Int32Array(P.count); let nu = 0; for (let v = 0; v < P.count; v++) { const k = Math.round(P.getX(v) * 2e4) + ',' + Math.round(P.getY(v) * 2e4) + ',' + Math.round(P.getZ(v) * 2e4); let u = key.get(k); if (u === undefined) { u = nu++; key.set(k, u); } id[v] = u; }
           const NB = o.skeleton.bones.length, W = new Float32Array(nu * NB), nb = Array.from({length: nu}, () => new Set()), hb = o.skeleton.bones.findIndex(b => /Head$/.test(b.name)), lock = new Uint8Array(nu);
