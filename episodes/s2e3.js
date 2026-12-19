@@ -181,7 +181,7 @@ const W = [37.6, null, 22.2];                  // he stands here; the low sun (f
 const watch = {Fitz: {pos: W, yaw: yawTo(W, [0, 0, 9]), look: [3, 1.6, 9], ghost: 1}}; // a stand-in body that casts a shadow and nothing else
 
 const ep = module.exports = {
-  id: 's2e3', file: 'Hostile Terms - S2 Ep 3 - Flags', out: 's2e3', keepOpen: true, voiceDir: 'voices_s2e3/lines', lockCams: true, checkCams: true, filmQ: '&rigid=1&cull=1&armbits=1&hipfix=1', /* rigid armour plates (as in both shorts): Zane's shoulder armour tore in the flag-holding close-ups (Dec 18) */
+  id: 's2e3', file: 'Hostile Terms - S2 Ep 3 - Flags', out: 's2e3', keepOpen: true, voiceDir: 'voices_s2e3/lines', lockCams: true, checkCams: true, filmQ: '&rigid=1&cull=1&armbits=1&hipfix=1&reaw=1', /* rigid armour plates (as in both shorts): Zane's shoulder armour tore in the flag-holding close-ups (Dec 18) */
   speakers: {},
   title: {sub: 'Season 2'},
   stages: {k1, k1p, k3a, k3t, k3turn, k3, b2, b2plant, b2p, b4, b4turn, b4g, meet, row, nose, leaving, noBrick, back, row9, home, alone, guard, guardGo, stare, talk6, pointRock, lookRock, gone6, gone6t, ridge, looks, takes, watch},
