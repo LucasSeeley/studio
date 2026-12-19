@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
 import {MTLLoader} from 'three/addons/loaders/MTLLoader.js';
-import {mergeVertices, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeVertices, toCreasedNormals, mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -132,6 +132,7 @@ const HIPFIX = new URLSearchParams(location.search).get('hipfix') === '1'; // S2
 const CULL = new URLSearchParams(location.search).get('cull') === '1'; // S2 Ep 3: a face that stretches past 1.6x its modelled length in this very frame (the loose gold shards at Zane's armpit, elbow and shoulder) is drawn as nothing; the undersuit and the plates around it fill the spot
 const LEGRIGID = new URLSearchParams(location.search).get('legrigid') === '1'; // the Combat Roll short: the hip plates hold together when the hip folds right up
 const RIGID = new URLSearchParams(location.search).get('rigid') === '1' && new URLSearchParams(location.search).get('norigid') !== '1';
+const PLATES = new URLSearchParams(location.search).get('plates') === '1'; // ?plates=1: rebuilt soldiers (tools/plates.mjs): every armour plate rides one bone, over a dark undersuit, so nothing stretches or tears
 const NOFAN = new URLSearchParams(location.search).get('nofan') === '1'; const NOSPIKE = new URLSearchParams(location.search).get('nospike') === '1'; const ARMCAP = +(new URLSearchParams(location.search).get('armcap') || 0); // ?armcap=D: a pointing, raised or waving upper arm stops D degrees from straight down; the forearm does the rest (past ~55 the shoulder armour tears) // ?nofan=1: the generated mesh closes each neck hole with a fan of thin faces from one point; seen from above it showed as a star of shards beside the helmet. Those faces are dropped (the dark undersuit neck fills the hole)
 const WSMOOTH = +(new URLSearchParams(location.search).get('wsmooth') || 0); // ?wsmooth=N: skin weights smoothed N rounds across the mesh (no tears or shards where neighbouring points hung on different bones) // the stealth short: rigid armour plates, an undersuit under the chest shell
 const WQ = new URLSearchParams(location.search), WELD_SP = +(WQ.get('weldsp') ?? 0.5), WELD_Y = +(WQ.get('weldy') ?? 0.92); // the arm-to-chest weld faces collapsed at load (test switches)
@@ -954,6 +955,7 @@ function armorPaint(m, c) {
   };
   m.customProgramCacheKey = () => 'armor6';
 }
+const PLB = {}; if (PLATES) for (const n of Object.keys(NEWC)) { try { const r = await fetch('chars/s2_' + n.toLowerCase() + '_plates.bin'); if (r.ok) PLB[n] = new Uint16Array(await r.arrayBuffer()); } catch (e) {} }
 const PAINT = {}; if (Q.get('chars') !== 'old' && !Q.get('cset') && Q.get('paint') !== 'raw') for (const n of Object.keys(NEWC)) { try { const t = await new THREE.TextureLoader().loadAsync('chars/s2_' + n.toLowerCase() + '_paint.png'); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; PAINT[n] = t; } catch (e) {} } // the generated paint, cleaned (median filtered): the white/blue edges no longer saw-tooth and the blotches settle
 for (const [name, c] of Object.entries(CAST)) {
   const src = NEWC[name]; const root = new THREE.Group(); const shadeU = root.userData.shade = {value: 1}; /* < 1 while he stands in a building's shadow */ const body = SkeletonUtils.clone((src || gltf).scene); root.add(body); scene.add(root);
@@ -1039,6 +1041,7 @@ for (const [name, c] of Object.entries(CAST)) {
           for (let v = 0; v < P.count; v++) { const o0 = id[v] * NB, top = []; for (let b = 0; b < NB; b++) if (A[o0 + b] > 1e-4) top.push([A[o0 + b], b]); top.sort((x, y) => y[0] - x[0]); top.length = Math.min(4, top.length); const s = top.reduce((a, x) => a + x[0], 0) || 1;
             for (let k = 0; k < 4; k++) { si.setComponent(v, k, top[k] ? top[k][1] : 0); sw.setComponent(v, k, top[k] ? top[k][0] / s : 0); } }
           console.log('wsmooth', name, nu, WSMOOTH); }
+        if (PLB[name] && PLB[name].length === P.count) { const pl = PLB[name]; for (let v = 0; v < P.count; v++) { const b = pl[v]; if (b === 0xffff) continue; si.setXYZW(v, b, 0, 0, 0); sw.setXYZW(v, 1, 0, 0, 0); } console.log('plates', name); }
         if (REAW) for (let v = 0; v < P.count; v++) { aw[v] = 0; for (let k = 0; k < 4; k++) if (isArm[si.getComponent(v, k)]) aw[v] += sw.getComponent(v, k); } // ?reaw=1: the arm share counted again after the fixes above, so faces those fixes tied to an arm (the forearm bits taken back off the thigh) are seen by the weld below and collapsed
         if (!g.index) for (let t = 0; t + 2 < P.count; t += 3) { const a = [aw[t], aw[t + 1], aw[t + 2]]; if (Math.max(...a) - Math.min(...a) > WELD_SP && (P.getY(t) + P.getY(t + 1) + P.getY(t + 2)) / 3 < WELD_Y * ymax)
           for (const v of [t + 1, t + 2]) { P.setXYZ(v, P.getX(t), P.getY(t), P.getZ(t)); for (let k = 0; k < 4; k++) { si.setComponent(v, k, si.getComponent(t, k)); sw.setComponent(v, k, sw.getComponent(t, k)); } } }
@@ -1089,6 +1092,14 @@ for (const [name, c] of Object.entries(CAST)) {
   const corr = src ? Object.entries(src.scene.userData.corr || {}).map(([bn, qa]) => [body.getObjectByName(bn), new THREE.Quaternion().fromArray(qa)]).filter(([b]) => b) : []; // keeps each model's own stance
   const pre = src ? Object.entries(src.scene.userData.pre || {}).map(([bn, qa]) => [body.getObjectByName(bn), new THREE.Quaternion().fromArray(qa)]).filter(([b]) => b) : []; // arms swing a little wider, clear of bulky hips
   actors[name] = {name, fresh: !!src, corr, pre, root, body, mixer, idle, walk, bones, phase: Object.keys(actors).length * 1.37, yaw: 0, look: new THREE.Vector3(), headYaw: 0, headPitch: 0};
+  if (PLB[name] && src) { let sm; body.traverse(o => { if (o.isSkinnedMesh && !sm) sm = o; }); // the rebuilt soldier's undersuit: a dark capsule round each bone, sized from that bone's own plates, under the armour
+    const P = sm.geometry.attributes.position, pl = PLB[name], bones = sm.skeleton.bones, bpz = sm.skeleton.boneInverses.map(m => new THREE.Vector3().setFromMatrixPosition(m.clone().invert())), bns = bones.map(b => b.name.replace(/^mixamorig:?/, '')), vv = new THREE.Vector3(), geos = [];
+    for (const cb of ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg']) { const i = bns.indexOf(cb); if (i < 0) continue; const ch = bones[i].children.find(c => c.isBone && (/Spine|Hips|Neck/.test(cb) ? /Spine|Neck|Head/.test(c.name) : true)); const j = ch ? bones.indexOf(ch) : -1; if (j < 0) continue;
+      const A0 = bpz[i], B0 = bpz[j], ab = B0.clone().sub(A0), ds = []; for (let v = 0; v < P.count; v++) { if (pl[v] !== i) continue; vv.fromBufferAttribute(P, v).applyMatrix4(sm.bindMatrix); const t = Math.max(0, Math.min(1, vv.clone().sub(A0).dot(ab) / ab.lengthSq())); ds.push(vv.distanceTo(A0.clone().addScaledVector(ab, t))); }
+      ds.sort((x, y) => x - y); const r = Math.max(0.03, ds.length ? ds[Math.floor(ds.length * 0.03)] * 0.85 : 0.05), cg = new THREE.CapsuleGeometry(r, A0.distanceTo(B0), 6, 16);
+      cg.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), ab.clone().normalize())); cg.translate(...A0.clone().add(B0).multiplyScalar(0.5).toArray()); cg.applyMatrix4(sm.bindMatrix.clone().invert());
+      const g2 = cg.toNonIndexed(), nv = g2.attributes.position.count, SI = new Uint16Array(nv * 4), SW = new Float32Array(nv * 4); for (let k = 0; k < nv; k++) { SI[k * 4] = i; SW[k * 4] = 1; } g2.setAttribute('skinIndex', new THREE.BufferAttribute(SI, 4)); g2.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4)); geos.push(g2); }
+    const ug = mergeGeometries(geos), um = new THREE.SkinnedMesh(ug, new THREE.MeshStandardMaterial({color: 0x1b1c20, roughness: 0.9, metalness: 0})); um.castShadow = true; um.frustumCulled = false; sm.parent.add(um); um.bind(sm.skeleton, sm.bindMatrix); }
   if (RIGID && src) { let sm; body.traverse(o => { if (o.isSkinnedMesh && !sm) sm = o; }); // a dark undersuit inside the chest shell, riding the spine: a gap in the armour (the armpit when an arm lifts) shows cloth, not daylight
     const under = new THREE.MeshStandardMaterial({color: 0x1b1c20, roughness: 0.92, metalness: 0});
     for (const [bn, c, r] of [['Spine2', [0.0, 1.385, 0.0], [0.17, 0.115, 0.15]], ['Spine1', [0.01, 1.27, 0.0], [0.17, 0.12, 0.16]]]) { const i = sm.skeleton.bones.findIndex(b => b.name.replace(/^mixamorig:?/, '') === bn); if (i < 0) continue;
