@@ -6,7 +6,7 @@
 // The fitted undersuit (under2.mjs) shows in the gaps between pieces, like the black suit under real armour.
 // Output web/chars/s2_<name>_rig.bin: [n u32][keep u8*n][(si u16*4, sw f32*4)*n]; bone index NB = left pad, NB+1 = right pad.
 // Usage: node rig2.mjs zane
-import fs from 'fs'; import * as THREE from 'three'; import { load } from './load.mjs';
+import fs from 'fs'; import * as THREE from 'three'; import { load } from './load.mjs'; import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js'; import { execSync } from 'child_process';
 const V = THREE.Vector3, name = process.argv[2] || 'zane', CREASE = +(process.env.CREASE || 35) * Math.PI / 180;
 const src = await load('/home/user/studio/web/chars/s2_' + name + '.glb'); let o; src.scene.traverse(x => { if (x.isSkinnedMesh && !o) o = x; });
 let g = o.geometry; if (g.index) g = g.toNonIndexed(); const P = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = P.count, nt = n / 3;
@@ -85,9 +85,39 @@ if (SPLIT) { const side = b => { const m = bn[b].match(/^(Left|Right)(Arm|ForeAr
       else { for (let j = 0; j < NB; j++) if (trunkOK[j] && W[id[v] * NB + j] > 1e-3) L.push([j, W[id[v] * NB + j]]); L.sort((a, b) => b[1] - a[1]); L = L.slice(0, 4); if (!L.length) L = [[bi('Spine2'), 1]]; }
       const sum = L.reduce((a, x) => a + x[1], 0); for (let k = 0; k < 4; k++) { SI[v * 4 + k] = L[k] ? L[k][0] : 0; SW[v * 4 + k] = L[k] ? L[k][1] / sum : 0; } } }
   console.log('split: arm points', na); }
+// the generator sculpted each hand as a closed mitten that can't open: past the wrist it is removed, and the new jointed hands
+// (under2.mjs) take its place
+const mitt = new Uint8Array(nt); let nm = 0; if (!process.env.KEEPMITT) for (const sd of ['Left', 'Right']) { const F = bp[bi(sd + 'ForeArm')], Hd = bp[bi(sd + 'Hand')], u = Hd.clone().sub(F).normalize();
+  for (let t = 0; t < nt; t++) { if (!fkeep[t]) continue; let hw = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < NB; j++) if (bn[j].startsWith(sd + 'Hand')) hw += W[id[3 * t + i] * NB + j]; if (hw < 1.2) continue; if (fc[t].clone().sub(Hd).dot(u) > -0.01) { mitt[t] = 1; nm++; } } }
+console.log('mitten faces removed', nm);
 const out = Buffer.alloc(4 + n + n * 24); out.writeUInt32LE(n, 0); let off = 4;
-for (let v = 0; v < n; v++) out.writeUInt8(owner[Math.floor(v / 3)] === -2 && !SPLIT ? 0 : 1, off++);
+for (let v = 0; v < n; v++) out.writeUInt8((owner[Math.floor(v / 3)] === -2 && !SPLIT) || mitt[Math.floor(v / 3)] ? 0 : 1, off++);
 for (let v = 0; v < n; v++) { const ow = owner[Math.floor(v / 3)]; const s4 = [], w4 = []; if (SPLIT) { for (let k = 0; k < 4; k++) { out.writeUInt16LE(SI[v * 4 + k], off); off += 2; } for (let k = 0; k < 4; k++) { out.writeFloatLE(SW[v * 4 + k], off); off += 4; } continue; } if (ow < 0) { for (let k = 0; k < 4; k++) { s4.push(KI[v * 4 + k]); w4.push(KS[v * 4 + k]); } } else { s4.push(ow, 0, 0, 0); w4.push(1, 0, 0, 0); }
   for (const x of s4) { out.writeUInt16LE(x, off); off += 2; } for (const x of w4) { out.writeFloatLE(x, off); off += 4; } }
 fs.writeFileSync('/home/user/studio/web/chars/s2_' + name + '_rig.bin', out);
 console.log(name, 'faces', nt, 'plates', np, 'pad plates', npad, 'webbing faces cut', nweb);
+
+// liners: the generator never modelled the inside of each arm (it was welded to the chest), so each arm shell is open on its inner
+// side. Each upper-arm and forearm shell gets a closed liner: the convex hull of that shell, pulled in 4 mm so the shell's own
+// outer face stays on top, riding the same bone, in the shell's own average paint colour. Output web/chars/s2_<name>_liner.bin:
+// [nparts u32] then per part [r,g,b f32][bone u16][pad u16][nv u32][pos f32*3nv]   (non-indexed triangles)
+if (SPLIT) { const uv = g.attributes.uv; const raw = execSync(`ffmpeg -loglevel error -i /home/user/studio/web/chars/s2_${name}_paint.png -f rawvideo -pix_fmt rgb24 -`, {maxBuffer: 1 << 28}); const dim = execSync(`ffprobe -v error -show_entries stream=width,height -of csv=p=0 /home/user/studio/web/chars/s2_${name}_paint.png`).toString().trim().split(',').map(Number);
+  const texAt = (u, v) => { const x = Math.min(dim[0] - 1, Math.max(0, Math.floor(((u % 1) + 1) % 1 * dim[0]))), y = Math.min(dim[1] - 1, Math.max(0, Math.floor(((v % 1) + 1) % 1 * dim[1]))), o2 = (y * dim[0] + x) * 3; return [raw[o2], raw[o2 + 1], raw[o2 + 2]]; };
+  const parts = []; const ISH = +(process.env.LINER || 0.004);
+  { // the chest: its sides were the arms' inner walls, so it is open at each armhole; a liner from the chest's own hull, on the upper spine
+    const b = bi('Spine2'), pts = [], col = [0, 0, 0]; let nc = 0; const lo = bp[bi('Spine1')].y; for (let t = 0; t < nt; t++) { if (fkeep[t] || owner[t] >= NB) continue; const v = 3 * t; let dom = SI[v * 4], dw = SW[v * 4]; for (let k = 1; k < 4; k++) if (SW[v * 4 + k] > dw) { dw = SW[v * 4 + k]; dom = SI[v * 4 + k]; } if (!/Spine1|Spine2/.test(bn[dom]) || fc[t].y < lo) continue;
+      for (let i = 0; i < 3; i++) pts.push(new V().fromBufferAttribute(P, v + i)); const c3 = texAt(uv.getX(v), uv.getY(v)); col[0] += c3[0]; col[1] += c3[1]; col[2] += c3[2]; nc++; }
+    const hull = new ConvexGeometry(pts), hp = hull.attributes.position, C2 = bp[b].clone(); C2.y = (C2.y + lo) / 2; const IN = +(process.env.CHESTIN || 0.012);
+    for (let k = 0; k < hp.count; k++) { const p = new V().fromBufferAttribute(hp, k), d = p.clone().sub(C2), L = d.length(); p.addScaledVector(d, -IN / L); hp.setXYZ(k, p.x, p.y, p.z); } parts.push({col: col.map(x => x / nc / 255 * 0.55), b, pos: Array.from(hp.array)}); }
+  for (const [sd, pbI] of [['Left', NB], ['Right', NB + 1]]) { const pts = [], col = [0, 0, 0]; let nc = 0; for (let t = 0; t < nt; t++) { if (owner[t] !== pbI || mitt[t]) continue; const v = 3 * t; for (let i = 0; i < 3; i++) pts.push(new V().fromBufferAttribute(P, v + i)); const c3 = texAt(uv.getX(v), uv.getY(v)); col[0] += c3[0]; col[1] += c3[1]; col[2] += c3[2]; nc++; }
+    if (pts.length < 12) continue; const hull = new ConvexGeometry(pts), hp = hull.attributes.position, C2 = bp[bi(sd + 'Arm')]; for (let k = 0; k < hp.count; k++) { const p = new V().fromBufferAttribute(hp, k), d = p.clone().sub(C2), L = d.length(); if (L > 0.01) p.addScaledVector(d, -0.004 / L); hp.setXYZ(k, p.x, p.y, p.z); }
+    parts.push({col: col.map(x => x / nc / 255), b: pbI, pos: Array.from(hp.array)}); }
+  for (const sd of ['Left', 'Right']) for (const seg of ['Arm', 'ForeArm']) { const b = bi(sd + seg), nx = bi(sd + (seg === 'Arm' ? 'ForeArm' : 'Hand')); const pts = [], col = [0, 0, 0]; let nc = 0;
+    for (let t = 0; t < nt; t++) { if (mitt[t] || fkeep[t] || owner[t] >= NB) continue; const v = 3 * t; let dom = SI[v * 4], dw = SW[v * 4]; for (let k = 1; k < 4; k++) if (SW[v * 4 + k] > dw) { dw = SW[v * 4 + k]; dom = SI[v * 4 + k]; } if (dom !== b) continue;
+      for (let i = 0; i < 3; i++) pts.push(new V().fromBufferAttribute(P, v + i)); const c3 = texAt(uv.getX(v), uv.getY(v)); col[0] += c3[0]; col[1] += c3[1]; col[2] += c3[2]; nc++; }
+    if (pts.length < 12) continue; const A = bp[b], B2 = bp[nx], ab = B2.clone().sub(A); const hull = new ConvexGeometry(pts); const hp = hull.attributes.position;
+    for (let k = 0; k < hp.count; k++) { const p = new V().fromBufferAttribute(hp, k), tt = Math.max(0, Math.min(1, p.clone().sub(A).dot(ab) / ab.lengthSq())), c = A.clone().addScaledVector(ab, tt), d = p.clone().sub(c), L = d.length(); if (L > ISH * 2) p.addScaledVector(d, -ISH / L); hp.setXYZ(k, p.x, p.y, p.z); }
+    parts.push({col: col.map(x => x / nc / 255), b, pos: Array.from(hp.array)}); }
+  let sz = 4; for (const q of parts) sz += 12 + 4 + 4 + q.pos.length * 4; const lb = Buffer.alloc(sz); lb.writeUInt32LE(parts.length, 0); let o3 = 4;
+  for (const q of parts) { for (const c of q.col) { lb.writeFloatLE(c, o3); o3 += 4; } lb.writeUInt16LE(q.b, o3); o3 += 4; lb.writeUInt32LE(q.pos.length / 3, o3); o3 += 4; for (const x of q.pos) { lb.writeFloatLE(x, o3); o3 += 4; } }
+  fs.writeFileSync('/home/user/studio/web/chars/s2_' + name + '_liner.bin', lb); console.log('liners', parts.map(q => (bn[q.b] || 'pad') + ':' + q.pos.length / 9 + ' rgb ' + q.col.map(x => x.toFixed(2)).join(',')).join(' | ')); }

@@ -21,15 +21,18 @@ const CH = {hips: 'spine001', spine001: 'spine002', spine002: 'spine003', spine0
 for (const s of ['L', 'R']) Object.assign(CH, {['shoulder' + s]: 'upper_arm' + s, ['upper_arm' + s]: 'forearm' + s, ['forearm' + s]: 'hand' + s, ['hand' + s]: 'f_middle01' + s, ['thigh' + s]: 'shin' + s, ['shin' + s]: 'foot' + s, ['foot' + s]: 'toe' + s});
 const ZCH = {Hips: 'Spine', Spine: 'Spine1', Spine1: 'Spine2', Spine2: 'Neck', Neck: 'Head'};
 for (const S of ['Left', 'Right']) Object.assign(ZCH, {[S + 'Shoulder']: S + 'Arm', [S + 'Arm']: S + 'ForeArm', [S + 'ForeArm']: S + 'Hand', [S + 'Hand']: S + 'HandMiddle1', [S + 'UpLeg']: S + 'Leg', [S + 'Leg']: S + 'Foot', [S + 'Foot']: S + 'ToeBase'});
+for (const s2 of ['L', 'R']) { for (const f of ['index', 'middle', 'ring', 'pinky']) { CH['f_' + f + '01' + s2] = 'f_' + f + '02' + s2; CH['f_' + f + '02' + s2] = 'f_' + f + '03' + s2; } CH['thumb01' + s2] = 'thumb02' + s2; CH['thumb02' + s2] = 'thumb03' + s2; }
+for (const S of ['Left', 'Right']) { for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) { ZCH[S + 'Hand' + f + '1'] = S + 'Hand' + f + '2'; ZCH[S + 'Hand' + f + '2'] = S + 'Hand' + f + '3'; } ZCH[S + 'HandThumb1'] = S + 'HandThumb2'; ZCH[S + 'HandThumb2'] = S + 'HandThumb3'; }
+const HS = +(process.env.HS || 1.3), isHandM = n => /hand|f_|thumb/.test(n);
 const hM = i => mpos[i].clone().applyQuaternion(R0);
 const height = (zpos[zi('Head')].y - zpos[zi('LeftFoot')].y) / (mpos[mi('head')].y - mpos[mi('footL')].y);
 const frames = mb.map((n, i) => { const c = CH[n], zn = zb[target[i]], zc = ZCH[zn];
-  if (!c || !zc || MAP[n] !== zn) return null; // only the main bones carry their own frame; the rest follow their parent's
+  if (!c || !zc || MAP[n] !== zn || zi(zc) < 0 || mi(c) < 0) return null; // only the main bones carry their own frame; the rest follow their parent's
   const ma = hM(mi(c)).sub(hM(i)), za = zpos[zi(zc)].clone().sub(zpos[target[i]]); const Lm = ma.length(), Lz = za.length(); ma.normalize(); za.normalize();
-  return {hm: hM(i), am: ma, Lm, hz: zpos[target[i]].clone(), az: za, Lz, q: new THREE.Quaternion().setFromUnitVectors(ma, za)}; });
+  return {hm: hM(i), am: ma, Lm, hz: zpos[target[i]].clone(), az: za, Lz, q: new THREE.Quaternion().setFromUnitVectors(ma, za), rs: isHandM(n) ? HS : 1}; });
 // a bone with no frame of its own uses its nearest framed ancestor
 const frameOf = i => { let b = mk.bones[i]; while (b) { const j = mk.bones.indexOf(b); if (frames[j]) return frames[j]; b = b.parent; } return frames[mi('hips')]; };
-const mapPoint = (p, f) => { const d = p.clone().sub(f.hm), al = d.dot(f.am), perp = d.addScaledVector(f.am, -al); return f.hz.clone().addScaledVector(f.az, al * f.Lz / f.Lm).add(perp.applyQuaternion(f.q).multiplyScalar(height * RS)); };
+const mapPoint = (p, f) => { const d = p.clone().sub(f.hm), al = d.dot(f.am), perp = d.addScaledVector(f.am, -al); return f.hz.clone().addScaledVector(f.az, al * f.Lz / f.Lm).add(perp.applyQuaternion(f.q).multiplyScalar(height * RS * (f.rs || 1))); };
 // merge the mannequin's meshes (body + ball joints) into one
 const pos = [], nrm = [], si = [], sw = [], idx = []; let base = 0;
 for (const m of ms) { let g = m.geometry; const P = g.attributes.position, N = g.attributes.normal, I = g.attributes.skinIndex, Wt = g.attributes.skinWeight, v = new V(), nv = new V();
@@ -39,6 +42,9 @@ for (const m of ms) { let g = m.geometry; const P = g.attributes.position, N = g
     out.multiplyScalar(1 / wsum); on.normalize(); pos.push(out.x, out.y, out.z); nrm.push(on.x, on.y, on.z);
     const top = [...acc].sort((a, b) => b[1] - a[1]).slice(0, 4), s = top.reduce((a, x) => a + x[1], 0); for (let j = 0; j < 4; j++) { si.push(top[j] ? top[j][0] : 0); sw.push(top[j] ? top[j][1] / s : 0); } }
   const ix = g.index; for (let t = 0; t < ix.count; t++) idx.push(base + ix.getX(t)); base += P.count; }
+// which points are hand (they become the new jointed gauntlet hands, not undersuit)
+const drop = mb.map(nm => /hand|f_|thumb|head/.test(nm)), handB = mb.map(nm => /hand|f_|thumb/.test(nm)); const dv = new Uint8Array(pos.length / 3), hv = new Uint8Array(pos.length / 3);
+{ let off = 0; for (const m of ms) { const I = m.geometry.attributes.skinIndex, Wt = m.geometry.attributes.skinWeight; for (let k = 0; k < I.count; k++) { let dw = 0, hw = 0; for (let j = 0; j < 4; j++) { if (drop[I.getComponent(k, j)]) dw += Wt.getComponent(k, j); if (handB[I.getComponent(k, j)]) hw += Wt.getComponent(k, j); } dv[off + k] = dw > 0.5 ? 1 : 0; hv[off + k] = hw > 0.5 ? 1 : 0; } off += I.count; } }
 // fill the armour: each point moves along its own bone's axis outward until it sits just inside the armour shell (marching out from
 // the bone until an armour point is within 1 cm), the change smoothed over the body so it stays as clean as the mannequin
 { const ZP0 = zm.geometry.attributes.position, c2 = 0.03, H2 = new Map(), k2 = (x, y, z) => Math.floor(x / c2) + ',' + Math.floor(y / c2) + ',' + Math.floor(z / c2);
@@ -47,7 +53,7 @@ for (const m of ms) { let g = m.geometry; const P = g.attributes.position, N = g
   const nv0 = pos.length / 3, fac = new Float32Array(nv0).fill(1), ctr = [], dir = [], r0 = new Float32Array(nv0);
   for (let k = 0; k < nv0; k++) { const p = new V().fromArray(pos, k * 3); let b = si[k * 4], f = null; for (let j = 0; j < 4 && !f; j++) { const zn = zb[si[k * 4 + j]]; const ch = ZCH[zn]; if (ch && zi(ch) >= 0) b = si[k * 4 + j], f = [zpos[b], zpos[zi(ch)]]; } if (!f) f = [zpos[b], zpos[b].clone().add(new V(0, 0.01, 0))];
     const ab = f[1].clone().sub(f[0]), t = Math.max(0, Math.min(1, p.clone().sub(f[0]).dot(ab) / ab.lengthSq())), c = f[0].clone().addScaledVector(ab, t), d = p.clone().sub(c); r0[k] = d.length(); ctr.push(c); dir.push(d.normalize());
-    if (r0[k] < 1e-4) continue; let hit = -1; for (let s = 0.01; s < 0.35; s += 0.004) if (near(c.clone().addScaledVector(d, s), 0.012)) { hit = s; break; }
+    if (r0[k] < 1e-4 || hv[k]) continue; let hit = -1; for (let s = 0.01; s < 0.35; s += 0.004) if (near(c.clone().addScaledVector(d, s), 0.012)) { hit = s; break; }
     if (hit > 0) fac[k] = Math.max(0.6, Math.min(3, (hit - MARGIN) / r0[k])); }
   const nb = Array.from({length: nv0}, () => new Set()); for (let t = 0; t < idx.length; t += 3) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (i !== j) nb[idx[t + i]].add(idx[t + j]);
   // points at the same place (the mannequin's seams) are one point
@@ -60,11 +66,14 @@ let zg = zm.geometry; const ZP = zg.attributes.position, ZN = zg.attributes.norm
 for (let k = 0; k < ZP.count; k++) { const kk = key(ZP.getX(k), ZP.getY(k), ZP.getZ(k)); (H.get(kk) || H.set(kk, []).get(kk)).push(k); }
 const nearest = p => { const cx = Math.floor(p.x / cell), cy = Math.floor(p.y / cell), cz = Math.floor(p.z / cell); let best = -1, bd = 1e9; for (let r = 1; r <= 3 && best < 0; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (let k = -r; k <= r; k++) { const L = H.get((cx + i) + ',' + (cy + j) + ',' + (cz + k)); if (L) for (const u of L) { const d = (ZP.getX(u) - p.x) ** 2 + (ZP.getY(u) - p.y) ** 2 + (ZP.getZ(u) - p.z) ** 2; if (d < bd) { bd = d; best = u; } } } return best; };
 let pushed = 0; const p = new V(), q = new V(), n = new V();
-for (let pass = 0; pass < 3; pass++) for (let k = 0; k < pos.length / 3; k++) { p.fromArray(pos, k * 3); const u = nearest(p); if (u < 0) continue; q.fromBufferAttribute(ZP, u); n.fromBufferAttribute(ZN, u); const s = p.clone().sub(q).dot(n); if (s > -MARGIN) { p.addScaledVector(n, -MARGIN - s); p.toArray(pos, k * 3); pushed++; } }
-// no undersuit inside the gauntlets or the helmet (both are solid armour; the mannequin's fingers would only poke through)
-{ const drop = mb.map(nm => /hand|f_|thumb|head/.test(nm)); const dv = new Uint8Array(pos.length / 3); for (const m of ms) {} let off = 0; for (const m of ms) { const I = m.geometry.attributes.skinIndex, Wt = m.geometry.attributes.skinWeight; for (let k = 0; k < I.count; k++) { let dw = 0; for (let j = 0; j < 4; j++) if (drop[I.getComponent(k, j)]) dw += Wt.getComponent(k, j); dv[off + k] = dw > 0.5 ? 1 : 0; } off += I.count; }
-  const keep = []; for (let t = 0; t < idx.length; t += 3) if (!dv[idx[t]] && !dv[idx[t + 1]] && !dv[idx[t + 2]]) keep.push(idx[t], idx[t + 1], idx[t + 2]); console.log('undersuit faces dropped (hands, head)', (idx.length - keep.length) / 3); idx.length = 0; idx.push(...keep); }
-const nv = pos.length / 3, nt = idx.length / 3, buf = Buffer.alloc(8 + nv * (12 + 12 + 8 + 16) + nt * 12); let o = 0;
-buf.writeUInt32LE(nv, 0); buf.writeUInt32LE(nt, 4); o = 8; for (const x of pos) { buf.writeFloatLE(x, o); o += 4; } for (const x of nrm) { buf.writeFloatLE(x, o); o += 4; } for (const x of si) { buf.writeUInt16LE(x, o); o += 2; } for (const x of sw) { buf.writeFloatLE(x, o); o += 4; } for (const x of idx) { buf.writeUInt32LE(x, o); o += 4; }
-fs.writeFileSync('/home/user/studio/web/chars/s2_' + name + '_under.bin', buf);
-console.log(name, 'undersuit points', nv, 'faces', nt, 'height ratio', height.toFixed(3), 'pulled inside', pushed);
+for (let pass = 0; pass < 3; pass++) for (let k = 0; k < pos.length / 3; k++) { if (hv[k]) continue; p.fromArray(pos, k * 3); const u = nearest(p); if (u < 0) continue; q.fromBufferAttribute(ZP, u); n.fromBufferAttribute(ZN, u); const s = p.clone().sub(q).dot(n); if (s > -MARGIN) { p.addScaledVector(n, -MARGIN - s); p.toArray(pos, k * 3); pushed++; } }
+// two meshes out: the undersuit (no hands, no head: the helmet is solid) and the new jointed hands
+const writeMesh = (file, keepTri) => { const tri = []; for (let t = 0; t < idx.length; t += 3) if (keepTri(idx[t], idx[t + 1], idx[t + 2])) tri.push(idx[t], idx[t + 1], idx[t + 2]);
+  const used = new Map(), P2 = [], N2 = [], I2 = [], W2 = []; const re = tri.map(v => { if (!used.has(v)) { used.set(v, used.size); P2.push(...pos.slice(v * 3, v * 3 + 3)); N2.push(...nrm.slice(v * 3, v * 3 + 3)); I2.push(...si.slice(v * 4, v * 4 + 4)); W2.push(...sw.slice(v * 4, v * 4 + 4)); } return used.get(v); });
+  const nv = P2.length / 3, nt = re.length / 3, buf = Buffer.alloc(8 + nv * 48 + nt * 12); buf.writeUInt32LE(nv, 0); buf.writeUInt32LE(nt, 4); let o = 8;
+  for (const x of P2) { buf.writeFloatLE(x, o); o += 4; } for (const x of N2) { buf.writeFloatLE(x, o); o += 4; } for (const x of I2) { buf.writeUInt16LE(x, o); o += 2; } for (const x of W2) { buf.writeFloatLE(x, o); o += 4; } for (const x of re) { buf.writeUInt32LE(x, o); o += 4; }
+  fs.writeFileSync(file, buf); return [nv, nt]; };
+const U = writeMesh('/home/user/studio/web/chars/s2_' + name + '_under.bin', (a, b, c) => !dv[a] && !dv[b] && !dv[c]);
+const HN = writeMesh('/home/user/studio/web/chars/s2_' + name + '_hands.bin', (a, b, c) => hv[a] + hv[b] + hv[c] >= 2);
+console.log(name, 'undersuit', U, 'hands', HN);
+console.log(name, 'height ratio', height.toFixed(3), 'pulled inside', pushed);
