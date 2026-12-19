@@ -12,17 +12,17 @@ const A = [-2.6, null, 20], Bp = [2.6, null, 20], SP = 1.7, E = 0.45, LEN = Bp[0
 const dist = u => u <= 0 ? 0 : u >= TW ? LEN : u < E ? SP * u * u / (2 * E) : u > TW - E ? LEN - SP * (TW - u) ** 2 / (2 * E) : SP * (u - E / 2);
 const DUR = {walk: TW + 0.7, wave: 2.4, dance: 4.6};
 // yaw that turns each clip to face the camera (the clips' own headings at yaw 0, measured offline: wave -2.4, dance -2.3; the walk heads +x)
-const mo = (name, yaw, pos = P) => ({Pip: {pos, yaw, pose: 'mocap', mocap: name, mocapT: lt => lt}});
+const mo = (name, yaw, pos = P) => ({Zane: {pos, yaw, pose: 'mocap', mocap: name, mocapT: lt => lt}});
 const ep = module.exports = {
   id: 's2mt', file: 'Hostile Terms - Motion test', out: 's2mt', keepOpen: true, noTheme: true, voiceDir: 'voices_s2mb/lines', lockCams: true, speakers: {},
-  filmQ: '&rigid=1&legrigid=1&armbits=1&hipfix=1&reaw=1&mocap=wave,dance',
+  filmQ: '&wsmooth=12&nofan=1&nospike=1&armcap=55&armbits=1&hipfix=1&reaw=1&mocap=wave,dance', // Dec 19: Zane, with the armour fixes that stop tearing (smoothed weights, no caps or collar spikes) and both captured clips foot-locked (tools/footlock.mjs)
   stages: {
-    walk: {Pip: {pos: lt => [A[0] + dist(lt - 0.15), null, 20], walk: lt => { const u = lt - 0.15; return u <= 0 ? 0 : u < TW ? Math.min(1, u / 0.2) : u < TW + 0.3 ? 1 - (u - TW) / 0.3 : 0; }, walkClock: lt => dist(lt - 0.15) / WALK, walkRate: SP / WALK, yaw: PI / 2}}, // the episodes' own walk, with the stride fix, side on so the feet can be judged
+    walk: {Zane: {pos: lt => [A[0] + dist(lt - 0.15), null, 20], walk: lt => { const u = lt - 0.15; return u <= 0 ? 0 : u < TW ? Math.min(1, u / 0.2) : u < TW + 0.3 ? 1 - (u - TW) / 0.3 : 0; }, walkClock: lt => dist(lt - 0.15) / WALK, walkRate: SP / WALK, yaw: PI / 2}}, // the episodes' own walk, with the stride fix, side on so the feet can be judged
     wave: mo('wave', 2.4),
     dance: mo('dance', 2.3),
   },
   cams: {
-    walk: aim([0, 1.2, 26.8], [-2.4, 1.0, 20], 34, {follow: 'Pip'}),   // the camera turns with him as he crosses
+    walk: aim([0, 1.2, 26.8], [-2.4, 1.0, 20], 34, {follow: 'Zane'}),   // the camera turns with him as he crosses
     wave: aim([0.3, 1.3, 25.4], [0, 1.2, 20], 36),
     dance: aim([0.2, 1.2, 26.2], [0.2, 1.05, 20], 36),
   },
