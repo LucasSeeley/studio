@@ -1,0 +1,65 @@
+// Rebuild a soldier's armour as separate rigid pieces, the way armoured game characters are built:
+//  - the shell is cut into plates along its creases and each plate rides one bone wholly (nothing stretches or tears);
+//  - each shoulder pad is its own piece on a pad bone that turns half as far as the upper arm, so it bridges chest and arm;
+//  - the webbing the image-to-3D generator fused between arm and chest (it has no real armour under it) is cut away;
+//  - hands and the helmet keep their smooth weights.
+// The fitted undersuit (under2.mjs) shows in the gaps between pieces, like the black suit under real armour.
+// Output web/chars/s2_<name>_rig.bin: [n u32][keep u8*n][(si u16*4, sw f32*4)*n]; bone index NB = left pad, NB+1 = right pad.
+// Usage: node rig2.mjs zane
+import fs from 'fs'; import * as THREE from 'three'; import { load } from './load.mjs';
+const V = THREE.Vector3, name = process.argv[2] || 'zane', CREASE = +(process.env.CREASE || 35) * Math.PI / 180;
+const src = await load('/home/user/studio/web/chars/s2_' + name + '.glb'); let o; src.scene.traverse(x => { if (x.isSkinnedMesh && !o) o = x; });
+let g = o.geometry; if (g.index) g = g.toNonIndexed(); const P = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = P.count, nt = n / 3;
+const bones = o.skeleton.bones, NB = bones.length, bn = bones.map(b => b.name.replace(/^mixamorig:?/, '')), bi = s => bn.indexOf(s);
+const bp = o.skeleton.boneInverses.map(m => new V().setFromMatrixPosition(m.clone().invert()));
+const keepOld = bn.map(s => /Hand|Head/.test(s));
+const key = new Map(), id = new Int32Array(n); let nu = 0; for (let v = 0; v < n; v++) { const k = Math.round(P.getX(v) * 2e4) + ',' + Math.round(P.getY(v) * 2e4) + ',' + Math.round(P.getZ(v) * 2e4); let u = key.get(k); if (u === undefined) { u = nu++; key.set(k, u); } id[v] = u; }
+const nbp = Array.from({length: nu}, () => new Set()); for (let t = 0; t < n; t += 3) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (i !== j && id[t + i] !== id[t + j]) nbp[id[t + i]].add(id[t + j]);
+let W = new Float32Array(nu * NB); for (let v = 0; v < n; v++) for (let k = 0; k < 4; k++) { const b = si.getComponent(v, k); W[id[v] * NB + b] = Math.max(W[id[v] * NB + b], sw.getComponent(v, k)); }
+for (let r = 0; r < 6; r++) { const B = new Float32Array(W.length); for (let u = 0; u < nu; u++) { const f = nbp[u].size ? 0.5 / nbp[u].size : 0; for (let b = 0; b < NB; b++) B[u * NB + b] = (f ? 0.5 : 1) * W[u * NB + b]; for (const w of nbp[u]) for (let b = 0; b < NB; b++) B[u * NB + b] += f * W[w * NB + b]; } W = B; }
+const segOf = i => { const ch = bones[i].children.find(c => c.isBone && !/Shoulder/.test(c.name)); const j = ch ? bones.indexOf(ch) : -1; return j >= 0 ? [bp[i], bp[j]] : [bp[i], bp[i]]; };
+const segD = (p, [a0, b0]) => { const ab = b0.clone().sub(a0), t = ab.lengthSq() ? Math.max(0, Math.min(1, p.clone().sub(a0).dot(ab) / ab.lengthSq())) : 0; return p.distanceTo(a0.clone().addScaledVector(ab, t)); };
+// faces
+const fn = [], fc = [], fa = new Float32Array(nt), fb = new Int32Array(nt), fkeep = new Uint8Array(nt), a = new V(), b = new V(), c = new V();
+for (let t = 0; t < nt; t++) { a.fromBufferAttribute(P, 3 * t); b.fromBufferAttribute(P, 3 * t + 1); c.fromBufferAttribute(P, 3 * t + 2); const nrm = b.clone().sub(a).cross(c.clone().sub(a)); fa[t] = nrm.length() / 2; fn.push(nrm.normalize()); fc.push(a.clone().add(b).add(c).multiplyScalar(1 / 3));
+  const acc = new Float32Array(NB); for (let i = 0; i < 3; i++) for (let j = 0; j < NB; j++) acc[j] += W[id[3 * t + i] * NB + j]; let best = 0; for (let j = 1; j < NB; j++) if (acc[j] > acc[best]) best = j; fb[t] = best;
+  for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) if (keepOld[si.getComponent(3 * t + i, k)] && sw.getComponent(3 * t + i, k) > 0.3) fkeep[t] = 1; }
+const ek = (p, q) => p < q ? p + ',' + q : q + ',' + p, edges = new Map();
+for (let t = 0; t < nt; t++) for (let i = 0; i < 3; i++) { const k = ek(id[3 * t + i], id[3 * t + (i + 1) % 3]); let L = edges.get(k); if (!L) edges.set(k, L = []); L.push(t); }
+const adj = Array.from({length: nt}, () => []); for (const L of edges.values()) for (const x of L) for (const y of L) if (x !== y) adj[x].push(y);
+// region of each face = the bone whose segment it sits nearest, among the bones that hold real weight there (so a plate is never
+// split by the generator's blurry weights, only by where it actually is)
+const region = new Int32Array(nt); const CANDB = bn.map((s, i) => !keepOld[i] && /Hips|Spine|Arm|ForeArm|UpLeg|Leg|Foot|Toe|Neck|Shoulder/.test(s));
+for (let t = 0; t < nt; t++) { if (fkeep[t]) { region[t] = fb[t]; continue; } const acc = new Float32Array(NB); for (let i = 0; i < 3; i++) for (let j = 0; j < NB; j++) acc[j] += W[id[3 * t + i] * NB + j]; const tot = acc.reduce((x, y) => x + y, 0);
+  let best = fb[t], bd = 1e9; for (let j = 0; j < NB; j++) { if (!CANDB[j] || acc[j] < 0.12 * tot) continue; const d = segD(fc[t], segOf(j)); if (d < bd) { bd = d; best = j; } } region[t] = best; }
+// plates: grown across smooth edges within one region
+const plate = new Int32Array(nt).fill(-1); let np = 0; const cosC = Math.cos(CREASE);
+for (let s = 0; s < nt; s++) { if (plate[s] >= 0 || fkeep[s]) continue; const q = [s]; plate[s] = np; while (q.length) { const t = q.pop(); for (const u of adj[t]) if (plate[u] < 0 && !fkeep[u] && region[u] === region[t] && fn[u].dot(fn[t]) > cosC) { plate[u] = np; q.push(u); } } np++; }
+const size = new Float32Array(np), pb = new Int32Array(np); for (let t = 0; t < nt; t++) if (plate[t] >= 0) { size[plate[t]] += fa[t]; pb[plate[t]] = region[t]; }
+// tiny chips join the neighbouring plate they share the most edge with
+for (let pass = 0; pass < 3; pass++) for (let t = 0; t < nt; t++) { const p = plate[t]; if (p < 0 || size[p] > 4e-4) continue; const cnt = new Map(); for (const u of adj[t]) if (plate[u] >= 0 && plate[u] !== p) cnt.set(plate[u], (cnt.get(plate[u]) || 0) + 1); let bP = -1, bc = 0; for (const [k, v] of cnt) if (v > bc) { bc = v; bP = k; } if (bP >= 0) pb[p] = pb[bP]; }
+fs.writeFileSync('/tmp/plate_'+name+'.bin', Buffer.from(plate.buffer));
+const owner = new Int32Array(nt); for (let t = 0; t < nt; t++) owner[t] = fkeep[t] ? -1 : pb[plate[t]];
+// shoulder pads: the armour over the top of each shoulder joint (above a cut across the arm just below the joint, within reach of
+// it, on the outer side) is the pad; it goes to a pad bone (NB = left, NB+1 = right) that turns half as far as the upper arm
+const PADR = +(process.env.PADR || 0.17), PADCUT = +(process.env.PADCUT || 0.05); let npad = 0;
+for (const [sd, pbI] of [['Left', NB], ['Right', NB + 1]]) { const iS = bi(sd + 'Shoulder'), iA = bi(sd + 'Arm'), iF = bi(sd + 'ForeArm'), J = bp[iA], ax = bp[iF].clone().sub(J).normalize(), out = J.clone().sub(bp[bi('Spine2')]); out.y = 0; out.normalize();
+  for (let t = 0; t < nt; t++) { if (owner[t] !== iS && owner[t] !== iA && owner[t] !== bi('Spine2')) continue; const d = fc[t].clone().sub(J), along = d.dot(ax), side = d.dot(out);
+    if (d.length() < PADR && along < PADCUT && side > -0.03 && d.y > -0.08) { owner[t] = pbI; npad++; } } }
+// webbing: a face whose corners belong (by the generator's weights) half to an arm and half to the trunk, lying in the armpit
+// below the shoulder joint, is the fused skin between arm and chest; it is cut away (the undersuit is there instead)
+let nweb = 0; const isArmB = bn.map(s => /(Left|Right)(Arm|ForeArm)$/.test(s)), isTrunkB = bn.map(s => /Spine|Hips/.test(s));
+for (let t = 0; t < nt; t++) { if (fkeep[t]) continue; let wa = 0, wt = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < NB; j++) { const w = W[id[3 * t + i] * NB + j]; if (isArmB[j]) wa += w; if (isTrunkB[j]) wt += w; } const f = wa / (wa + wt + 1e-9);
+  if (f > 0.3 && f < 0.7) { for (const sd of ['Left', 'Right']) { const J = bp[bi(sd + 'Arm')]; if (fc[t].y < J.y - 0.02 && fc[t].y > J.y - 0.3 && Math.abs(fc[t].x) < Math.abs(J.x) + 0.02 && Math.abs(fc[t].x) > Math.abs(J.x) - 0.12) { owner[t] = -2; nweb++; break; } } } }
+// kept faces (hands, helmet): their weights are limited to that limb's own bones, so no hand or helmet point hangs on a far bone
+const famOf = b => { const s = bn[b]; if (/Head|Neck/.test(s)) return 'H'; const m = s.match(/^(Left|Right)(Hand|ForeArm)/); return m ? m[1] : null; };
+const KS = new Float32Array(n * 4), KI = new Uint16Array(n * 4);
+for (let t = 0; t < nt; t++) { if (owner[t] !== -1) continue; let fam = null, fw = -1; const acc = {}; for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) { const f = famOf(si.getComponent(3 * t + i, k)); if (f) acc[f] = (acc[f] || 0) + sw.getComponent(3 * t + i, k); } for (const [f, w] of Object.entries(acc)) if (w > fw) { fw = w; fam = f; }
+  for (let i = 0; i < 3; i++) { const v = 3 * t + i; let s = 0; const L = []; for (let k = 0; k < 4; k++) { const b = si.getComponent(v, k), w = sw.getComponent(v, k); if (famOf(b) === fam && w > 0) { L.push([b, w]); s += w; } }
+    if (!L.length) { const anchor = fam === 'H' ? bi('Head') : bi(fam + 'Hand'); L.push([anchor, 1]); s = 1; } for (let k = 0; k < 4; k++) { KI[v * 4 + k] = L[k] ? L[k][0] : 0; KS[v * 4 + k] = L[k] ? L[k][1] / s : 0; } } }
+const out = Buffer.alloc(4 + n + n * 24); out.writeUInt32LE(n, 0); let off = 4;
+for (let v = 0; v < n; v++) out.writeUInt8(owner[Math.floor(v / 3)] === -2 ? 0 : 1, off++);
+for (let v = 0; v < n; v++) { const ow = owner[Math.floor(v / 3)]; const s4 = [], w4 = []; if (ow < 0) { for (let k = 0; k < 4; k++) { s4.push(KI[v * 4 + k]); w4.push(KS[v * 4 + k]); } } else { s4.push(ow, 0, 0, 0); w4.push(1, 0, 0, 0); }
+  for (const x of s4) { out.writeUInt16LE(x, off); off += 2; } for (const x of w4) { out.writeFloatLE(x, off); off += 4; } }
+fs.writeFileSync('/home/user/studio/web/chars/s2_' + name + '_rig.bin', out);
+console.log(name, 'faces', nt, 'plates', np, 'pad plates', npad, 'webbing faces cut', nweb);

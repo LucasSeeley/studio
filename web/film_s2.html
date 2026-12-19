@@ -132,6 +132,7 @@ const HIPFIX = new URLSearchParams(location.search).get('hipfix') === '1'; // S2
 const CULL = new URLSearchParams(location.search).get('cull') === '1'; // S2 Ep 3: a face that stretches past 1.6x its modelled length in this very frame (the loose gold shards at Zane's armpit, elbow and shoulder) is drawn as nothing; the undersuit and the plates around it fill the spot
 const LEGRIGID = new URLSearchParams(location.search).get('legrigid') === '1'; // the Combat Roll short: the hip plates hold together when the hip folds right up
 const RIGID = new URLSearchParams(location.search).get('rigid') === '1' && new URLSearchParams(location.search).get('norigid') !== '1';
+const RIG2 = new URLSearchParams(location.search).get('rig2') === '1'; // ?rig2=1: rebuilt soldiers (tools/rig2.mjs, tools/under2.mjs): armour cut into solid pieces each riding one bone, shoulder pads on their own pad bones turning half as far as the arm, over a properly modelled and skinned undersuit (the free CC0 UAL mannequin fitted inside the armour)
 const PLATES = new URLSearchParams(location.search).get('plates') === '1'; // ?plates=1: rebuilt soldiers (tools/plates.mjs): every armour plate rides one bone, over a dark undersuit, so nothing stretches or tears
 const NOFAN = new URLSearchParams(location.search).get('nofan') === '1'; const NOSPIKE = new URLSearchParams(location.search).get('nospike') === '1'; const ARMCAP = +(new URLSearchParams(location.search).get('armcap') || 0); // ?armcap=D: a pointing, raised or waving upper arm stops D degrees from straight down; the forearm does the rest (past ~55 the shoulder armour tears) // ?nofan=1: the generated mesh closes each neck hole with a fan of thin faces from one point; seen from above it showed as a star of shards beside the helmet. Those faces are dropped (the dark undersuit neck fills the hole)
 const WSMOOTH = +(new URLSearchParams(location.search).get('wsmooth') || 0); // ?wsmooth=N: skin weights smoothed N rounds across the mesh (no tears or shards where neighbouring points hung on different bones) // the stealth short: rigid armour plates, an undersuit under the chest shell
@@ -955,6 +956,7 @@ function armorPaint(m, c) {
   };
   m.customProgramCacheKey = () => 'armor6';
 }
+const R2B = {}, U2B = {}; if (RIG2) for (const n of Object.keys(NEWC)) { try { const r = await fetch('chars/s2_' + n.toLowerCase() + '_rig.bin'), u = await fetch('chars/s2_' + n.toLowerCase() + '_under.bin'); if (r.ok && u.ok) { R2B[n] = await r.arrayBuffer(); U2B[n] = await u.arrayBuffer(); } } catch (e) {} }
 const PLB = {}; if (PLATES) for (const n of Object.keys(NEWC)) { try { const r = await fetch('chars/s2_' + n.toLowerCase() + '_plates.bin'); if (r.ok) PLB[n] = new Uint16Array(await r.arrayBuffer()); } catch (e) {} }
 const PAINT = {}; if (Q.get('chars') !== 'old' && !Q.get('cset') && Q.get('paint') !== 'raw') for (const n of Object.keys(NEWC)) { try { const t = await new THREE.TextureLoader().loadAsync('chars/s2_' + n.toLowerCase() + '_paint.png'); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; PAINT[n] = t; } catch (e) {} } // the generated paint, cleaned (median filtered): the white/blue edges no longer saw-tooth and the blotches settle
 for (const [name, c] of Object.entries(CAST)) {
@@ -1042,8 +1044,12 @@ for (const [name, c] of Object.entries(CAST)) {
             for (let k = 0; k < 4; k++) { si.setComponent(v, k, top[k] ? top[k][1] : 0); sw.setComponent(v, k, top[k] ? top[k][0] / s : 0); } }
           console.log('wsmooth', name, nu, WSMOOTH); }
         if (PLB[name] && PLB[name].length === P.count) { g.userData.preW = [si.array.slice(), sw.array.slice()]; const pl = PLB[name]; for (let v = 0; v < P.count; v++) { const b = pl[v]; if (b === 0xffff) continue; si.setXYZW(v, b, 0, 0, 0); sw.setXYZW(v, 1, 0, 0, 0); } console.log('plates', name); }
+        if (R2B[name]) { const dv = new DataView(R2B[name]), nA = dv.getUint32(0, true); if (nA === P.count) { let o2 = 4; const keep = new Uint8Array(R2B[name], 4, nA).slice(); o2 += nA;
+            for (let v = 0; v < P.count; v++) { for (let k = 0; k < 4; k++) { si.setComponent(v, k, dv.getUint16(o2, true)); o2 += 2; } for (let k = 0; k < 4; k++) { sw.setComponent(v, k, dv.getFloat32(o2, true)); o2 += 4; } }
+            for (let t = 0; t + 2 < P.count; t += 3) if (!keep[t]) for (const v of [t + 1, t + 2]) P.setXYZ(v, P.getX(t), P.getY(t), P.getZ(t));
+            g.userData.rig2 = true; console.log('rig2', name); } else console.log('rig2 size mismatch', name, nA, P.count); }
         if (REAW) for (let v = 0; v < P.count; v++) { aw[v] = 0; for (let k = 0; k < 4; k++) if (isArm[si.getComponent(v, k)]) aw[v] += sw.getComponent(v, k); } // ?reaw=1: the arm share counted again after the fixes above, so faces those fixes tied to an arm (the forearm bits taken back off the thigh) are seen by the weld below and collapsed
-        if (!g.index) for (let t = 0; t + 2 < P.count; t += 3) { const a = [aw[t], aw[t + 1], aw[t + 2]]; if (Math.max(...a) - Math.min(...a) > WELD_SP && (P.getY(t) + P.getY(t + 1) + P.getY(t + 2)) / 3 < WELD_Y * ymax)
+        if (!g.index && !g.userData.rig2) for (let t = 0; t + 2 < P.count; t += 3) { const a = [aw[t], aw[t + 1], aw[t + 2]]; if (Math.max(...a) - Math.min(...a) > WELD_SP && (P.getY(t) + P.getY(t + 1) + P.getY(t + 2)) / 3 < WELD_Y * ymax)
           for (const v of [t + 1, t + 2]) { P.setXYZ(v, P.getX(t), P.getY(t), P.getZ(t)); for (let k = 0; k < 4; k++) { si.setComponent(v, k, si.getComponent(t, k)); sw.setComponent(v, k, sw.getComponent(t, k)); } } }
         P.needsUpdate = si.needsUpdate = sw.needsUpdate = true; g.userData.unbridged = true; } // the generated mesh welds each arm to the side of the chest below the armpit: those few faces, half on the arm and half on the body, stretched into a fan whenever an arm came forward. They are collapsed to nothing (the gap sits under the arm) // smooth shading across the generated mesh's split, noisy normals; real edges over 40 degrees stay crisp
       const m0 = o.material; o.material = new THREE.MeshPhysicalMaterial({map: PAINT[name] || m0.map, side: THREE.DoubleSide, roughness: +(Q.get('arough') || 0.26), metalness: +(Q.get('ametal') || 0.32), clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 2.1, specularIntensity: 1.0}); // glossy clear-coated paint from the concept
@@ -1092,6 +1098,17 @@ for (const [name, c] of Object.entries(CAST)) {
   const corr = src ? Object.entries(src.scene.userData.corr || {}).map(([bn, qa]) => [body.getObjectByName(bn), new THREE.Quaternion().fromArray(qa)]).filter(([b]) => b) : []; // keeps each model's own stance
   const pre = src ? Object.entries(src.scene.userData.pre || {}).map(([bn, qa]) => [body.getObjectByName(bn), new THREE.Quaternion().fromArray(qa)]).filter(([b]) => b) : []; // arms swing a little wider, clear of bulky hips
   actors[name] = {name, fresh: !!src, corr, pre, root, body, mixer, idle, walk, bones, phase: Object.keys(actors).length * 1.37, yaw: 0, look: new THREE.Vector3(), headYaw: 0, headPitch: 0};
+  if (U2B[name] && src) { let sm; body.traverse(o => { if (o.isSkinnedMesh && !sm) sm = o; }); if (sm.geometry.userData.rig2) {
+    // pad bones: a child of each collarbone at the shoulder joint, which turns half as far as the upper arm (driven every frame)
+    const nb = sm.skeleton.bones.slice(), inv = sm.skeleton.boneInverses.slice(), pads = [];
+    for (const sd of ['Left', 'Right']) { const S = nb.find(b => b.name.replace(/^mixamorig:?/, '') === sd + 'Shoulder'), A = nb.find(b => b.name.replace(/^mixamorig:?/, '') === sd + 'Arm'); const iA = nb.indexOf(A), iS = nb.indexOf(S);
+      const pb = new THREE.Bone(); pb.name = sd + 'Pad'; S.add(pb); inv[iS].clone().multiply(inv[iA].clone().invert()).decompose(pb.position, pb.quaternion, pb.scale); nb.push(pb); inv.push(inv[iA].clone()); pads.push([pb, A, pb.quaternion.clone()]); }
+    const sk2 = new THREE.Skeleton(nb, inv); sm.bind(sk2, sm.bindMatrix); actors[name].pads = pads;
+    const dv = new DataView(U2B[name]), nv = dv.getUint32(0, true), nt = dv.getUint32(4, true); let o2 = 8; const F = n => { const a = new Float32Array(n); for (let i = 0; i < n; i++) { a[i] = dv.getFloat32(o2, true); o2 += 4; } return a; };
+    const pos = F(nv * 3), nrm = F(nv * 3), ui = new Uint16Array(nv * 4); for (let i = 0; i < nv * 4; i++) { ui[i] = dv.getUint16(o2, true); o2 += 2; } const uw = F(nv * 4), ix = new Uint32Array(nt * 3); for (let i = 0; i < nt * 3; i++) { ix[i] = dv.getUint32(o2, true); o2 += 4; }
+    const ug = new THREE.BufferGeometry(); ug.setAttribute('position', new THREE.BufferAttribute(pos, 3)); ug.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); ug.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(ui, 4)); ug.setAttribute('skinWeight', new THREE.BufferAttribute(uw, 4)); ug.setIndex(new THREE.BufferAttribute(ix, 1)); ug.computeVertexNormals();
+    const um = new THREE.SkinnedMesh(ug, new THREE.MeshStandardMaterial({color: 0x1a1b1f, roughness: 0.85, metalness: 0.05})); um.castShadow = true; um.receiveShadow = true; um.frustumCulled = false; um.userData.under = true;
+    um.position.copy(sm.position); um.quaternion.copy(sm.quaternion); um.scale.copy(sm.scale); sm.parent.add(um); um.bind(sk2, sm.bindMatrix); } }
   if (PLB[name] && src) { let sm; body.traverse(o => { if (o.isSkinnedMesh && !sm) sm = o; }); // the rebuilt soldier's undersuit: his own body shape pulled in 1.5 cm, dark and matte, bending smoothly under the plates; it only shows through the gaps between plates
     const g0 = sm.geometry, ug = new THREE.BufferGeometry(), pos = g0.attributes.position.array.slice(), nrm = g0.attributes.normal.array, IN = +(Q.get('inset') || 0.015);
     for (let k = 0; k < pos.length; k++) pos[k] -= nrm[k] * IN;
@@ -1540,6 +1557,7 @@ window.film = {
         for (const a of Object.values(actors)) if (a.root.visible) { const d = a.root.position.clone().sub(cam.position); const z = d.dot(fw); if (z > 0.5 && d.length() < 40 && Math.acos(Math.min(1, z / d.length())) < 0.75) far = Math.max(far, d.length()); }
         bokeh.uniforms.focus.value = (far || cam.position.distanceTo(lk)) + 1.5; } if (grade) grade.uniforms.t.value = st.t; }
     if (c.roll) cam.rotateZ(c.roll);
+    for (const a of Object.values(actors)) if (a.pads) for (const [pb, A, q0] of a.pads) { pb.position.copy(A.position); pb.quaternion.copy(q0).slerp(A.quaternion, +(Q.get('padk') || 0.5)); } // ?rig2: each shoulder pad turns half as far as its arm
     // GitHub's software GPU now and then leaves a big black hole in a frame: look for one and draw the frame again
     for (let k = 0; k < 1; k++) { if (composer && !film._nc) composer.render(); else r.render(scene, cam); if (!holed()) break; film.retries = (film.retries || 0) + 1; }
     return r.domElement.toDataURL('image/jpeg', 0.93);
