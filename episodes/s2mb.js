@@ -141,6 +141,6 @@ ep.beats = [
   Ln('r4', 'floor', 'floor', {pre: 0.3, post: 0.2}),                                   // "Was it that hard?" (wheezing, face in the sand)
   Ln('p3', 'floor', 'floor', {pre: 0.15, post: 0.15}),                                 // "Harder."
   // he winds up a huge kick; Ryze's head snaps up off the sand; "NO." and a hard cut on the word
-  Ln('r5', 'side', 'wind', {pre: 0.55, post: 0.0, acts: {Pip: {pose: 'windup', poseAt: 0.05, poseDur: WD}, Ryze: {pose: 'lookUp', poseAt: 0.3, poseDur: LUD}}}),
+  Ln('r5', 'side', 'wind', {pre: 0.55, post: 0.0, acts: {Pip: {pose: 'windup', poseAt: 0.05, poseDur: WD}, Ryze: {pose: 'lookUp', poseAt: 0.3, poseDur: LUD, poseBefore: true}}}),
 ];
 ep.vcams = ep.cams;
