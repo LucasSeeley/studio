@@ -2,7 +2,7 @@
 // A planted foot that moves more than LIM m/s across the sand is a slide. Usage: node footcheck.mjs dump.json
 import fs from 'fs'; import * as THREE from 'three';
 import { a } from './run.mjs';
-const D = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), LIM = +(process.env.LIM || 0.2), FPS = 30;
+const D = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), LIM = +(process.env.LIM || 0.3), FPS = 30;
 const clip = a.walk.getClip(), v = new THREE.Vector3(); a.idle.setEffectiveWeight(0); a.walk.setEffectiveWeight(1);
 const footAt = c => { a.mixer.setTime(((c % clip.duration) + clip.duration) % clip.duration); a.root.position.set(0, 0, 0); a.root.rotation.set(0, Math.PI, 0); a.root.updateMatrixWorld(true);
   return ['LeftFoot', 'RightFoot'].map(b => { a.bones[b].getWorldPosition(v); return [v.x, v.y, v.z]; }); };

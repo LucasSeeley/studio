@@ -28,9 +28,15 @@ function walker(pts, speed = 1.35) {
   { const len = q => q.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - q[i][0], p[2] - q[i][2]), 0), L0 = len(pts); pts = fillet(pts, 1.8); speed *= len(pts) / L0; } // the rounded path is a touch shorter: same arrival time
   const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[2] - pts[i][2])), total = seg.reduce((a, b) => a + b, 0);
   const at = d => { d = Math.max(0, Math.min(total, d)); for (let i = 0; i < seg.length; i++) { if (d <= seg[i] || i === seg.length - 1) { const k = seg[i] ? Math.min(1, d / seg[i]) : 1; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] ?? null, pts[i][2] + (pts[i + 1][2] - pts[i][2]) * k]; } d -= seg[i]; } };
-  const T = total / speed, E = Math.min(0.3, T / 3), v = total / (T - E); // same arrival time; he speeds up over E and slows over E instead of popping in and out of his stride
-  const dist = t => t <= 0 ? 0 : t >= T ? total : t < E ? v * t * t / (2 * E) : t > T - E ? total - v * (T - t) ** 2 / (2 * E) : v * (t - E / 2);
-  return {pos: t => at(dist(t)), walk: t => (t <= 0 ? 0 : t < T ? Math.min(1, t / 0.15) : t < T + 0.3 ? 1 - (t - T) / 0.3 : 0), clock: t => dist(t) / 1.702 /* the stock stride covers 1.702 m a second: the stride clock runs on distance so planted feet never slide (Dec 19) */, dur: total / speed};
+  // same arrival time; he speeds up and slows down instead of popping in and out of his stride, and eases off through a corner so he never turns faster than 0.55 rad/s (a faster turn swings the planted boot across the sand)
+  const T = total / speed, DS = 0.05, NS = Math.max(2, Math.ceil(total / DS)), hd = [];
+  for (let i = 0; i <= NS; i++) { const s0 = Math.min(total - 0.01, i * total / NS), p0 = at(s0), p1 = at(s0 + 0.01); hd.push(Math.atan2(p1[0] - p0[0], p1[2] - p0[2])); }
+  const kap = hd.map((h, i) => { let m = 0; const w = Math.round(0.6 / (total / NS)); for (let j = Math.max(1, i - w); j <= Math.min(NS, i + w); j++) { let d = hd[j] - hd[j - 1]; d = Math.atan2(Math.sin(d), Math.cos(d)); m = Math.max(m, Math.abs(d) / (total / NS)); } return m; });
+  const tab = V => { const t = [0]; for (let i = 1; i <= NS; i++) { const sm = (i - 0.5) * total / NS, acc = Math.sqrt(2 * 1.6 * Math.min(sm, total - sm)) + 0.05; t.push(t[i - 1] + (total / NS) / Math.min(V, acc, kap[i] > 1e-3 ? 0.55 / kap[i] : 1e9)); } return t; };
+  let lo = 0.3, hi = 2.2; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (tab(m)[NS] > T) lo = m; else hi = m; }
+  const TB = tab(hi), Tend = TB[NS];
+  const dist = t => { if (t <= 0) return 0; if (t >= Tend) return total; let a = 0, b = NS; while (b - a > 1) { const m = (a + b) >> 1; if (TB[m] <= t) a = m; else b = m; } return (a + (t - TB[a]) / (TB[b] - TB[a])) * total / NS; };
+  return {pos: t => at(dist(t)), walk: t => (t <= 0 ? 0 : t < Tend ? Math.min(1, t / 0.15) : t < Tend + 0.3 ? 1 - (t - Tend) / 0.3 : 0), clock: t => dist(t) / 1.702 /* the stock stride covers 1.702 m a second: the stride clock runs on distance so planted feet never slide (Dec 19) */, dur: total / speed};
 }
 const sceneT = tag => (ep.beats.find(x => x.tag === tag) || {start: 0}).start; // when a scene starts, once render_ep has laid out the clock
 
