@@ -32,6 +32,16 @@ const adj = Array.from({length: nt}, () => []); for (const L of edges.values()) 
 const region = new Int32Array(nt); const CANDB = bn.map((s, i) => !keepOld[i] && /Hips|Spine|Arm|ForeArm|UpLeg|Leg|Foot|Toe|Neck|Shoulder/.test(s));
 for (let t = 0; t < nt; t++) { if (fkeep[t]) { region[t] = fb[t]; continue; } const acc = new Float32Array(NB); for (let i = 0; i < 3; i++) for (let j = 0; j < NB; j++) acc[j] += W[id[3 * t + i] * NB + j]; const tot = acc.reduce((x, y) => x + y, 0);
   let best = fb[t], bd = 1e9; for (let j = 0; j < NB; j++) { if (!CANDB[j] || acc[j] < 0.12 * tot) continue; const d = segD(fc[t], segOf(j)); if (d < bd) { bd = d; best = j; } } region[t] = best; }
+// the armpit gap: in the generator's pose the arm hangs against the chest and the two surfaces were welded, so faces there were
+// given to the nearest bone at random. A face in the gap that looks in toward the body is the inside of the arm; one that looks
+// out is the side of the chest
+let ngap = 0; for (const [sd, sg] of [['Left', Math.sign(bp[bi('LeftArm')].x)], ['Right', Math.sign(bp[bi('RightArm')].x)]]) { const iA = bi(sd + 'Arm'), iF = bi(sd + 'ForeArm'), J = bp[iA], Hd = bp[bi(sd + 'Hand')];
+  for (let t = 0; t < nt; t++) { if (fkeep[t]) continue; const p = fc[t], lat = sg * p.x; if (p.y > J.y + 0.03 || p.y < Hd.y - 0.05 || lat < 0.04) continue;
+    const dA = Math.min(segD(p, [bp[iA], bp[iF]]), segD(p, [bp[iF], Hd])); if (dA > 0.13) continue; const nl = sg * fn[t].x;
+    const isArm = /(Arm|ForeArm)$/.test(bn[region[t]]) && bn[region[t]].startsWith(sd);
+    if (nl < -0.25 && !isArm) { region[t] = segD(p, [bp[iA], bp[iF]]) < segD(p, [bp[iF], Hd]) ? iA : iF; ngap++; }
+    else if (nl > 0.25 && isArm && lat < sg * J.x - 0.03 && dA > 0.06) { region[t] = bi('Spine1'); ngap++; } } }
+console.log('armpit gap faces resolved', ngap);
 // plates: grown across smooth edges within one region
 const plate = new Int32Array(nt).fill(-1); let np = 0; const cosC = Math.cos(CREASE);
 for (let s = 0; s < nt; s++) { if (plate[s] >= 0 || fkeep[s]) continue; const q = [s]; plate[s] = np; while (q.length) { const t = q.pop(); for (const u of adj[t]) if (plate[u] < 0 && !fkeep[u] && region[u] === region[t] && fn[u].dot(fn[t]) > cosC) { plate[u] = np; q.push(u); } } np++; }
@@ -57,9 +67,27 @@ const KS = new Float32Array(n * 4), KI = new Uint16Array(n * 4);
 for (let t = 0; t < nt; t++) { if (owner[t] !== -1) continue; let fam = null, fw = -1; const acc = {}; for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) { const f = famOf(si.getComponent(3 * t + i, k)); if (f) acc[f] = (acc[f] || 0) + sw.getComponent(3 * t + i, k); } for (const [f, w] of Object.entries(acc)) if (w > fw) { fw = w; fam = f; }
   for (let i = 0; i < 3; i++) { const v = 3 * t + i; let s = 0; const L = []; for (let k = 0; k < 4; k++) { const b = si.getComponent(v, k), w = sw.getComponent(v, k); if (famOf(b) === fam && w > 0) { L.push([b, w]); s += w; } }
     if (!L.length) { const anchor = fam === 'H' ? bi('Head') : bi(fam + 'Hand'); L.push([anchor, 1]); s = 1; } for (let k = 0; k < 4; k++) { KI[v * 4 + k] = L[k] ? L[k][0] : 0; KS[v * 4 + k] = L[k] ? L[k][1] / s : 0; } } }
+// SPLIT mode (the one in use): the armour is cut in two along each armhole only. The trunk (chest, back, belt, legs) keeps smooth
+// weights, limited to trunk and leg bones, so it bends as one shell with no seams; each arm (pad, upper arm, forearm) becomes its own
+// shell with clean weights by position along the arm, blending only across the elbow, and no pull from the chest at all. The cut
+// edge sits in the armpit under the pad, where the undersuit fills it.
+const SPLIT = process.env.MODE !== 'pieces'; const SW = new Float32Array(n * 4), SI = new Uint16Array(n * 4);
+if (SPLIT) { const side = b => { const m = bn[b].match(/^(Left|Right)(Arm|ForeArm|Hand)/); return m ? m[1] : null; };
+  const trunkOK = bn.map(x => !/(Arm|ForeArm|Hand)/.test(x)); const EB = +(process.env.EB || 0.035);
+  const armW = (sd, p) => { const A = bp[bi(sd + 'Arm')], F = bp[bi(sd + 'ForeArm')], Hd = bp[bi(sd + 'Hand')]; const u = F.clone().sub(A), L = u.length(); u.normalize(); const x = p.clone().sub(F).dot(u); // signed distance past the elbow
+    const kf = Math.max(0, Math.min(1, 0.5 + x / (2 * EB))); const ws = [[bi(sd + 'Arm'), 1 - kf], [bi(sd + 'ForeArm'), kf]];
+    const v2 = Hd.clone().sub(F).normalize(), y = p.clone().sub(Hd).dot(v2), kh = Math.max(0, Math.min(1, 0.5 + y / (2 * 0.02))); if (kh > 0) { ws[1][1] *= 1 - kh; ws.push([bi(sd + 'Hand'), kf * kh]); } return ws.filter(x => x[1] > 1e-3); };
+  let na = 0; const pv = new V();
+  for (let t = 0; t < nt; t++) { const reg = region[t], sd = side(reg) || (owner[t] >= NB ? (owner[t] === NB ? 'Left' : 'Right') : null);
+    for (let i = 0; i < 3; i++) { const v = 3 * t + i; let L = [];
+      if (fkeep[t]) { for (let k = 0; k < 4; k++) L.push([KI[v * 4 + k], KS[v * 4 + k]]); }
+      else if (sd) { pv.fromBufferAttribute(P, v); L = armW(sd, pv); if (owner[t] >= NB) L = [[owner[t], 1]]; na++; }
+      else { for (let j = 0; j < NB; j++) if (trunkOK[j] && W[id[v] * NB + j] > 1e-3) L.push([j, W[id[v] * NB + j]]); L.sort((a, b) => b[1] - a[1]); L = L.slice(0, 4); if (!L.length) L = [[bi('Spine2'), 1]]; }
+      const sum = L.reduce((a, x) => a + x[1], 0); for (let k = 0; k < 4; k++) { SI[v * 4 + k] = L[k] ? L[k][0] : 0; SW[v * 4 + k] = L[k] ? L[k][1] / sum : 0; } } }
+  console.log('split: arm points', na); }
 const out = Buffer.alloc(4 + n + n * 24); out.writeUInt32LE(n, 0); let off = 4;
-for (let v = 0; v < n; v++) out.writeUInt8(owner[Math.floor(v / 3)] === -2 ? 0 : 1, off++);
-for (let v = 0; v < n; v++) { const ow = owner[Math.floor(v / 3)]; const s4 = [], w4 = []; if (ow < 0) { for (let k = 0; k < 4; k++) { s4.push(KI[v * 4 + k]); w4.push(KS[v * 4 + k]); } } else { s4.push(ow, 0, 0, 0); w4.push(1, 0, 0, 0); }
+for (let v = 0; v < n; v++) out.writeUInt8(owner[Math.floor(v / 3)] === -2 && !SPLIT ? 0 : 1, off++);
+for (let v = 0; v < n; v++) { const ow = owner[Math.floor(v / 3)]; const s4 = [], w4 = []; if (SPLIT) { for (let k = 0; k < 4; k++) { out.writeUInt16LE(SI[v * 4 + k], off); off += 2; } for (let k = 0; k < 4; k++) { out.writeFloatLE(SW[v * 4 + k], off); off += 4; } continue; } if (ow < 0) { for (let k = 0; k < 4; k++) { s4.push(KI[v * 4 + k]); w4.push(KS[v * 4 + k]); } } else { s4.push(ow, 0, 0, 0); w4.push(1, 0, 0, 0); }
   for (const x of s4) { out.writeUInt16LE(x, off); off += 2; } for (const x of w4) { out.writeFloatLE(x, off); off += 4; } }
 fs.writeFileSync('/home/user/studio/web/chars/s2_' + name + '_rig.bin', out);
 console.log(name, 'faces', nt, 'plates', np, 'pad plates', npad, 'webbing faces cut', nweb);
