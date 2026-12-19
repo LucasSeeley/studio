@@ -334,7 +334,7 @@ const S2POSE = (THREE, groundY) => {
   const dB = (a, d) => new V(d[0], d[1], -d[2]).normalize().applyQuaternion(a.body.getWorldQuaternion(new Q()).multiply(yq(a)));
   // the lowest point of the armour itself sits on the sand (a sample of the skinned vertices, so knees, hands, chest and helmet all count)
   const ground = a => { a.root.updateMatrixWorld(true); let lo = Infinity; const v = new V();
-    a.body.traverse(m => { if (!m.isSkinnedMesh) return; const n = m.geometry.attributes.position.count; for (let i = 0; i < n; i += 9) { m.getVertexPosition(i, v); v.applyMatrix4(m.matrixWorld); lo = Math.min(lo, v.y - groundY(v.x, v.z)); } });
+    a.body.traverse(m => { if (!m.isSkinnedMesh || m.userData.under) return; const n = m.geometry.attributes.position.count; for (let i = 0; i < n; i += 9) { m.getVertexPosition(i, v); v.applyMatrix4(m.matrixWorld); lo = Math.min(lo, v.y - groundY(v.x, v.z)); } });
     a.body.position.y -= lo / (a.root.scale.y || 1); a.root.updateMatrixWorld(true); };
 
   // ---- the trip: right boot catches, a lurch, one stumbling step on the left foot, arms out, down on his front; seconds ----
@@ -1099,8 +1099,8 @@ for (const [name, c] of Object.entries(CAST)) {
       ds.sort((x, y) => x - y); const r = Math.max(0.03, ds.length ? ds[Math.floor(ds.length * 0.03)] * 0.85 : 0.05), cg = new THREE.CapsuleGeometry(r, A0.distanceTo(B0), 6, 16);
       cg.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), ab.clone().normalize())); cg.translate(...A0.clone().add(B0).multiplyScalar(0.5).toArray()); cg.applyMatrix4(sm.bindMatrix.clone().invert());
       const g2 = cg.toNonIndexed(), nv = g2.attributes.position.count, SI = new Uint16Array(nv * 4), SW = new Float32Array(nv * 4); for (let k = 0; k < nv; k++) { SI[k * 4] = i; SW[k * 4] = 1; } g2.setAttribute('skinIndex', new THREE.BufferAttribute(SI, 4)); g2.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4)); geos.push(g2); }
-    const ug = mergeGeometries(geos), um = new THREE.SkinnedMesh(ug, new THREE.MeshStandardMaterial({color: 0x1b1c20, roughness: 0.9, metalness: 0})); um.castShadow = true; um.frustumCulled = false; sm.parent.add(um); um.bind(sm.skeleton, sm.bindMatrix); }
-  if (RIGID && src) { let sm; body.traverse(o => { if (o.isSkinnedMesh && !sm) sm = o; }); // a dark undersuit inside the chest shell, riding the spine: a gap in the armour (the armpit when an arm lifts) shows cloth, not daylight
+    const ug = mergeGeometries(geos), um = new THREE.SkinnedMesh(ug, new THREE.MeshStandardMaterial({color: 0x1b1c20, roughness: 0.9, metalness: 0})); um.castShadow = true; um.frustumCulled = false; um.userData.under = true; sm.parent.add(um); um.bind(sm.skeleton, sm.bindMatrix); }
+  if (RIGID && src && !PLB[name]) { let sm; body.traverse(o => { if (o.isSkinnedMesh && !sm) sm = o; }); // a dark undersuit inside the chest shell, riding the spine: a gap in the armour (the armpit when an arm lifts) shows cloth, not daylight
     const under = new THREE.MeshStandardMaterial({color: 0x1b1c20, roughness: 0.92, metalness: 0});
     for (const [bn, c, r] of [['Spine2', [0.0, 1.385, 0.0], [0.17, 0.115, 0.15]], ['Spine1', [0.01, 1.27, 0.0], [0.17, 0.12, 0.16]]]) { const i = sm.skeleton.bones.findIndex(b => b.name.replace(/^mixamorig:?/, '') === bn); if (i < 0) continue;
       const geo = new THREE.SphereGeometry(1, 24, 16); geo.applyMatrix4(new THREE.Matrix4().makeScale(...r)); geo.applyMatrix4(new THREE.Matrix4().makeTranslation(...c)); geo.applyMatrix4(sm.skeleton.boneInverses[i]);
@@ -1227,7 +1227,7 @@ for (const n of Object.keys(CAST)) { if (actors[n].fresh) { actors[n].helmet = n
 // real models: the helmet is one rigid piece on the Head bone. Nods pivot on the helmet's back-bottom rim (like a real head on its neck),
 // so the back of the helmet never lifts off the collar; the chin tucks in behind the chest plate instead
 for (const n of Object.keys(CAST)) { const a = actors[n]; if (!a.fresh) continue;
-  let sm; a.body.traverse(o => { if (o.isSkinnedMesh) sm = o; }); const sk = sm.skeleton, hi = sk.bones.indexOf(a.bones.Head);
+  let sm; a.body.traverse(o => { if (o.isSkinnedMesh && !o.userData.under) sm = o; }); const sk = sm.skeleton, hi = sk.bones.indexOf(a.bones.Head);
   const g = sm.geometry, P = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, v = new THREE.Vector3(), hv = []; let minY = 1e9;
   for (let i = 0; i < P.count; i++) if (si.getX(i) === hi && sw.getX(i) > 0.99) { v.fromBufferAttribute(P, i); hv.push(v.clone()); minY = Math.min(minY, v.y); }
   const ring = hv.filter(p => p.y < minY + 0.04), best = ring.reduce((c, p) => c.add(p), new THREE.Vector3()).divideScalar(ring.length); // centre of the helmet's opening
@@ -1253,7 +1253,7 @@ function fitHat(a, visorCol) {
   const [GAP, T, TB, TS, LIFT, BACK, SZ] = HP, H = 0.038 * SZ, side = 1, V3 = THREE.Vector3;
   a.root.updateMatrixWorld(true); const hp = a.bones.Head.getWorldPosition(new V3()), v = new V3(), TR = [];
   let pix = null; // the painted texture, to find the visor
-  a.root.traverse(o => { if (!o.isSkinnedMesh) return; const g = o.geometry, pa = g.attributes.position, uv = g.attributes.uv, ix = g.index, P = new Float32Array(pa.count * 3);
+  a.root.traverse(o => { if (!o.isSkinnedMesh || o.userData.under) return; const g = o.geometry, pa = g.attributes.position, uv = g.attributes.uv, ix = g.index, P = new Float32Array(pa.count * 3);
     if (!pix && o.material.map && o.material.map.image) { const im = o.material.map.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const cx = c.getContext('2d'); cx.drawImage(im, 0, 0); pix = {d: cx.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height, flip: o.material.map.flipY}; }
     for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld).sub(hp); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; }
     const n = ix ? ix.count : pa.count; for (let k = 0; k < n; k += 3) { const id = [0, 1, 2].map(j => ix ? ix.getX(k + j) : k + j);
