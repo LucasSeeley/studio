@@ -7,19 +7,22 @@ const terrain = new Function(SRC.slice(SRC.indexOf('const ACT ='), SRC.indexOf('
 const lock = c => ({push: 0, locked: true, ...c});
 const aim = (pos, look, fov, x = {}) => lock({pos, look, fov, focus: Math.hypot(look[0] - pos[0], look[2] - pos[2]), ...x});
 const P = [0, null, 20];                  // open sand south of the big rock
-const DUR = {walk: 2.05, wave: 2.4, dance: 4.6};
+const WALK = 1.702; // the stock walk's stride covers 1.702 m a second; the stride clock runs on distance / WALK so a planted foot never slides (as in every episode now)
+const A = [-2.6, null, 20], Bp = [2.6, null, 20], SP = 1.7, E = 0.45, LEN = Bp[0] - A[0], TW = LEN / SP + E;
+const dist = u => u <= 0 ? 0 : u >= TW ? LEN : u < E ? SP * u * u / (2 * E) : u > TW - E ? LEN - SP * (TW - u) ** 2 / (2 * E) : SP * (u - E / 2);
+const DUR = {walk: TW + 0.7, wave: 2.4, dance: 4.6};
 // yaw that turns each clip to face the camera (the clips' own headings at yaw 0, measured offline: wave -2.4, dance -2.3; the walk heads +x)
 const mo = (name, yaw, pos = P) => ({Pip: {pos, yaw, pose: 'mocap', mocap: name, mocapT: lt => lt}});
 const ep = module.exports = {
   id: 's2mt', file: 'Hostile Terms - Motion test', out: 's2mt', keepOpen: true, noTheme: true, voiceDir: 'voices_s2mb/lines', lockCams: true, speakers: {},
-  filmQ: '&rigid=1&legrigid=1&mocap=walk,wave,dance',
+  filmQ: '&rigid=1&legrigid=1&armbits=1&hipfix=1&reaw=1&mocap=wave,dance',
   stages: {
-    walk: mo('walk', 0, [-2.1, null, 20]),
+    walk: {Pip: {pos: lt => [A[0] + dist(lt - 0.15), null, 20], walk: lt => { const u = lt - 0.15; return u <= 0 ? 0 : u < TW ? Math.min(1, u / 0.2) : u < TW + 0.3 ? 1 - (u - TW) / 0.3 : 0; }, walkClock: lt => dist(lt - 0.15) / WALK, walkRate: SP / WALK, yaw: PI / 2}}, // the episodes' own walk, with the stride fix, side on so the feet can be judged
     wave: mo('wave', 2.4),
     dance: mo('dance', 2.3),
   },
   cams: {
-    walk: aim([0, 1.2, 26.5], [-1.6, 1.0, 20], 34, {look2: [1.6, 1.0, 20]}),   // a slow pan following him across
+    walk: aim([0, 1.2, 26.8], [-2.4, 1.0, 20], 34, {follow: 'Pip'}),   // the camera turns with him as he crosses
     wave: aim([0.3, 1.25, 24.2], [0, 1.15, 20], 34),
     dance: aim([0.2, 1.2, 25.5], [0.2, 1.0, 20], 34),
   },

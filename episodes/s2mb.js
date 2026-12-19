@@ -92,7 +92,7 @@ const ep = module.exports = {
     // 10. the wind-up; Ryze's head snaps up
     wind: {Fitz: {...fitz, look: [R[0] + 1.4, 0.4, R[2]]}, Ryze: {pos: R, yaw: PI / 2, pose: 'prone', poseT: 0}, Pip: {pos: PB, yaw: PI / 2, look: [R[0] + 1.3, 0.4, R[2]]}},
   },
-  filmQ: '&rigid=1&legrigid=1&natarm=1', // rigid plates and undersuit, the hip plates held together (kicks, folds and crawling fold the hip right up), and the arm that rises from the shoulder
+  filmQ: '&rigid=1&legrigid=1&armbits=1&hipfix=1&reaw=1&natarm=1', // rigid plates and undersuit, the hip plates held together (kicks, folds and crawling fold the hip right up), and the arm that rises from the shoulder
   cams: {
     // Ryze and Pip side by side, from the north: Ryze left, Pip right (clear of each other); Pip goes out of frame right
     k2: aim([-12.0, 1.5, 6.5], [-14.15, 1.2, 0.6], 30),
