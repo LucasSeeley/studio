@@ -109,7 +109,7 @@ const ep = module.exports = {
     // medium, side on from the south: both full body
     side: aim([-13.9, 1.15, 6.6], [-14.2, 0.9, 0.95], 33),
     // Fitz waist up
-    fitz_s: aim([-12.6, 1.2, 4.8], hd(F, -0.12), 16), // from a touch below his chin: a camera above the collar shows the neck-hole fill beside his helmet (Dec 19)
+    fitz_s: aim([-12.6, 1.2, 4.8], hd(F, -0.3), 26), // from a touch below his chin: a camera above the collar shows the neck-hole fill beside his helmet (Dec 19)
     // low and close on Ryze's face in the sand, from in front of him; Pip's boots behind him
     floor: aim([-10.2, 0.35, 1.9], [-12.5, 0.32, 0.72], 26),
   },
