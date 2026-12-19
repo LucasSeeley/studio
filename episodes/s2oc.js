@@ -55,7 +55,7 @@ const ep = module.exports = {
     // both sides step out at once and walk to the middle; the leaders stop 4.4 m apart
     walk: {...Object.fromEntries(Object.entries(wk).map(([n, w]) => [n, {...walkAbs(w, T3), yaw: n in KN ? PI / 2 : -PI / 2, look: n in KN ? ACROSS_K : ACROSS_B}]))},
   },
-  filmQ: '&rigid=1&legrigid=1&natarm=1&unrock=-13.65,13.51,2;-13.40,11.57,2;-3.83,11.91,1.5', // two stones sat on the walk camera's path
+  filmQ: '&rigid=1&legrigid=1&natarm=1&unrock=-13.65,13.51,2;-13.40,11.57,2;-3.83,11.91,1.5;-17,14,1.5', // two stones and a dead tree sat on the walk camera's path
   cams: {
     // the canyon from high above the open sand, craning down toward the big rock
     sky: aim([0, 11, 34], [0, 2.5, 0], 38, {pos2: [0, 4.5, 26], look2: [0, 2.0, 0]}),

@@ -603,7 +603,7 @@ function place(n, x, z, {rot = 0, s = 1, y, sink = 0, tilt = [0, 0], parent = sc
   let base = y; if (base === undefined) { if (parent === scene) base = terrain(x, z); else { parent.updateMatrixWorld(true); const w = parent.localToWorld(new THREE.Vector3(x, 0, z)); base = terrain(w.x, w.z) - parent.position.y; } }
   o.position.set(0, 0, 0); o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o); o.position.set(x, base - bb.min.y - sink * (bb.max.y - bb.min.y), z);
   parent.add(shadowed(o)); if (!cast) o.traverse(c => { if (c.isMesh) c.castShadow = false; });
-  if (parent === scene && /^(Boulder|boulder_|rock_0)/.test(n) && UNROCK.some(([ux, uz, ur]) => Math.hypot(x - ux, z - uz) < ur)) o.visible = false; // an episode clears a stone off its own camera path
+  if (parent === scene && /^(Boulder|boulder_|rock_0|dead_quiver)/.test(n) && UNROCK.some(([ux, uz, ur]) => Math.hypot(x - ux, z - uz) < ur)) o.visible = false; // an episode clears a stone off its own camera path
   return o;
 }
 
