@@ -23,8 +23,8 @@ const ep = module.exports = {
   },
   cams: {
     walk: aim([0, 1.2, 26.8], [-2.4, 1.0, 20], 34, {follow: 'Pip'}),   // the camera turns with him as he crosses
-    wave: aim([0.3, 1.25, 24.2], [0, 1.15, 20], 34),
-    dance: aim([0.2, 1.2, 25.5], [0.2, 1.0, 20], 34),
+    wave: aim([0.3, 1.3, 25.4], [0, 1.2, 20], 36),
+    dance: aim([0.2, 1.2, 26.2], [0.2, 1.05, 20], 36),
   },
   beats: [
     {shot: 'walk', stage: 'walk', dur: DUR.walk},
