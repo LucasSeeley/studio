@@ -131,7 +131,8 @@ const PAD = (new URLSearchParams(location.search).get('pad') || '').split(',').f
 const HIPFIX = new URLSearchParams(location.search).get('hipfix') === '1'; // S2 Ep 3: waist armour above the hip joint rides the hips, not the thigh
 const CULL = new URLSearchParams(location.search).get('cull') === '1'; // S2 Ep 3: a face that stretches past 1.6x its modelled length in this very frame (the loose gold shards at Zane's armpit, elbow and shoulder) is drawn as nothing; the undersuit and the plates around it fill the spot
 const LEGRIGID = new URLSearchParams(location.search).get('legrigid') === '1'; // the Combat Roll short: the hip plates hold together when the hip folds right up
-const RIGID = new URLSearchParams(location.search).get('rigid') === '1'; // the stealth short: rigid armour plates, an undersuit under the chest shell
+const RIGID = new URLSearchParams(location.search).get('rigid') === '1' && new URLSearchParams(location.search).get('norigid') !== '1';
+const WSMOOTH = +(new URLSearchParams(location.search).get('wsmooth') || 0); // ?wsmooth=N: skin weights smoothed N rounds across the mesh (no tears or shards where neighbouring points hung on different bones) // the stealth short: rigid armour plates, an undersuit under the chest shell
 const WQ = new URLSearchParams(location.search), WELD_SP = +(WQ.get('weldsp') ?? 0.5), WELD_Y = +(WQ.get('weldy') ?? 0.92); // the arm-to-chest weld faces collapsed at load (test switches)
 const ACT = [7.9, 8.66]; // where the two teams face off beside the tank
 const hh = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -1015,6 +1016,17 @@ for (const [name, c] of Object.entries(CAST)) {
               v3.set(P.getX(v), P.getY(v), P.getZ(v)).applyMatrix4(o.bindMatrix); const d = v3.clone().sub(h); if (d.length() > R || d.dot(ax) > R * 0.75) continue;
               si.setXYZW(v, iS, iA, 0, 0); sw.setXYZW(v, 1 - F, F, 0, 0); np++; } }
           console.log('pad', name, np); }
+        if (WSMOOTH && !g.index) { // ?wsmooth=N: each point's bone weights become a blend with its neighbours', N rounds (points at the same place count as one). The helmet stays wholly on the head.
+          const key = new Map(), id = new Int32Array(P.count); let nu = 0; for (let v = 0; v < P.count; v++) { const k = Math.round(P.getX(v) * 2e4) + ',' + Math.round(P.getY(v) * 2e4) + ',' + Math.round(P.getZ(v) * 2e4); let u = key.get(k); if (u === undefined) { u = nu++; key.set(k, u); } id[v] = u; }
+          const NB = o.skeleton.bones.length, W = new Float32Array(nu * NB), nb = Array.from({length: nu}, () => new Set()), hb = o.skeleton.bones.findIndex(b => /Head$/.test(b.name)), lock = new Uint8Array(nu);
+          for (let v = 0; v < P.count; v++) { const u = id[v]; for (let k = 0; k < 4; k++) W[u * NB + si.getComponent(v, k)] = Math.max(W[u * NB + si.getComponent(v, k)], sw.getComponent(v, k)); if (hb >= 0 && si.getComponent(v, 0) === hb && sw.getComponent(v, 0) > 0.99) lock[u] = 1; }
+          for (let t = 0; t + 2 < P.count; t += 3) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (i !== j && id[t + i] !== id[t + j]) nb[id[t + i]].add(id[t + j]);
+          let A = W, B = new Float32Array(W.length);
+          for (let r = 0; r < WSMOOTH; r++) { for (let u = 0; u < nu; u++) { const o0 = u * NB; if (lock[u] || !nb[u].size) { for (let b = 0; b < NB; b++) B[o0 + b] = A[o0 + b]; continue; } const f = 0.5 / nb[u].size;
+              for (let b = 0; b < NB; b++) B[o0 + b] = 0.5 * A[o0 + b]; for (const w of nb[u]) { const o1 = w * NB; for (let b = 0; b < NB; b++) B[o0 + b] += f * A[o1 + b]; } } [A, B] = [B, A]; }
+          for (let v = 0; v < P.count; v++) { const o0 = id[v] * NB, top = []; for (let b = 0; b < NB; b++) if (A[o0 + b] > 1e-4) top.push([A[o0 + b], b]); top.sort((x, y) => y[0] - x[0]); top.length = Math.min(4, top.length); const s = top.reduce((a, x) => a + x[0], 0) || 1;
+            for (let k = 0; k < 4; k++) { si.setComponent(v, k, top[k] ? top[k][1] : 0); sw.setComponent(v, k, top[k] ? top[k][0] / s : 0); } }
+          console.log('wsmooth', name, nu, WSMOOTH); }
         if (REAW) for (let v = 0; v < P.count; v++) { aw[v] = 0; for (let k = 0; k < 4; k++) if (isArm[si.getComponent(v, k)]) aw[v] += sw.getComponent(v, k); } // ?reaw=1: the arm share counted again after the fixes above, so faces those fixes tied to an arm (the forearm bits taken back off the thigh) are seen by the weld below and collapsed
         if (!g.index) for (let t = 0; t + 2 < P.count; t += 3) { const a = [aw[t], aw[t + 1], aw[t + 2]]; if (Math.max(...a) - Math.min(...a) > WELD_SP && (P.getY(t) + P.getY(t + 1) + P.getY(t + 2)) / 3 < WELD_Y * ymax)
           for (const v of [t + 1, t + 2]) { P.setXYZ(v, P.getX(t), P.getY(t), P.getZ(t)); for (let k = 0; k < 4; k++) { si.setComponent(v, k, si.getComponent(t, k)); sw.setComponent(v, k, sw.getComponent(t, k)); } } }
