@@ -126,6 +126,7 @@ const shadowed = o => { o.traverse(c => { if (c.isMesh) { c.castShadow = c.recei
 const DBGB = new URLSearchParams(location.search).get('dbgbones') === '1'; // test frames only: paint each soldier by the bone that moves each bit of armour
 const ARMBITS = new URLSearchParams(location.search).get('armbits') === '1'; // S2 Ep 3: bits of the inner forearm that the rig hung on the thigh go back to the arm
 const NATARM = new URLSearchParams(location.search).get('natarm') === '1'; // natural arm raises: shoulder leads, elbow leads the hand, collarbone lifts (Lucas, Dec 18)
+const REAW = new URLSearchParams(location.search).get('reaw') === '1';
 const HIPFIX = new URLSearchParams(location.search).get('hipfix') === '1'; // S2 Ep 3: waist armour above the hip joint rides the hips, not the thigh
 const CULL = new URLSearchParams(location.search).get('cull') === '1'; // S2 Ep 3: a face that stretches past 1.6x its modelled length in this very frame (the loose gold shards at Zane's armpit, elbow and shoulder) is drawn as nothing; the undersuit and the plates around it fill the spot
 const LEGRIGID = new URLSearchParams(location.search).get('legrigid') === '1'; // the Combat Roll short: the hip plates hold together when the hip folds right up
@@ -1006,6 +1007,7 @@ for (const [name, c] of Object.entries(CAST)) {
               if (kh < 0) for (let j = 0; j < 4; j++) if (j !== k && sw.getComponent(v, j) <= 0) { kh = j; si.setComponent(v, j, hip); break; }
               if (kh < 0) { let jm = -1; for (let j = 0; j < 4; j++) if (j !== k && (jm < 0 || sw.getComponent(v, j) < sw.getComponent(v, jm))) jm = j; sw.setComponent(v, k, sw.getComponent(v, k) + sw.getComponent(v, jm)); sw.setComponent(v, jm, 0); si.setComponent(v, jm, hip); kh = jm; }
               const mv = f * sw.getComponent(v, k); sw.setComponent(v, k, sw.getComponent(v, k) - mv); sw.setComponent(v, kh, sw.getComponent(v, kh) + mv); } } }
+        if (REAW) for (let v = 0; v < P.count; v++) { aw[v] = 0; for (let k = 0; k < 4; k++) if (isArm[si.getComponent(v, k)]) aw[v] += sw.getComponent(v, k); } // ?reaw=1: the arm share counted again after the fixes above, so faces those fixes tied to an arm (the forearm bits taken back off the thigh) are seen by the weld below and collapsed
         if (!g.index) for (let t = 0; t + 2 < P.count; t += 3) { const a = [aw[t], aw[t + 1], aw[t + 2]]; if (Math.max(...a) - Math.min(...a) > WELD_SP && (P.getY(t) + P.getY(t + 1) + P.getY(t + 2)) / 3 < WELD_Y * ymax)
           for (const v of [t + 1, t + 2]) { P.setXYZ(v, P.getX(t), P.getY(t), P.getZ(t)); for (let k = 0; k < 4; k++) { si.setComponent(v, k, si.getComponent(t, k)); sw.setComponent(v, k, sw.getComponent(t, k)); } } }
         P.needsUpdate = si.needsUpdate = sw.needsUpdate = true; g.userData.unbridged = true; } // the generated mesh welds each arm to the side of the chest below the armpit: those few faces, half on the arm and half on the body, stretched into a fan whenever an arm came forward. They are collapsed to nothing (the gap sits under the arm) // smooth shading across the generated mesh's split, noisy normals; real edges over 40 degrees stay crisp
