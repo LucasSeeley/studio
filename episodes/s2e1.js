@@ -16,10 +16,21 @@ function sgl(p, q, S, {dist = 3.0, ang = 28, fov = 38, h = -0.08, drop = 0.38, p
 }
 const cu = (p, q, S, o = {}) => sgl(p, q, S, {dist: 2.0, ang: 24, fov: 30, drop: 0.14, h: -0.04, push: 0.08, ...o}); // head and chest: kept for the lines that matter
 // walking along a polyline at a steady pace, starting `t0` seconds into the beat (or at an absolute time when given a function)
+function fillet(pts, r = 0.9) { // round each corner of a walk with an arc, so he turns over a few steps instead of pivoting on one foot (Dec 19)
+  if (pts.length < 3) return pts; const out = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) { const P = pts[i], A = pts[i - 1], C = pts[i + 1];
+    const ax = P[0] - A[0], az = P[2] - A[2], la = Math.hypot(ax, az), bx = C[0] - P[0], bz = C[2] - P[2], lb = Math.hypot(bx, bz);
+    const th = Math.acos(Math.max(-1, Math.min(1, (ax * bx + az * bz) / (la * lb)))); if (th < 0.05) { out.push(P); continue; }
+    const t = Math.min(r * Math.tan(th / 2), 0.45 * la, 0.45 * lb), s0 = [P[0] - ax / la * t, P[2] - az / la * t], s1 = [P[0] + bx / lb * t, P[2] + bz / lb * t];
+    for (let k = 0; k <= 8; k++) { const u = k / 8, x = (1 - u) ** 2 * s0[0] + 2 * u * (1 - u) * P[0] + u * u * s1[0], z = (1 - u) ** 2 * s0[1] + 2 * u * (1 - u) * P[2] + u * u * s1[1]; out.push([x, null, z]); } }
+  out.push(pts[pts.length - 1]); return out; }
 function walker(pts, speed = 1.35) {
+  { const len = q => q.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - q[i][0], p[2] - q[i][2]), 0), L0 = len(pts); pts = fillet(pts, 1.8); speed *= len(pts) / L0; } // the rounded path is a touch shorter: same arrival time
   const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[2] - pts[i][2])), total = seg.reduce((a, b) => a + b, 0);
   const at = d => { d = Math.max(0, Math.min(total, d)); for (let i = 0; i < seg.length; i++) { if (d <= seg[i] || i === seg.length - 1) { const k = seg[i] ? Math.min(1, d / seg[i]) : 1; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] ?? null, pts[i][2] + (pts[i + 1][2] - pts[i][2]) * k]; } d -= seg[i]; } };
-  return {pos: t => at(t * speed), walk: t => (t > 0 && t * speed < total ? 1 : 0), dur: total / speed};
+  const T = total / speed, E = Math.min(0.3, T / 3), v = total / (T - E); // same arrival time; he speeds up over E and slows over E instead of popping in and out of his stride
+  const dist = t => t <= 0 ? 0 : t >= T ? total : t < E ? v * t * t / (2 * E) : t > T - E ? total - v * (T - t) ** 2 / (2 * E) : v * (t - E / 2);
+  return {pos: t => at(dist(t)), walk: t => (t <= 0 ? 0 : t < T ? Math.min(1, t / 0.15) : t < T + 0.3 ? 1 - (t - T) / 0.3 : 0), clock: t => dist(t) / 1.702 /* the stock stride covers 1.702 m a second: the stride clock runs on distance so planted feet never slide (Dec 19) */, dur: total / speed};
 }
 const sceneT = tag => (ep.beats.find(x => x.tag === tag) || {start: 0}).start; // when a scene starts, once render_ep has laid out the clock
 
@@ -29,19 +40,19 @@ const roof = {Ryze: {pos: R1, yaw: yawTo(R1, [-23, 0, 0]), idleLook: 'speaker'},
 const R1b = [-20.9, ROOF, 0.5], P1b = [-20.9, ROOF, -0.9]; // after Fitz goes: the two of them at the front edge, watching him walk off
 const fitzOut = walker([[-16.3, null, 3.6], [-9, null, 7.6], [2, null, 11.5]], 1.35);
 const roofEdge = {Ryze: {pos: R1b, yaw: PI / 2, look: 'Fitz'}, Pip: {pos: P1b, yaw: PI / 2, look: 'Fitz'},
-  Fitz: {pos: (lt, b) => fitzOut.pos(b.start + lt - sceneT('s1x')), walk: (lt, b) => fitzOut.walk(b.start + lt - sceneT('s1x')), look: [10, 1.5, 14]}};
+  Fitz: {pos: (lt, b) => fitzOut.pos(b.start + lt - sceneT('s1x')), walk: (lt, b) => fitzOut.walk(b.start + lt - sceneT('s1x')), walkClock: (lt, b) => fitzOut.clock(b.start + lt - sceneT('s1x')), look: [10, 1.5, 14]}};
 
 // ---------- scene 2: in front of Bolt's bunker, watching Fitz walk past toward the ridge ----------
 const J2 = [12.9, null, -0.5], Z2 = [13.2, null, 0.9], B2 = [13.6, null, 2.3], NE = 0.62, S2 = [20, 0, 9]; // camera side: north-east, in front of them
 const fitzPast = walker([[11, null, 14.6], [36, null, 22.5], [70, null, 34]], 1.35);
 const bolt = {Jett: {pos: J2, yaw: NE, look: 'Fitz'}, Zane: {pos: Z2, yaw: NE, look: 'Fitz'}, Brick: {pos: B2, yaw: NE, look: 'Fitz'},
-  Fitz: {pos: (lt, b) => fitzPast.pos(b.start + lt - sceneT('s2')), walk: (lt, b) => fitzPast.walk(b.start + lt - sceneT('s2')), look: [80, 2, 38]}};
+  Fitz: {pos: (lt, b) => fitzPast.pos(b.start + lt - sceneT('s2')), walk: (lt, b) => fitzPast.walk(b.start + lt - sceneT('s2')), walkClock: (lt, b) => fitzPast.clock(b.start + lt - sceneT('s2')), look: [80, 2, 38]}};
 const boltGone = {Jett: {pos: J2, yaw: NE, look: [70, 1.5, 34]}, Zane: {pos: Z2, yaw: NE, look: [70, 1.5, 34]}, Brick: {pos: B2, yaw: NE, look: [70, 1.5, 34]}};
 
 // ---------- scene 3: in front of Knack's bunker; Fitz walks in from behind it ----------
 const R3 = [-16.9, null, 0.5], P3 = [-16.7, null, 1.9], F3 = [-17.9, null, 3.7], S3 = [-6, 0, 3]; // camera side: east, in front of them
 const fitzIn = walker([[-22.6, null, 8.8], [-20.3, null, 8.7], [-15.9, null, 6.6], [-16.0, null, 4.6], F3], 1.5); // round the east end of the sandbag wall;
-const front = {Ryze: {pos: R3, yaw: PI / 2, look: [10, 1.6, 6]}, Pip: {pos: P3, yaw: PI / 2, look: [10, 1.6, 8]}, Fitz: {pos: (lt, b) => fitzIn.pos(b.start + lt - sceneT('s3')), walk: (lt, b) => fitzIn.walk(b.start + lt - sceneT('s3')), look: [-12, 1.6, 0]}};
+const front = {Ryze: {pos: R3, yaw: PI / 2, look: [10, 1.6, 6]}, Pip: {pos: P3, yaw: PI / 2, look: [10, 1.6, 8]}, Fitz: {pos: (lt, b) => fitzIn.pos(b.start + lt - sceneT('s3')), walk: (lt, b) => fitzIn.walk(b.start + lt - sceneT('s3')), walkClock: (lt, b) => fitzIn.clock(b.start + lt - sceneT('s3')), look: [-12, 1.6, 0]}};
 const front2 = {Ryze: {pos: R3, yaw: yawTo(R3, F3), idleLook: 'speaker'}, Pip: {pos: P3, yaw: yawTo(P3, F3), idleLook: 'speaker'}, Fitz: {pos: F3, yaw: yawTo(F3, R3) + 0.2, idleLook: 'speaker'}};
 
 // ---------- scene 4: the standoff at the big rock ----------

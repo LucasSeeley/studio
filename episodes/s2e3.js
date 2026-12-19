@@ -62,13 +62,24 @@ function two(a, b, cast, S, {ang = 25, fov = 26, drop = 0.4, h = -0.15, pad = 0.
 }
 const lock = c => ({...c, push: 0, locked: true});
 const OT2 = {back: 2.0, side: 1.35}, OTC = {back: 1.6, side: 1.5, fov: 20}; // over-the-shoulder spacing tested in Ep 2: the near shoulder stays a soft edge, not half the frame
+function fillet(pts, r = 0.9) { // round each corner of a walk with an arc, so he turns over a few steps instead of pivoting on one foot (Dec 19)
+  if (pts.length < 3) return pts; const out = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) { const P = pts[i], A = pts[i - 1], C = pts[i + 1];
+    const ax = P[0] - A[0], az = P[2] - A[2], la = Math.hypot(ax, az), bx = C[0] - P[0], bz = C[2] - P[2], lb = Math.hypot(bx, bz);
+    const th = Math.acos(Math.max(-1, Math.min(1, (ax * bx + az * bz) / (la * lb)))); if (th < 0.05) { out.push(P); continue; }
+    const t = Math.min(r * Math.tan(th / 2), 0.45 * la, 0.45 * lb), s0 = [P[0] - ax / la * t, P[2] - az / la * t], s1 = [P[0] + bx / lb * t, P[2] + bz / lb * t];
+    for (let k = 0; k <= 8; k++) { const u = k / 8, x = (1 - u) ** 2 * s0[0] + 2 * u * (1 - u) * P[0] + u * u * s1[0], z = (1 - u) ** 2 * s0[1] + 2 * u * (1 - u) * P[2] + u * u * s1[1]; out.push([x, null, z]); } }
+  out.push(pts[pts.length - 1]); return out; }
 function walker(pts, speed = 1.35) {
+  { const len = q => q.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - q[i][0], p[2] - q[i][2]), 0), L0 = len(pts); pts = fillet(pts); speed *= len(pts) / L0; } // the rounded path is a touch shorter: same arrival time
   const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[2] - pts[i][2])), total = seg.reduce((a, b) => a + b, 0);
   const at = d => { d = Math.max(0, Math.min(total, d)); for (let i = 0; i < seg.length; i++) { if (d <= seg[i] || i === seg.length - 1) { const k = seg[i] ? Math.min(1, d / seg[i]) : 1; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, null, pts[i][2] + (pts[i + 1][2] - pts[i][2]) * k]; } d -= seg[i]; } };
-  return {pos: t => at(t * speed), walk: t => (t > 0 && t * speed < total ? 1 : 0), dur: total / speed, end: pts[pts.length - 1]};
+  const T = total / speed, E = Math.min(0.3, T / 3), v = total / (T - E); // same arrival time; he speeds up over E and slows over E instead of popping in and out of his stride
+  const dist = t => t <= 0 ? 0 : t >= T ? total : t < E ? v * t * t / (2 * E) : t > T - E ? total - v * (T - t) ** 2 / (2 * E) : v * (t - E / 2);
+  return {pos: t => at(dist(t)), walk: t => (t <= 0 ? 0 : t < T ? Math.min(1, t / 0.15) : t < T + 0.3 ? 1 - (t - T) / 0.3 : 0), clock: t => dist(t) / 1.702 /* the stock stride covers 1.702 m a second: the stride clock runs on distance so planted feet never slide (Dec 19) */, dur: total / speed, end: pts[pts.length - 1]};
 }
 const sceneT = tag => (ep.beats.find(x => x.tag === tag) || {start: 0}).start;
-const walking = (w, tag, extra = {}) => ({pos: (lt, b) => w.pos(b.start + lt - sceneT(tag)), walk: (lt, b) => w.walk(b.start + lt - sceneT(tag)), ...extra});
+const walking = (w, tag, extra = {}) => ({pos: (lt, b) => w.pos(b.start + lt - sceneT(tag)), walk: (lt, b) => w.walk(b.start + lt - sceneT(tag)), walkClock: (lt, b) => w.clock(b.start + lt - sceneT(tag)), ...extra});
 
 const clamp = x => Math.max(0, Math.min(1, x));
 const ease = x => (k => k * k * (3 - 2 * k))(clamp(x));

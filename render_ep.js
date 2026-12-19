@@ -86,7 +86,7 @@ function state(t, prevBeat) {
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
   for (const s of Object.values(actors)) {
     // anyone moving faces the way he's going (feet first, never moonwalking or sidling)
-    if (typeof s.pos === 'function' && !s.pose) { const p1 = s.pos(lt, b), p2 = s.pos(lt + 0.2, b), dx = p2[0] - p1[0], dz = p2[2] - p1[2]; if (Math.hypot(dx, dz) > 0.03) s.moveYaw = Math.atan2(dx, dz); }
+    if (typeof s.pos === 'function' && !s.pose) { const p0 = s.pos(lt, b), p1 = s.pos(lt - 0.35, b), p2 = s.pos(lt + 0.35, b), q2 = s.pos(lt + 0.2, b); if (Math.hypot(q2[0] - p0[0], q2[2] - p0[2]) > 0.03) { const dx = p2[0] - p1[0], dz = p2[2] - p1[2]; s.moveYaw = Math.atan2(dx, dz); } } // facing follows the path over 0.7 s, so a corner is a turn over a few steps, not a spin on one foot (Dec 19)
     for (const k of Object.keys(s)) if (typeof s[k] === 'function') s[k] = s[k](lt, b); // stage or beat values that move over time
     if (s.moveYaw !== undefined) s.yaw = s.moveYaw;
   }
